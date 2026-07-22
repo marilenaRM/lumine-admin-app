@@ -95,7 +95,7 @@ enum ShowcaseFeature: string
     case ServiceWidget = 'service_widget';
     case DashboardFilters = 'dashboard_filters';
 
-    private const DOC_BASE = 'https://github.com/marilenaRM/admin-bundle/blob/main/docs/';
+    private const DOC_BASE = 'https://github.com/marilenaRM/lumine-admin-bundle/blob/main/docs/';
 
     /**
      * Ordered category slugs used by the features index (BKL-243) to group and
