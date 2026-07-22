@@ -1,9 +1,12 @@
 @import "tailwindcss" theme(static);
 
 @source "../../templates/**/*.twig";
-@source "../../../templates/**/*.twig";
 @source "../../src/**/*.php";
-@source "../../../src/**/*.php";
+/* Scan the bundle's own templates and PHP so their Tailwind utility classes
+   (and dynamic classes built in PHP, e.g. badge colors) end up in the CSS.
+   The bundle is a Composer path dependency, reachable via vendor/. */
+@source "../../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+@source "../../vendor/sensiolabs/lumine-admin-bundle/src/**/*.php";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
