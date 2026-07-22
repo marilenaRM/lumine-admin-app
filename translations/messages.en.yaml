@@ -1,0 +1,480 @@
+# Resource labels
+resource.audit_log.label: Audit Log
+resource.product.label: Products
+resource.department.label: Departments
+resource.employee.label: Employees
+resource.leave_request.label: Leave Requests
+resource.category.label: Categories
+resource.tag.label: Tags
+resource.custom_alias_product.label: Products (custom alias)
+resource.featured_product.label: Featured products
+resource.instock_product.label: In-stock products
+resource.locked_product.label: Locked Products
+resource.private_product.label: Private products
+resource.order.label: Orders
+resource.article.label: Articles
+resource.note.label: 'Notes (deletedAt fallback)'
+resource.settings.label: Settings
+resource.media.label: Media
+resource.user.label: Users
+
+# Product
+product.field.name: Name
+product.field.image: Image
+product.field.description: Description
+product.field.price_listing: Price
+product.field.price: Price
+product.field.in_stock: In stock
+product.field.category: Category
+product.field.tags: Tags
+product.field.created_at: Created at
+product.field.discount_percent: 'Discount %'
+product.section.pricing: Pricing
+product.section.pricing_description: Catalog price and availability used by sales teams.
+product.section.classification: Classification
+product.section.classification_description: Catalog organization and tags visible in filters.
+product.filter.name: Name
+product.filter.in_stock: In stock
+product.filter.price: 'Price (€)'
+product.filter.created_at: Created between
+product.filter.category: 'Category (entity)'
+product.filter.tags: Tags
+product.filter.advanced: Advanced filters
+product.action.show_product: View
+product.action.apply_discount: Apply discount
+product.action.discount_requires_positive_price: A discount requires a positive product price.
+product.action.export_tooltip: Download the filtered product list
+
+# Category
+category.field.name: Name
+category.field.products: Products
+
+# Tag
+tag.field.name: Name
+
+# Order
+order.step.customer: Customer
+order.step.information: Information
+order.step.items: Items
+order.field.date: Date
+order.field.cancel_reason: Reason
+order.action.cancel_order: Cancel order
+order.action.cancel_order_tooltip: Cancel this order and record the reason
+order.action.view_invoice: View invoice
+order.action.export_tooltip: Download the filtered order list
+order.action_group.more: More actions
+order.field.customer: Customer
+order.field.total: Total
+order.field.status: Status
+order.filter.customer_name: Customer name
+order.group.order_date: Order date
+order.group.status: Status
+order.widget.total: Total orders
+order.widget.open: Open orders
+order.widget.average_total: Average order total
+order.widget.filtered_description: Reflects the active search and filters
+order.tab_scope.pending: Pending
+order.tab_scope.confirmed: Confirmed
+order.tab_scope.shipped: Shipped
+order.tab_scope.delivered: Delivered
+order.tab_scope.cancelled: Cancelled
+
+# Order item (relation manager)
+order_item.field.image: Image
+order_item.field.product: Product
+order_item.field.quantity: Quantity
+order_item.field.unit_price: Unit price
+
+# Article
+article.tab.content: Content
+article.tab.publication: Publication
+article.tab.metadata: Metadata
+article.detail.overview: Article overview
+article.detail.overview_description: Read-only content configured independently from the article form.
+article.detail.structured_data: Structured data
+article.detail.no_cover: No cover image
+article.detail.no_content: No content
+article.detail.cover_download: Cover download
+article.detail.item: Item
+article.detail.comments: Comments
+article.field.title: Title
+article.field.content: Content
+article.field.key_points: Key points
+article.field.cover_image: Cover image
+article.field.status: Status
+article.field.published_at: Published at
+article.field.featured: Featured
+article.field.priority: Priority
+article.field.channels: Channels
+article.field.slug: Slug
+article.field.views: Views
+article.field.keywords: Keywords
+article.field.code_snippet: Code snippet
+article.field.related_topics: Related topics
+article.priority.low: Low
+article.priority.medium: Medium
+article.priority.high: High
+article.channel.website: Website
+article.channel.newsletter: Newsletter
+article.channel.social_media: Social media
+article.filter.title: Title
+article.filter.featured: Featured
+article.filter.featured_yes: Featured
+article.filter.featured_no: Standard
+article.filter.status: Status
+article.filter.published_between: Published between
+article.action.publish: Publish
+article.action.view_symfony_blog: View Symfony Blog
+article.callout.content_guidelines_title: Content Guidelines
+article.callout.content_guidelines: Write clear, structured content. Use headings, short paragraphs, and relevant examples.
+article.callout.archive_warning_title: Archiving Notice
+article.callout.archive_warning: Archived articles are hidden from the public listing and cannot be published again without a status change.
+article.tab_scope.draft: Draft
+article.tab_scope.published: Published
+article.tab_scope.archived: Archived
+table_tab.all: All
+
+# Comment
+comment.field.author: Author
+comment.field.content: Content
+comment.field.created_at: Created at
+
+# Note
+note.field.title: Title
+note.field.content: Content
+
+# Dashboard
+dashboard.ecommerce.label: E-commerce
+dashboard.hr.label: 'Human Resources'
+dashboard_page.ecommerce.title: E-commerce
+dashboard_page.ecommerce.subtitle: 'Sales, orders and product catalog tracking'
+dashboard_page.hr.title: 'Human Resources'
+dashboard_page.hr.subtitle: 'Employees, contracts and leave management'
+dashboard_page.weather.subtitle: '7-day forecast — Powered by Open-Meteo (CC BY 4.0)'
+dashboard.widget.departments: Departments
+dashboard.widget.employees: Employees
+dashboard.widget.leave_requests: 'Leave requests'
+dashboard.widget.leave_pending: 'Pending leave requests'
+dashboard.widget.leave_approved: 'Approved leave requests'
+dashboard.widget.pending_leave_requests: 'Pending leave requests'
+dashboard.widget.recent_hires: 'Recent hires'
+dashboard.widget.users: Users
+dashboard.widget.published_articles: Published articles
+dashboard.widget.products: Products
+dashboard.widget.products_description: References visible in the catalog
+dashboard.widget.delivered_orders: Delivered orders
+dashboard.widget.total_orders: Total orders
+dashboard.widget.pending_orders: Pending orders
+dashboard.widget.products_in_catalogue: Products in catalogue
+dashboard.widget.media: Media
+dashboard.widget.recent_orders: Recent orders
+dashboard.widget.service_aware: Delivered Revenue
+dashboard.widget.service_aware.subtext: Total of orders with "Delivered" status
+dashboard.chart.articles_by_month: Published articles by month
+dashboard.chart.articles_by_status: Articles by status
+dashboard.chart.products_in_stock: Products in stock
+dashboard.chart.orders_by_status: Orders by status
+dashboard.chart.user_roles: User Roles
+dashboard.chart.weather_temperature_trend: 'Average max temperature by day'
+dashboard.chart.weather_temperature_by_city: 'Average max temperature by city'
+dashboard.chart.weather_conditions: 'Forecast conditions'
+dashboard.widget.weather_forecast_days: 'Forecast days'
+dashboard.widget.weather_stats: 'Weather horizon stats'
+dashboard.widget.weather_stats.horizon: '%days%-day forecast horizon'
+dashboard.widget.weather_stats.average_temperature: 'Average temperature'
+dashboard.widget.weather_stats.wettest_city: 'Wettest city'
+dashboard.widget.weather_stats.windiest_city: 'Windiest city'
+dashboard.filter.start_date: Start date
+dashboard.filter.end_date: End date
+dashboard.filter.order_status: Order status
+dashboard.filter.department: Department
+product.widget.total: Total products
+product.widget.in_stock: Products in stock
+product.widget.average_price: Average price
+product.widget.filtered_description: Reflects the active search and filters
+
+# Navigation
+nav.group.catalog: Catalog
+nav.group.orders: Orders
+nav.group.content: Content
+nav.group.users: Users
+nav.group.media: Media
+nav.group.hr: Human Resources
+nav.group.configuration: Configuration
+page.features.title: LumineAdminBundle features
+page.features.label: Features
+page.features.intro: Every capability the bundle provides, grouped by category, with a direct link to the demo resource that showcases it and to its documentation.
+page.features.category.fields: Fields & layouts
+page.features.category.crud: Resources & CRUD
+page.features.category.filters: Filters & search
+page.features.category.actions: Actions
+page.features.category.relations: Relations
+page.features.category.infolist: Infolists
+page.features.category.dashboards: Dashboards
+page.features.category.security: Security
+page.shop.title: Shop
+page.shop.label: Shop
+page.shop.intro: Overview of the Shop domain. Jump straight to any resource or review its current volume.
+page.shop.records: records
+page.comparison.title: LumineAdminBundle vs EasyAdminBundle 5.1
+page.comparison.label: Comparison
+page.comparison.positioning: LumineAdminBundle vs EasyAdminBundle 5.1
+page.comparison.intro: An honest, factual comparison of LumineAdminBundle against EasyAdminBundle, the reference Symfony admin generator. Both bundles win rows on their own merits — this is not a one-sided pitch.
+page.comparison.compared_on: 'Compared on %date%'
+page.comparison.easyadmin_version: 'EasyAdminBundle %version% (June 2026)'
+page.comparison.repo_link: EasyAdminBundle repository
+page.comparison.see_demo: See demo
+page.comparison.col.aspect: Aspect
+page.comparison.col.lumine: LumineAdminBundle
+page.comparison.col.easyadmin: EasyAdminBundle 5
+page.comparison.category.stack: Prerequisites & stack
+page.comparison.category.configuration: Configuration
+page.comparison.category.fields: Fields
+page.comparison.category.forms: Forms
+page.comparison.category.lists: Lists
+page.comparison.category.filters: Filters
+page.comparison.category.actions: Actions
+page.comparison.category.import_export: Import/Export
+page.comparison.category.detail: Detail (show)
+page.comparison.category.relations: Relations
+page.comparison.category.dashboards: Dashboards
+page.comparison.category.search: Search
+page.comparison.category.security: Security
+page.comparison.category.lifecycle: Lifecycle
+page.comparison.category.ux: UX
+page.comparison.category.i18n: i18n
+page.comparison.category.ecosystem: Ecosystem
+page.comparison.category.tests: Tests
+page.comparison.row.php_symfony.aspect: PHP / Symfony
+page.comparison.row.php_symfony.lumine: 'PHP 8.3+, Symfony 7.x'
+page.comparison.row.php_symfony.easyadmin: 'PHP 8.2+, Symfony 6.4/7.x/8.x'
+page.comparison.row.data_layer.aspect: Data layer
+page.comparison.row.data_layer.lumine: ORM-agnostic (DataProviderInterface, DEC-017) — Doctrine ORM optional, weather demo uses a DTO with no Doctrine
+page.comparison.row.data_layer.easyadmin: Doctrine ORM only (ODM not supported)
+page.comparison.row.frontend.aspect: Frontend
+page.comparison.row.frontend.lumine: 'Tailwind CSS v4 (RTL via logical properties), Symfony UX LiveComponent + Stimulus, Chart.js'
+page.comparison.row.frontend.easyadmin: 'Bootstrap 5, Twig Components, native RTL'
+page.comparison.row.declaration.aspect: Declaration
+page.comparison.row.declaration.lumine: '#[AsAdminResource] / #[AsDashboard] / #[AsAdminPage] attributes, auto-discovery + registries'
+page.comparison.row.declaration.easyadmin: 'Inherited CRUD controllers (configureFields() etc.), #[AdminDashboard], pretty URLs'
+page.comparison.row.custom_pages.aspect: Custom pages
+page.comparison.row.custom_pages.lumine: '#[AsAdminPage] (auto sidebar entry) + #[AdminAction] + cluster landing pages + public form theme for arbitrary Symfony forms'
+page.comparison.row.custom_pages.easyadmin: '#[AdminRoute] (new in 5.0) wraps any Symfony controller in the admin layout'
+page.comparison.row.field_types.aspect: Types provided
+page.comparison.row.field_types.lumine: '40 types — its own differentiators (BuilderField page builder, RepeaterField, KeyValueField, TagsField, RangeField, MediaField, native EnumField) plus full parity with EasyAdmin''s set: Url, Telephone, Percent, Hidden, Id, Country, Currency, Language, Locale, Timezone, CodeEditor, Avatar, Array'
+page.comparison.row.field_types.easyadmin: '~30 types covering the standard set (Country, Currency, Language, Locale, Timezone, Percent, CodeEditor, Avatar, Array) — all now matched by Lumine'
+page.comparison.row.field_capabilities.aspect: Cross-cutting capabilities
+page.comparison.row.field_capabilities.lumine: 'Traits: copyable, groupable (rows), reactive (ReactiveFieldTrait), summarizable (TableSummary), stacked columns, conditional visibility (hideWhen/showWhen)'
+page.comparison.row.field_capabilities.easyadmin: 'Per-page visibility (hideOnIndex, onlyOnDetail…), configurators'
+page.comparison.row.layouts.aspect: Layouts
+page.comparison.row.layouts.lumine: 'Section, Tabs (hash persistence), multi-step Wizard with progressive validation'
+page.comparison.row.layouts.easyadmin: 'Tabs, columns, fieldsets, rows (Bootstrap grid) — no wizard'
+page.comparison.row.tables.aspect: Tables
+page.comparison.row.tables.lumine: 'Table tabs, row groups, toggleable columns, column summaries, drag & drop reordering, polling'
+page.comparison.row.tables.easyadmin: 'Multi-column sorting, classic pagination'
+page.comparison.row.filter_types.aspect: Types & rendering
+page.comparison.row.filter_types.lumine: '8 filters + custom QueryBuilderFilter, 3 layouts (Inline, CollapsiblePanel, AboveContent), URL state via LiveComponent'
+page.comparison.row.filter_types.easyadmin: 'Ready-to-use filters (text, bool, date, num, entity) + custom filters, including unmapped properties'
+page.comparison.row.action_palette.aspect: Palette
+page.comparison.row.action_palette.lumine: '17 types: CRUD, custom bulk, ModalAction (form in a modal), ReplicateAction, ActionGroup with split buttons, force delete'
+page.comparison.row.action_palette.easyadmin: 'CRUD, custom, batch; 5.0: dropdown action groups, split buttons, custom confirmation messages'
+page.comparison.row.import_export.aspect: Native support
+page.comparison.row.import_export.lumine: 'Native CSV export + XLSX (optional phpspreadsheet, CSV injection protection), ImportAction with CSV mapping'
+page.comparison.row.import_export.easyadmin: 'Nothing built-in — third-party bundles/extensions required'
+page.comparison.row.infolist.aspect: Infolist
+page.comparison.row.infolist.lumine: '10 entry types (BadgeEntry, TableEntry, RepeatableEntry, KeyValueEntry…), collapsible sections'
+page.comparison.row.infolist.easyadmin: 'Detail page reuses the same fields in read-only mode'
+page.comparison.row.relations.aspect: Management
+page.comparison.row.relations.lumine: 'RelationField, inline OneToManyField, RelationManager (full CRUD of the relation from the record page, ownership control)'
+page.comparison.row.relations.easyadmin: 'AssociationField (+ configurable autocomplete in 5.0), CollectionField — no relation manager'
+page.comparison.row.widgets.aspect: Widgets
+page.comparison.row.widgets.lumine: 'Native widgets: trend stats cards, Line/Bar/Pie (Chart.js), tables, service-aware widgets (DI), shared dashboard filters, multiple domain dashboards'
+page.comparison.row.widgets.easyadmin: 'Multiple dashboards supported, but no native widgets — dashboard content must be templated by hand (Chart.js integrated manually)'
+page.comparison.row.search_scope.aspect: Scope
+page.comparison.row.search_scope.lumine: 'Live search per resource (debounced) + global cross-resource search (soft-delete aware)'
+page.comparison.row.search_scope.easyadmin: 'Per-CRUD search (multi-field, including relations) — no native global search'
+page.comparison.row.permissions.aspect: Permissions
+page.comparison.row.permissions.lumine: 'Global guard_role, resource + record-level hooks (canEditRecord…), per-action role, Symfony voters'
+page.comparison.row.permissions.easyadmin: 'Menu/action/field/entity permissions + custom voters — equivalent granularity'
+page.comparison.row.soft_delete.aspect: Soft delete
+page.comparison.row.soft_delete.lumine: 'Native: SoftDeletableInterface (or deletedAt duck-typing), trash, restore, force delete'
+page.comparison.row.soft_delete.easyadmin: 'Absent — must be implemented manually (Doctrine events)'
+page.comparison.row.theme.aspect: Theme
+page.comparison.row.theme.lumine: 'Dark mode (localStorage persistence), RTL support (Tailwind logical properties, configurable RTL locales), accessibility work (ARIA, inert, prefers-reduced-motion)'
+page.comparison.row.theme.easyadmin: 'Native dark mode, native RTL, customization via CSS variables'
+page.comparison.row.locales.aspect: UI languages
+page.comparison.row.locales.lumine: '8 locales provided (en, fr, de, es, it, pt, nl, pl), key-parity tested'
+page.comparison.row.locales.easyadmin: '~20+ locales provided by the community'
+page.comparison.row.maturity.aspect: Maturity
+page.comparison.row.maturity.lumine: 'Recent bundle, exhaustive demo, but an emerging community'
+page.comparison.row.maturity.easyadmin: 'De facto reference since 2015, tens of thousands of projects, symfony.com documentation, regular security releases'
+page.comparison.row.tooling.aspect: Tooling
+page.comparison.row.tooling.lumine: 'WebTestCase + functional/unit suite, Vitest for Stimulus controllers'
+page.comparison.row.tooling.easyadmin: 'Dedicated test utilities + assertions provided by the bundle'
+page.comparison.when.easyadmin.title: When to choose EasyAdminBundle?
+page.comparison.when.easyadmin.body: When you need proven maturity, a large ecosystem and community, broad PHP/Symfony version coverage, or out-of-the-box support for 20+ UI locales and native RTL.
+page.comparison.when.lumine.title: When to choose LumineAdminBundle?
+page.comparison.when.lumine.body: When you want a modern Tailwind-based UX, an ORM-agnostic data layer, multi-step wizards, a full relation manager, native dashboard widgets, built-in import/export, soft delete, and global search out of the box.
+nav.link.documentation: Documentation
+
+# Settings
+settings.field.id: ID
+settings.field.brand_color: Brand color
+settings.field.items_per_page: Items per page
+settings.field.metadata: Metadata
+settings.field.country: Country
+settings.field.currency: Currency
+settings.field.language: Language
+settings.field.locale: Locale
+settings.field.timezone: Timezone
+settings.detail.branding: Branding
+settings.detail.branding_description: Read-only view of the application branding and defaults.
+settings.detail.brand_swatch: Brand swatch
+
+# Media
+media.field.name: Name
+media.field.type: Type
+media.field.image: Image
+media.field.document: Document
+media.field.created_at: Created at
+media.action.delete_files: Delete files
+
+# User
+user.tab.profile: Profile
+user.identity: Identity
+user.tab.status: Status
+user.tab.contact: Contact
+user.tab.security: Security
+user.field.id: ID
+user.field.avatar: Avatar
+user.field.name: Name
+user.field.is_active: Active
+user.field.website: Website
+user.field.phone: Phone
+user.field.created_at: Created at
+user.field.password: Password
+user.import.error.required_columns: 'Columns "name" and "email" are required.'
+user.import.error.invalid_email: 'Invalid email address: "%email%".'
+
+# Audit Log
+audit_log.field.action: Action
+audit_log.field.resource: Resource
+audit_log.field.entity_class: Entity class
+audit_log.field.entity_id: Entity ID
+audit_log.field.user: User
+audit_log.field.created_at: Date
+
+# Login
+login.title: Login
+login.subtitle: Sign in to access the admin panel
+login.email_label: Email address
+login.password_label: Password
+login.submit: Sign in
+login.demo_credentials: 'Demo credentials: '
+
+# Employee
+employee.section.contact: Contact details
+employee.section.contact_description: Identity and email address used to reach the employee.
+employee.section.employment: Employment
+employee.section.employment_description: Department, hire date, salary and current status.
+employee.tab_scope.active: Active
+employee.tab_scope.inactive: Inactive
+employee.field.first_name: 'First name'
+employee.field.last_name: 'Last name'
+employee.field.department: Department
+employee.field.hire_date: 'Hire date'
+
+# Leave Request
+leave_request.action.approve: Approve
+leave_request.action.reject: Reject
+leave_request.tab_scope.pending: Pending
+leave_request.tab_scope.approved: Approved
+leave_request.tab_scope.rejected: Rejected
+leave_request.field.employee: Employee
+leave_request.field.start_date: 'Start date'
+leave_request.field.end_date: 'End date'
+leave_request.field.status: Status
+
+# Showcased features (BKL-242)
+showcase.varied_fields: 'Varied field types'
+showcase.custom_field: 'Custom field'
+showcase.rich_text: 'Rich text editor'
+showcase.slug_field: 'Automatic slug'
+showcase.collection_field: 'Collection field'
+showcase.tags_field: 'Tags field'
+showcase.password_field: 'Password field with confirmation'
+showcase.stacked_column: 'Stacked column'
+showcase.copyable: 'Copy to clipboard'
+showcase.enum_colors: 'Color-coded enum badges'
+showcase.badge_icons: 'Value-based badge icons'
+showcase.color_field: 'Color picker field'
+showcase.range_field: 'Range slider field'
+showcase.key_value_field: 'Key/value field'
+showcase.file_field: 'File upload'
+showcase.media_field: 'Media library'
+showcase.reactive_fields: 'Reactive form fields'
+showcase.builder_field: 'Content builder field'
+showcase.table_summary: 'Column summaries'
+showcase.form_tabs: 'Form tabs'
+showcase.one_to_many_field: 'One-to-many relation field'
+showcase.url_field: 'URL field'
+showcase.telephone_field: 'Telephone field'
+showcase.percent_field: 'Percent field'
+showcase.hidden_field: 'Hidden field'
+showcase.id_field: 'Identifier field'
+showcase.wizard: 'Multi-step wizard'
+showcase.repeater_field: 'Repeater field'
+showcase.table_tabs: 'Table tabs'
+showcase.table_groups: 'Table groups'
+showcase.toggleable_columns: 'Toggleable columns'
+showcase.global_search: 'Global search'
+showcase.soft_delete: 'Soft delete'
+showcase.reorderable: 'Drag-and-drop reordering'
+showcase.polling: 'Live polling'
+showcase.stats_cards: 'Stats cards'
+showcase.custom_data_provider: 'Live API data provider (non-Doctrine)'
+showcase.query_builder_alias: 'Custom query alias'
+showcase.modal_action: 'Modal action'
+showcase.bulk_delete: 'Bulk delete'
+showcase.bulk_action: 'Custom bulk action'
+showcase.export_csv: 'CSV export'
+showcase.export_xlsx: 'XLSX export'
+showcase.import_csv: 'CSV import'
+showcase.action_groups: 'Action groups'
+showcase.force_delete: 'Force delete'
+showcase.action_lifecycle: 'Action lifecycle hooks'
+showcase.notifications: 'Notification center'
+showcase.filters: 'Filters'
+showcase.infolist: 'Infolist detail view'
+showcase.require_role: 'Role-restricted access'
+showcase.field_permissions: 'Field-level permissions'
+showcase.relation_manager: 'Relation manager'
+showcase.dashboard_widgets: 'Dashboard widgets'
+showcase.dashboard_charts: 'Dashboard charts'
+showcase.service_widget: 'Service-injected widget'
+showcase.dashboard_filters: 'Dashboard filters'
+
+# Contact form demo (BKL-256: public admin form theme)
+contact.title: 'Contact form'
+contact.intro: 'A plain Symfony FormType, unrelated to any resource, rendered with the public admin form theme (@LumineAdmin/form_theme.html.twig).'
+contact.field.name: 'Name'
+contact.field.email: 'Email'
+contact.field.subject: 'Subject'
+contact.field.subject_placeholder: 'Choose a subject'
+contact.subject.general: 'General inquiry'
+contact.subject.support: 'Support'
+contact.subject.billing: 'Billing'
+contact.field.message: 'Message'
+contact.field.message_help: 'Describe your request in a few sentences.'
+contact.field.preferred_date: 'Preferred date'
+contact.field.urgent: 'This is urgent'
+contact.submit: 'Send'
+contact.flash.sent: 'Your message has been sent.'
+showcase.country_field: 'Country field'
+showcase.currency_field: 'Currency field'
+showcase.language_field: 'Language field'
+showcase.locale_field: 'Locale field'
+showcase.timezone_field: 'Timezone field'
+showcase.code_editor_field: 'Code editor field'
+showcase.avatar_field: 'Avatar field with initials fallback'
+showcase.array_field: 'Array field'

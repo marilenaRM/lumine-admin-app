@@ -1,0 +1,70 @@
+@import "tailwindcss" theme(static);
+
+@source "../../templates/**/*.twig";
+@source "../../../templates/**/*.twig";
+@source "../../src/**/*.php";
+@source "../../../src/**/*.php";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    /* Tenant brand accent — overridden per-request in layout.html.twig from admin.primary_color. */
+    --color-primary-50: #eef2ff;
+    --color-primary-100: #e0e7ff;
+    --color-primary-200: #c7d2fe;
+    --color-primary-300: #a5b4fc;
+    --color-primary-400: #818cf8;
+    --color-primary-500: #6366f1;
+    --color-primary-600: #4f46e5;
+    --color-primary-700: #4338ca;
+    --color-primary-800: #3730a3;
+    --color-primary-900: #312e81;
+
+    /* Ink — a cooler, less violet-leaning neutral than stock Tailwind gray.
+       Used for chrome, borders and body text so the tenant's primary accent
+       is never competing with a warm/purple-tinted background. */
+    --color-ink-50: #f7f7f8;
+    --color-ink-100: #eeeef0;
+    --color-ink-200: #dcdce1;
+    --color-ink-300: #bcbcc4;
+    --color-ink-400: #91919e;
+    --color-ink-500: #6f6f7d;
+    --color-ink-600: #575763;
+    --color-ink-700: #46464f;
+    --color-ink-800: #2d2d34;
+    --color-ink-900: #1c1c21;
+    --color-ink-950: #101014;
+
+    /* Type scale — tighter tracking at display sizes, wider tracking for
+       instrument-style labels/eyebrows than Tailwind's default uppercase. */
+    --tracking-tightest: -0.03em;
+    --tracking-tight: -0.015em;
+    --tracking-label: 0.06em;
+
+    /* Two elevation tones instead of the ad-hoc shadow-sm/md/lg mix:
+       "raised" for static surfaces (cards, panels), "popover" for anything
+       that floats above content (dropdowns, modals, autocomplete). */
+    --shadow-raised: 0 1px 2px 0 rgb(16 16 20 / 0.04), 0 1px 1px 0 rgb(16 16 20 / 0.03);
+    --shadow-popover: 0 12px 24px -8px rgb(16 16 20 / 0.16), 0 4px 8px -4px rgb(16 16 20 / 0.08);
+}
+
+@layer base {
+    html {
+        font-feature-settings: "cv11", "ss01";
+    }
+
+    /* Tabular numerals wherever counts/metrics render, so stat values and
+       table numbers align on a grid instead of jittering with proportional
+       digit widths. */
+    .font-tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer components {
+    /* Infolist entry column span: value is dynamic (AbstractEntry::getColumnSpan()), so it
+       must stay inline as a CSS custom property rather than a static utility class. */
+    .lumine-col-span {
+        grid-column: span var(--lumine-col-span) / span var(--lumine-col-span);
+    }
+}

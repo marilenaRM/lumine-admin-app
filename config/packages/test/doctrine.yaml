@@ -1,0 +1,3 @@
+# Bundle test-fixture entity mappings moved to the bundle repository with the
+# repository split. In the demo application the test environment maps only the
+# App\ entities declared in config/packages/doctrine.yaml.

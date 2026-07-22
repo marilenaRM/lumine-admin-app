@@ -1,0 +1,481 @@
+# Resource labels
+resource.audit_log.label: Journal d'audit
+resource.product.label: Produits
+resource.department.label: Départements
+resource.employee.label: Employés
+resource.leave_request.label: Demandes de congé
+resource.category.label: Catégories
+resource.tag.label: Tags
+resource.custom_alias_product.label: Produits (alias custom)
+resource.featured_product.label: Produits vedettes
+resource.instock_product.label: Produits en stock
+resource.locked_product.label: Locked Products
+resource.private_product.label: Produits Privés
+resource.order.label: Commandes
+resource.article.label: Articles
+resource.note.label: 'Notes (fallback deletedAt)'
+resource.settings.label: Paramètres
+resource.media.label: Médias
+resource.user.label: Utilisateurs
+
+# Product
+product.field.name: Nom
+product.field.image: Image
+product.field.description: Description
+product.field.price_listing: Prix
+product.field.price: Prix
+product.field.in_stock: En stock
+product.field.category: Catégorie
+product.field.tags: Tags
+product.field.created_at: Créé le
+product.field.discount_percent: '% de remise'
+product.section.pricing: Tarification
+product.section.pricing_description: Prix catalogue et disponibilité utilisés par les équipes commerciales.
+product.section.classification: Classification
+product.section.classification_description: Organisation du catalogue et tags visibles dans les filtres.
+product.filter.name: Nom
+product.filter.in_stock: En stock
+product.filter.price: 'Prix (€)'
+product.filter.created_at: Créé entre
+product.filter.category: 'Catégorie (entity)'
+product.filter.tags: Tags
+product.filter.advanced: Filtres avancés
+product.action.show_product: Fiche
+product.action.apply_discount: Appliquer remise
+product.action.discount_requires_positive_price: Une remise exige un prix produit positif.
+product.action.export_tooltip: Télécharger la liste filtrée des produits
+
+# Category
+category.field.name: Nom
+category.field.products: Produits
+
+# Tag
+tag.field.name: Nom
+
+# Order
+order.step.customer: Client
+order.step.information: Informations
+order.step.items: Articles
+order.field.date: Date
+order.field.cancel_reason: Raison
+order.action.cancel_order: Annuler la commande
+order.action.cancel_order_tooltip: Annuler cette commande et enregistrer le motif
+order.action.view_invoice: Voir la facture
+order.action.export_tooltip: Télécharger la liste filtrée des commandes
+order.action_group.more: "Plus d'actions"
+order.field.customer: Client
+order.field.total: Total
+order.field.status: Statut
+order.filter.customer_name: Nom du client
+order.group.order_date: Date de commande
+order.group.status: Statut
+order.widget.total: Total des commandes
+order.widget.open: Commandes en cours
+order.widget.average_total: Panier moyen
+order.widget.filtered_description: Reflète la recherche et les filtres actifs
+order.tab_scope.pending: En attente
+order.tab_scope.confirmed: Confirmées
+order.tab_scope.shipped: Expédiées
+order.tab_scope.delivered: Livrées
+order.tab_scope.cancelled: Annulées
+
+# Order item (relation manager)
+order_item.field.image: Image
+order_item.field.product: Produit
+order_item.field.quantity: Quantité
+order_item.field.unit_price: Prix unitaire
+
+# Article
+article.tab.content: Contenu
+article.tab.publication: Publication
+article.tab.metadata: Métadonnées
+article.detail.overview: Vue d'ensemble de l'article
+article.detail.overview_description: Contenu en lecture seule configuré indépendamment du formulaire de l'article.
+article.detail.structured_data: Données structurées
+article.detail.no_cover: Aucune image de couverture
+article.detail.no_content: Aucun contenu
+article.detail.cover_download: Télécharger la couverture
+article.detail.item: Élément
+article.detail.comments: Commentaires
+article.field.title: Titre
+article.field.content: Contenu
+article.field.key_points: Points clés
+article.field.cover_image: Image de couverture
+article.field.status: Statut
+article.field.published_at: Publié le
+article.field.featured: À la une
+article.field.priority: Priorité
+article.field.channels: Canaux
+article.field.slug: Slug
+article.field.views: Vues
+article.field.keywords: Mots-clés
+article.field.code_snippet: "Extrait de code"
+article.field.related_topics: "Sujets associés"
+article.priority.low: Basse
+article.priority.medium: Moyenne
+article.priority.high: Haute
+article.channel.website: Site web
+article.channel.newsletter: Newsletter
+article.channel.social_media: Réseaux sociaux
+article.tab_scope.published: Publiés
+article.tab_scope.draft: Brouillons
+article.tab_scope.archived: Archivés
+article.filter.title: Titre
+article.filter.featured: À la une
+article.filter.featured_yes: En vedette
+article.filter.featured_no: Standard
+article.filter.status: Statut
+article.filter.published_between: Publié entre
+article.action.publish: Publier
+article.action.view_symfony_blog: Voir le blog Symfony
+article.callout.content_guidelines_title: Consignes rédactionnelles
+article.callout.content_guidelines: Rédigez un contenu clair et structuré. Utilisez des titres, des paragraphes courts et des exemples pertinents.
+article.callout.archive_warning_title: Avis d'archivage
+article.callout.archive_warning: Les articles archivés sont masqués de la liste publique et ne peuvent plus être publiés sans changement de statut.
+
+# Comment
+comment.field.author: Auteur
+comment.field.content: Contenu
+comment.field.created_at: Créé le
+
+# Note
+note.field.title: Titre
+note.field.content: Contenu
+
+# Dashboard
+dashboard.ecommerce.label: 'E-commerce'
+dashboard.hr.label: 'Ressources humaines'
+dashboard_page.ecommerce.title: E-commerce
+dashboard_page.ecommerce.subtitle: 'Suivi des ventes, commandes et catalogue produit'
+dashboard_page.hr.title: 'Ressources Humaines'
+dashboard_page.hr.subtitle: 'Gestion des collaborateurs, contrats et congés'
+dashboard_page.weather.subtitle: 'Prévisions sur 7 jours — Powered by Open-Meteo (CC BY 4.0)'
+dashboard.widget.departments: Départements
+dashboard.widget.employees: Employés
+dashboard.widget.leave_requests: 'Demandes de congé'
+dashboard.widget.leave_pending: 'Demandes en attente'
+dashboard.widget.leave_approved: 'Demandes approuvées'
+dashboard.widget.pending_leave_requests: 'Demandes de congés en attente'
+dashboard.widget.recent_hires: 'Embauches récentes'
+dashboard.widget.users: Utilisateurs
+dashboard.widget.published_articles: Articles publiés
+dashboard.widget.products: Produits
+dashboard.widget.products_description: Références visibles dans le catalogue
+dashboard.widget.delivered_orders: Commandes livrées
+dashboard.widget.total_orders: Total des commandes
+dashboard.widget.pending_orders: Commandes en attente
+dashboard.widget.products_in_catalogue: Produits au catalogue
+dashboard.widget.media: Médias
+dashboard.widget.recent_orders: Dernières commandes
+dashboard.widget.service_aware: Chiffre d'affaires livré
+dashboard.widget.service_aware.subtext: Total des commandes au statut « Livré »
+dashboard.chart.articles_by_month: Articles publiés par mois
+dashboard.chart.articles_by_status: Articles par statut
+dashboard.chart.products_in_stock: Produits en stock
+dashboard.chart.orders_by_status: Commandes par statut
+dashboard.chart.user_roles: User Roles
+dashboard.chart.weather_temperature_trend: 'Température maximale moyenne par jour'
+dashboard.chart.weather_temperature_by_city: 'Température maximale moyenne par ville'
+dashboard.chart.weather_conditions: 'Conditions prévues'
+dashboard.widget.weather_forecast_days: 'Jours prévus'
+dashboard.widget.weather_stats: "Statistiques de l'horizon météo"
+dashboard.widget.weather_stats.horizon: "Horizon de prévision sur %days% jours"
+dashboard.widget.weather_stats.average_temperature: 'Température moyenne'
+dashboard.widget.weather_stats.wettest_city: 'Ville la plus humide'
+dashboard.widget.weather_stats.windiest_city: 'Ville la plus ventée'
+dashboard.filter.start_date: Date de début
+dashboard.filter.end_date: Date de fin
+dashboard.filter.order_status: Statut de commande
+dashboard.filter.department: Département
+product.widget.total: Total des produits
+product.widget.in_stock: Produits en stock
+product.widget.average_price: Prix moyen
+product.widget.filtered_description: Reflète la recherche et les filtres actifs
+
+table_tab.all: Tous
+
+# Navigation
+nav.group.catalog: Catalogue
+nav.group.orders: Commandes
+nav.group.content: Contenu
+nav.group.users: Utilisateurs
+nav.group.media: Médias
+nav.group.hr: Ressources Humaines
+nav.group.configuration: Configuration
+page.features.title: Fonctionnalités de LumineAdminBundle
+page.features.label: Fonctionnalités
+page.features.intro: Chaque capacité fournie par le bundle, regroupée par catégorie, avec un lien direct vers la resource de démo qui l’illustre et vers sa documentation.
+page.features.category.fields: Champs & mises en page
+page.features.category.crud: Resources & CRUD
+page.features.category.filters: Filtres & recherche
+page.features.category.actions: Actions
+page.features.category.relations: Relations
+page.features.category.infolist: Infolists
+page.features.category.dashboards: Tableaux de bord
+page.features.category.security: Sécurité
+page.shop.title: Boutique
+page.shop.label: Boutique
+page.shop.intro: Vue d’ensemble du domaine Boutique. Accédez directement à chaque ressource ou consultez son volume actuel.
+page.shop.records: enregistrements
+page.comparison.title: LumineAdminBundle vs EasyAdminBundle 5.1
+page.comparison.label: Comparaison
+page.comparison.positioning: LumineAdminBundle vs EasyAdminBundle 5.1
+page.comparison.intro: "Une comparaison honnête et factuelle de LumineAdminBundle face à EasyAdminBundle, la référence Symfony des générateurs d'administration. Les deux bundles remportent des lignes sur leurs propres mérites — ce n'est pas une page marketing à sens unique."
+page.comparison.compared_on: "Comparaison réalisée le %date%"
+page.comparison.easyadmin_version: "EasyAdminBundle %version% (juin 2026)"
+page.comparison.repo_link: "Dépôt d'EasyAdminBundle"
+page.comparison.see_demo: Voir la démo
+page.comparison.col.aspect: Aspect
+page.comparison.col.lumine: LumineAdminBundle
+page.comparison.col.easyadmin: EasyAdminBundle 5
+page.comparison.category.stack: Prérequis & stack
+page.comparison.category.configuration: Configuration
+page.comparison.category.fields: Fields
+page.comparison.category.forms: Formulaires
+page.comparison.category.lists: Listes
+page.comparison.category.filters: Filtres
+page.comparison.category.actions: Actions
+page.comparison.category.import_export: Import/Export
+page.comparison.category.detail: Détail (show)
+page.comparison.category.relations: Relations
+page.comparison.category.dashboards: Dashboards
+page.comparison.category.search: Recherche
+page.comparison.category.security: Sécurité
+page.comparison.category.lifecycle: Cycle de vie
+page.comparison.category.ux: UX
+page.comparison.category.i18n: i18n
+page.comparison.category.ecosystem: Écosystème
+page.comparison.category.tests: Tests
+page.comparison.row.php_symfony.aspect: PHP / Symfony
+page.comparison.row.php_symfony.lumine: "PHP 8.3+, Symfony 7.x"
+page.comparison.row.php_symfony.easyadmin: "PHP 8.2+, Symfony 6.4/7.x/8.x"
+page.comparison.row.data_layer.aspect: Couche données
+page.comparison.row.data_layer.lumine: "ORM-agnostique (DataProviderInterface, DEC-017) — Doctrine ORM optionnel, démo météo en DTO sans Doctrine"
+page.comparison.row.data_layer.easyadmin: "Doctrine ORM uniquement (ODM non supporté)"
+page.comparison.row.frontend.aspect: Frontend
+page.comparison.row.frontend.lumine: "Tailwind CSS v4 (RTL via logical properties), Symfony UX LiveComponent + Stimulus, Chart.js"
+page.comparison.row.frontend.easyadmin: "Bootstrap 5, Twig Components, RTL natif"
+page.comparison.row.declaration.aspect: Déclaration
+page.comparison.row.declaration.lumine: "Attributs #[AsAdminResource] / #[AsDashboard] / #[AsAdminPage], auto-discovery + registres"
+page.comparison.row.declaration.easyadmin: "Contrôleurs CRUD hérités (configureFields() etc.), #[AdminDashboard], pretty URLs"
+page.comparison.row.custom_pages.aspect: Pages custom
+page.comparison.row.custom_pages.lumine: "#[AsAdminPage] (entrée sidebar automatique) + #[AdminAction] + pages d'accueil de cluster + form theme public pour formulaires Symfony arbitraires"
+page.comparison.row.custom_pages.easyadmin: "#[AdminRoute] (nouveauté 5.0) intègre tout contrôleur Symfony dans le layout admin"
+page.comparison.row.field_types.aspect: Types fournis
+page.comparison.row.field_types.lumine: "40 types — ses propres différenciants (BuilderField page builder, RepeaterField, KeyValueField, TagsField, RangeField, MediaField, EnumField natif) plus la parité complète avec le set EasyAdmin : Url, Telephone, Percent, Hidden, Id, Country, Currency, Language, Locale, Timezone, CodeEditor, Avatar, Array"
+page.comparison.row.field_types.easyadmin: "~30 types couvrant le set standard (Country, Currency, Language, Locale, Timezone, Percent, CodeEditor, Avatar, Array) — désormais tous égalés par Lumine"
+page.comparison.row.field_capabilities.aspect: Capacités transverses
+page.comparison.row.field_capabilities.lumine: "Traits : copyable, groupable (lignes), réactif (ReactiveFieldTrait), résumable (TableSummary), stacked columns, visibilité conditionnelle (hideWhen/showWhen)"
+page.comparison.row.field_capabilities.easyadmin: "Visibilité par page (hideOnIndex, onlyOnDetail…), configurators"
+page.comparison.row.layouts.aspect: Layouts
+page.comparison.row.layouts.lumine: "Section, Tabs (persistance hash), Wizard multi-étapes avec validation progressive"
+page.comparison.row.layouts.easyadmin: "Tabs, columns, fieldsets, rows (grille Bootstrap) — pas de wizard"
+page.comparison.row.tables.aspect: Tableaux
+page.comparison.row.tables.lumine: "Table tabs, groupes de lignes, colonnes toggleables, résumés de colonnes, réordonnancement drag & drop, polling"
+page.comparison.row.tables.easyadmin: "Tri multi-colonnes, pagination classique"
+page.comparison.row.filter_types.aspect: Types & rendu
+page.comparison.row.filter_types.lumine: "8 filtres + QueryBuilderFilter custom, 3 layouts (Inline, CollapsiblePanel, AboveContent), état URL via LiveComponent"
+page.comparison.row.filter_types.easyadmin: "Filtres prêts à l'emploi (texte, bool, date, num, entité) + filtres custom, y compris propriétés non mappées"
+page.comparison.row.action_palette.aspect: Palette
+page.comparison.row.action_palette.lumine: "17 types : CRUD, bulk custom, ModalAction (formulaire en modale), ReplicateAction, ActionGroup avec split buttons, force delete"
+page.comparison.row.action_palette.easyadmin: "CRUD, custom, batch ; 5.0 : groupes en dropdown, split buttons, messages de confirmation custom"
+page.comparison.row.import_export.aspect: Natif
+page.comparison.row.import_export.lumine: "Export CSV natif + XLSX (phpspreadsheet optionnel, protection injection CSV), ImportAction CSV avec mapping"
+page.comparison.row.import_export.easyadmin: "Rien en natif — bundles tiers/extensions requis"
+page.comparison.row.infolist.aspect: Infolist
+page.comparison.row.infolist.lumine: "10 types d'entries (BadgeEntry, TableEntry, RepeatableEntry, KeyValueEntry…), sections collapsibles"
+page.comparison.row.infolist.easyadmin: "Page detail = mêmes fields en lecture seule"
+page.comparison.row.relations.aspect: Gestion
+page.comparison.row.relations.lumine: "RelationField, OneToManyField inline, RelationManager (CRUD complet de la relation depuis la fiche, contrôle ownership)"
+page.comparison.row.relations.easyadmin: "AssociationField (+ autocomplete configurable en 5.0), CollectionField — pas de relation manager"
+page.comparison.row.widgets.aspect: Widgets
+page.comparison.row.widgets.lumine: "Widgets natifs : stats cards (tendance), Line/Bar/Pie (Chart.js), tableaux, widgets service-aware (DI), filtres de dashboard partagés, multi-dashboards par domaine"
+page.comparison.row.widgets.easyadmin: "Multi-dashboards supportés, mais aucun widget natif — contenu du dashboard à templater soi-même (Chart.js à intégrer manuellement)"
+page.comparison.row.search_scope.aspect: Portée
+page.comparison.row.search_scope.lumine: "Live search par resource (debounce) + recherche globale cross-resources (soft-delete aware)"
+page.comparison.row.search_scope.easyadmin: "Recherche par CRUD (multi-champs, y compris relations) — pas de recherche globale native"
+page.comparison.row.permissions.aspect: Permissions
+page.comparison.row.permissions.lumine: "guard_role global, hooks resource + record-level (canEditRecord…), rôle par action, voters Symfony"
+page.comparison.row.permissions.easyadmin: "Permissions menu/action/field/entité + voters custom — granularité équivalente"
+page.comparison.row.soft_delete.aspect: Soft delete
+page.comparison.row.soft_delete.lumine: "Natif : SoftDeletableInterface (ou duck-typing deletedAt), corbeille, restore, force delete"
+page.comparison.row.soft_delete.easyadmin: "Absent — à implémenter soi-même (events Doctrine)"
+page.comparison.row.theme.aspect: Thème
+page.comparison.row.theme.lumine: "Dark mode (persistance localStorage), support RTL (logical properties Tailwind, locales RTL configurables), a11y travaillée (ARIA, inert, prefers-reduced-motion)"
+page.comparison.row.theme.easyadmin: "Dark mode natif, RTL natif, personnalisation via variables CSS"
+page.comparison.row.locales.aspect: Langues UI
+page.comparison.row.locales.lumine: "8 locales fournies (en, fr, de, es, it, pt, nl, pl), test de parité des clés"
+page.comparison.row.locales.easyadmin: "~20+ locales fournies par la communauté"
+page.comparison.row.maturity.aspect: Maturité
+page.comparison.row.maturity.lumine: "Bundle récent, démo exhaustive, mais communauté naissante"
+page.comparison.row.maturity.easyadmin: "Référence de facto depuis 2015, dizaines de milliers de projets, doc symfony.com, releases sécurité régulières"
+page.comparison.row.tooling.aspect: Outillage
+page.comparison.row.tooling.lumine: "WebTestCase + suite fonctionnelle/unitaire, Vitest pour les contrôleurs Stimulus"
+page.comparison.row.tooling.easyadmin: "Utilitaires de test dédiés + assertions fournies par le bundle"
+page.comparison.when.easyadmin.title: "Quand choisir EasyAdminBundle ?"
+page.comparison.when.easyadmin.body: "Quand vous avez besoin d'une maturité éprouvée, d'un large écosystème et d'une communauté active, d'une large couverture des versions PHP/Symfony, ou d'un support prêt à l'emploi pour 20+ locales UI et le RTL natif."
+page.comparison.when.lumine.title: "Quand choisir LumineAdminBundle ?"
+page.comparison.when.lumine.body: "Quand vous voulez une UX moderne basée sur Tailwind, une couche données ORM-agnostique, des wizards multi-étapes, un relation manager complet, des widgets de dashboard natifs, l'import/export intégré, le soft delete et la recherche globale prêts à l'emploi."
+nav.link.documentation: Documentation
+
+# Settings
+settings.field.id: ID
+settings.field.brand_color: Couleur principale
+settings.field.items_per_page: Éléments par page
+settings.field.metadata: Métadonnées
+settings.field.country: Pays
+settings.field.currency: Devise
+settings.field.language: Langue
+settings.field.locale: Locale
+settings.field.timezone: Fuseau horaire
+settings.detail.branding: Identité visuelle
+settings.detail.branding_description: Vue en lecture seule de l'identité visuelle et des valeurs par défaut de l'application.
+settings.detail.brand_swatch: Échantillon de couleur
+
+# Media
+media.field.name: Nom
+media.field.type: Type
+media.field.image: Image
+media.field.document: Document
+media.field.created_at: Créé le
+media.action.delete_files: Supprimer les fichiers
+
+# User
+user.tab.profile: Profil
+user.identity: Identité
+user.tab.status: Statut
+user.tab.contact: Contact
+user.tab.security: Sécurité
+user.field.id: ID
+user.field.avatar: Avatar
+user.field.name: Nom
+user.field.is_active: Actif
+user.field.website: Site web
+user.field.phone: Téléphone
+user.field.created_at: Créé le
+user.field.password: Mot de passe
+user.import.error.required_columns: 'Les colonnes « name » et « email » sont obligatoires.'
+user.import.error.invalid_email: 'Adresse e-mail invalide : « %email% ».'
+
+# Audit Log
+audit_log.field.action: Action
+audit_log.field.resource: Ressource
+audit_log.field.entity_class: "Classe d'entité"
+audit_log.field.entity_id: "ID d'entité"
+audit_log.field.user: Utilisateur
+audit_log.field.created_at: Date
+
+# Login
+login.title: Connexion
+login.subtitle: Connectez-vous pour accéder au panneau d'administration
+login.email_label: Adresse e-mail
+login.password_label: Mot de passe
+login.submit: Se connecter
+login.demo_credentials: 'Identifiants de démo : '
+
+# Employee
+employee.section.contact: Coordonnées
+employee.section.contact_description: Identité et adresse e-mail permettant de joindre l'employé.
+employee.section.employment: Emploi
+employee.section.employment_description: Département, date d'embauche, salaire et statut actuel.
+employee.tab_scope.active: Actifs
+employee.tab_scope.inactive: Inactifs
+employee.field.first_name: Prénom
+employee.field.last_name: Nom
+employee.field.department: Département
+employee.field.hire_date: "Date d'embauche"
+
+# Leave Request
+leave_request.action.approve: Approuver
+leave_request.action.reject: Rejeter
+leave_request.tab_scope.pending: En attente
+leave_request.tab_scope.approved: Approuvées
+leave_request.tab_scope.rejected: Rejetées
+leave_request.field.employee: Employé
+leave_request.field.start_date: Début
+leave_request.field.end_date: Fin
+leave_request.field.status: Statut
+
+# Fonctionnalités démontrées (BKL-242)
+showcase.varied_fields: 'Types de champs variés'
+showcase.custom_field: 'Champ personnalisé'
+showcase.rich_text: 'Éditeur de texte enrichi'
+showcase.slug_field: 'Slug automatique'
+showcase.collection_field: 'Champ de collection'
+showcase.tags_field: 'Champ de tags'
+showcase.password_field: 'Champ mot de passe avec confirmation'
+showcase.stacked_column: 'Colonne empilée'
+showcase.copyable: 'Copie dans le presse-papiers'
+showcase.enum_colors: 'Badges d''énumération colorés'
+showcase.badge_icons: 'Icônes de badge selon la valeur'
+showcase.color_field: 'Sélecteur de couleur'
+showcase.range_field: 'Curseur de plage'
+showcase.key_value_field: 'Champ clé/valeur'
+showcase.file_field: 'Téléversement de fichier'
+showcase.media_field: 'Bibliothèque de médias'
+showcase.reactive_fields: 'Champs de formulaire réactifs'
+showcase.builder_field: 'Champ constructeur de contenu'
+showcase.table_summary: 'Totaux de colonne'
+showcase.form_tabs: 'Onglets de formulaire'
+showcase.one_to_many_field: 'Champ de relation un-à-plusieurs'
+showcase.url_field: 'Champ URL'
+showcase.telephone_field: 'Champ téléphone'
+showcase.percent_field: 'Champ pourcentage'
+showcase.hidden_field: 'Champ caché'
+showcase.id_field: 'Champ identifiant'
+showcase.wizard: 'Assistant multi-étapes'
+showcase.repeater_field: 'Champ répéteur'
+showcase.table_tabs: 'Onglets de tableau'
+showcase.table_groups: 'Groupes de tableau'
+showcase.toggleable_columns: 'Colonnes masquables'
+showcase.global_search: 'Recherche globale'
+showcase.soft_delete: 'Suppression logique'
+showcase.reorderable: 'Réordonnancement par glisser-déposer'
+showcase.polling: 'Rafraîchissement en direct'
+showcase.stats_cards: 'Cartes de statistiques'
+showcase.custom_data_provider: 'Fournisseur de données via API réelle (non-Doctrine)'
+showcase.query_builder_alias: 'Alias de requête personnalisé'
+showcase.modal_action: 'Action modale'
+showcase.bulk_delete: 'Suppression en masse'
+showcase.bulk_action: 'Action groupée personnalisée'
+showcase.export_csv: 'Export CSV'
+showcase.export_xlsx: 'Export XLSX'
+showcase.import_csv: 'Import CSV'
+showcase.action_groups: 'Groupes d''actions'
+showcase.force_delete: 'Suppression définitive'
+showcase.action_lifecycle: "Points d'accroche du cycle de vie d'une action"
+showcase.notifications: 'Centre de notifications'
+showcase.filters: 'Filtres'
+showcase.infolist: 'Vue détail Infolist'
+showcase.require_role: 'Accès restreint par rôle'
+showcase.field_permissions: "Permissions au niveau champ"
+showcase.relation_manager: 'Gestionnaire de relation'
+showcase.dashboard_widgets: 'Widgets de tableau de bord'
+showcase.dashboard_charts: 'Graphiques de tableau de bord'
+showcase.service_widget: 'Widget avec injection de service'
+showcase.dashboard_filters: 'Filtres de tableau de bord'
+
+# Démo formulaire de contact (BKL-256 : form theme admin public)
+contact.title: 'Formulaire de contact'
+contact.intro: 'Un simple FormType Symfony, indépendant de toute resource, rendu avec le form theme admin public (@LumineAdmin/form_theme.html.twig).'
+contact.field.name: 'Nom'
+contact.field.email: 'E-mail'
+contact.field.subject: 'Sujet'
+contact.field.subject_placeholder: 'Choisissez un sujet'
+contact.subject.general: 'Demande générale'
+contact.subject.support: 'Support'
+contact.subject.billing: 'Facturation'
+contact.field.message: 'Message'
+contact.field.message_help: 'Décrivez votre demande en quelques phrases.'
+contact.field.preferred_date: 'Date souhaitée'
+contact.field.urgent: 'C''est urgent'
+contact.submit: 'Envoyer'
+contact.flash.sent: 'Votre message a bien été envoyé.'
+showcase.country_field: 'Champ pays'
+showcase.currency_field: 'Champ devise'
+showcase.language_field: 'Champ langue'
+showcase.locale_field: 'Champ locale'
+showcase.timezone_field: 'Champ fuseau horaire'
+showcase.code_editor_field: "Champ éditeur de code"
+showcase.avatar_field: "Champ avatar avec repli sur les initiales"
+showcase.array_field: "Champ tableau"

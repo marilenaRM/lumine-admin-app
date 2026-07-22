@@ -1,0 +1,45 @@
+{% extends '@LumineAdmin/layout.html.twig' %}
+
+{% block title %}{{ page.title|trans }} — {{ admin.title }}{% endblock %}
+
+{% block content %}
+    <div class="mb-8">
+        <h1 class="text-3xl font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ page.title|trans }}</h1>
+        <p class="mt-2 max-w-3xl text-ink-600 dark:text-ink-300">{{ 'page.features.intro'|trans }}</p>
+    </div>
+
+    <div class="space-y-10">
+        {% for category in categories %}
+            <section aria-labelledby="feature-category-{{ category.key }}">
+                <h2 id="feature-category-{{ category.key }}" class="mb-4 text-lg font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">
+                    {{ category.label|trans }}
+                </h2>
+
+                <div class="overflow-hidden rounded-xl border border-ink-200 bg-white shadow-[var(--shadow-raised)] dark:border-ink-700 dark:bg-ink-800">
+                    <ul class="divide-y divide-ink-100 dark:divide-ink-700">
+                        {% for feature in category.features %}
+                            <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <a href="{{ feature.doc }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 rounded font-medium text-ink-900 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white dark:hover:text-blue-300">
+                                    {{ feature.label|trans }}
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                    </svg>
+                                </a>
+
+                                <div class="flex flex-wrap gap-2">
+                                    {% for demo in feature.demos %}
+                                        <a href="{{ demo.url }}"
+                                           class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-900/30 dark:text-blue-200 dark:hover:bg-blue-900/50">
+                                            {{ demo.label|trans }}
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

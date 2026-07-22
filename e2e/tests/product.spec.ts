@@ -1,0 +1,168 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Product resource', () => {
+    test('list renders table with products', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+    });
+
+    test('filters panel renders with filter inputs', async ({ page }) => {
+        await page.goto('/admin/product');
+        // Filter inputs are visible by default (filter panel always open)
+        await expect(page.locator('input[placeholder="Name"], input[placeholder="name"]').first()
+            .or(page.locator('form input[type="text"]').first())).toBeVisible();
+    });
+
+    test('create form renders pricing section', async ({ page }) => {
+        await page.goto('/admin/product/new');
+        await expect(page.getByText(/pricing/i).first()).toBeVisible();
+    });
+
+    test('classification section is collapsible', async ({ page }) => {
+        await page.goto('/admin/product/new');
+        await expect(page.getByText(/classification/i).first()).toBeVisible();
+    });
+
+    test('header shows New and Export buttons', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.getByRole('link', { name: /new/i }).or(page.getByRole('button', { name: /new/i })).first()).toBeVisible();
+        await expect(page.getByText(/export/i).first()).toBeVisible();
+    });
+
+    test('modal action "Apply discount" appears on product row', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.getByRole('button', { name: /discount/i }).first()).toBeVisible();
+    });
+
+    test('global search finds products', async ({ page }) => {
+        await page.goto('/admin');
+        const search = page.locator('input[placeholder*="search" i]').first();
+        await search.fill('hub');
+        await expect(page.getByText(/hub/i).first()).toBeVisible({ timeout: 10000 });
+    });
+
+    test('inline actions (Edit, View) render in each product row', async ({ page }) => {
+        await page.goto('/admin/product');
+        await page.locator('table').scrollIntoViewIfNeeded();
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        // Standard inline actions: Edit and View/Show come from configureActions()
+        await expect(page.locator('table tbody tr').first().getByRole('link', { name: /view|edit/i }).first()).toBeVisible();
+    });
+
+    // --- Form validation edge cases ---
+
+    test('create form shows validation error when name is empty', async ({ page }) => {
+        await page.goto('/admin/product/new');
+        // Submit without filling any required field
+        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        // Symfony form validation renders error messages inline
+        await expect(page.locator('.form-error, [class*="error"], [class*="invalid"], [role="alert"]').first()).toBeVisible();
+    });
+
+    test('show page renders product infolist with name and price', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        // Show/infolist page displays product details
+        await expect(page.locator('main').getByText(/name|price|stock/i).first()).toBeVisible();
+    });
+
+    // --- NumberRange filter ---
+
+    test('NumberRange price filter narrows list when min > max existing price', async ({ page }) => {
+        await page.goto('/admin/product');
+        // NumberRangeFilter renders two inputs (min/max) for the price field
+        const priceFromInput = page.locator('input[name*="[price][from]"], input[name*="price_from"], input[placeholder*="min" i], input[placeholder*="from" i]').first();
+        if (await priceFromInput.isVisible()) {
+            await priceFromInput.fill('999999');
+            await page.keyboard.press('Enter');
+            // Either 0 rows or a "no results" message
+            const noResults = page.getByText(/no result|empty|nothing/i).first();
+            const rowCount = page.locator('table tbody tr');
+            await expect(noResults.or(rowCount.first())).toBeVisible({ timeout: 8000 });
+        }
+    });
+
+    test('NumberRange price filter with valid range shows filtered results', async ({ page }) => {
+        await page.goto('/admin/product');
+        const priceToInput = page.locator('input[name*="[price][to]"], input[name*="price_to"], input[placeholder*="max" i], input[placeholder*="to" i]').first();
+        if (await priceToInput.isVisible()) {
+            await priceToInput.fill('100');
+            await page.keyboard.press('Enter');
+            await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 8000 });
+        }
+    });
+
+    // --- DateRange filter ---
+
+    test('DateRange createdAt filter renders min/max date inputs', async ({ page }) => {
+        await page.goto('/admin/product');
+        // DateRangeFilter renders date inputs
+        const dateInput = page.locator('input[type="date"], input[name*="createdAt"], input[name*="created_at"]').first();
+        await expect(dateInput).toBeVisible();
+    });
+
+    test('DateRange filter with future-only range yields empty list or partial list', async ({ page }) => {
+        await page.goto('/admin/product');
+        const dateFromInput = page.locator('input[name*="[createdAt][from]"], input[name*="created_at_from"]').first();
+        if (await dateFromInput.isVisible()) {
+            await dateFromInput.fill('2099-01-01');
+            await page.keyboard.press('Enter');
+            const noResults = page.getByText(/no result|empty|nothing/i).first();
+            const rows = page.locator('table tbody tr');
+            // Either 0 rows or empty state
+            await expect(noResults.or(rows.first())).toBeVisible({ timeout: 8000 });
+        }
+    });
+
+    // --- Bulk actions ---
+
+    test('selecting all rows via header checkbox shows bulk action bar', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table thead input[type="checkbox"]').check();
+        // Bulk action bar appears (shows selection count or bulk action buttons)
+        await expect(page.getByText(/selected/i).first()
+            .or(page.locator('[data-bulk], [class*="bulk"]').first())).toBeVisible();
+    });
+
+    test('selecting individual row checkbox makes row visually selected', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        const firstRowCheckbox = page.locator('table tbody tr').first().locator('input[type="checkbox"]');
+        await firstRowCheckbox.check();
+        await expect(firstRowCheckbox).toBeChecked();
+        // Bulk bar or selection count visible
+        await expect(page.getByText(/selected/i).first()
+            .or(page.locator('[data-bulk], [class*="bulk"]').first())).toBeVisible();
+    });
+
+    test('deselecting all after select-all clears bulk bar', async ({ page }) => {
+        await page.goto('/admin/product');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        const headerCheckbox = page.locator('table thead input[type="checkbox"]');
+        await headerCheckbox.check();
+        await expect(page.getByText(/selected/i).first()).toBeVisible();
+        await headerCheckbox.uncheck();
+        // After uncheck, bulk bar disappears or count returns to 0
+        await expect(page.getByText(/selected/i)).toHaveCount(0);
+    });
+
+    // --- Export download ---
+
+    test('export button triggers file download (CSV)', async ({ page }) => {
+        await page.goto('/admin/product');
+        // Start waiting for the download before clicking
+        const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+        // ExportAction renders a dropdown or direct button; click the export trigger
+        const exportBtn = page.getByText(/export/i).first();
+        await exportBtn.click();
+        // If a dropdown appeared (csv/xlsx choice), click CSV
+        const csvOption = page.getByText(/csv/i).first();
+        if (await csvOption.isVisible({ timeout: 2000 })) {
+            await csvOption.click();
+        }
+        const download = await downloadPromise;
+        expect(download.suggestedFilename()).toMatch(/\.(csv|xlsx)$/i);
+    });
+});

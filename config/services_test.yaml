@@ -1,0 +1,7 @@
+# The demo application ships no PHPUnit fixtures of its own. The bundle test
+# suite (and its Resource/Entity fixtures) lives in the bundle repository under
+# tests/Application, so nothing bundle-specific is wired here anymore.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true

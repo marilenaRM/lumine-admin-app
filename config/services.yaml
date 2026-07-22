@@ -1,0 +1,73 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Entity/'
+            # Registered only in when@dev/when@prod below: if the service existed
+            # in test envs, autowiring would inject it into WeatherDataProvider's
+            # nullable $source despite the null default (type resolution wins),
+            # silently re-enabling live fetches in tests.
+            - '../src/Weather/OpenMeteoForecastSource.php'
+
+    App\Admin\:
+        resource: '../src/Admin/'
+        autoconfigure: true
+        autowire: true
+
+    App\Weather\:
+        resource: '../src/Weather/'
+        exclude:
+            - '../src/Weather/OpenMeteoForecastSource.php'
+        autoconfigure: true
+        autowire: true
+
+    # Override the bundle default (DoctrineOrmDataProvider) with the composite
+    # WeatherDataProvider which handles WeatherForecast in-memory and delegates
+    # all other resources to DoctrineOrmDataProvider.
+    #
+    # Constraint: this is a single global alias — a per-resource DataProvider
+    # registry does not exist yet.
+    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+        alias: App\Weather\WeatherDataProvider
+        public: true
+
+# Live Open-Meteo source wired in dev/prod only. Test environments (test,
+# test_no_events, test_impersonation) never compile these blocks, so
+# $source stays null there and WeatherDataProvider always falls back to the
+# deterministic generator — zero network calls in any test run.
+when@dev:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        # $cache autowires to cache.app; only $client needs pinning to the
+        # scoped http_client defined in framework.yaml.
+        App\Weather\OpenMeteoForecastSource:
+            arguments:
+                $client: '@open_meteo.client'
+
+        App\Weather\WeatherDataProvider:
+            arguments:
+                $source: '@App\Weather\OpenMeteoForecastSource'
+
+when@prod:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\Weather\OpenMeteoForecastSource:
+            arguments:
+                $client: '@open_meteo.client'
+
+        App\Weather\WeatherDataProvider:
+            arguments:
+                $source: '@App\Weather\OpenMeteoForecastSource'

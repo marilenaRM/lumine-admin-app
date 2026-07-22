@@ -1,0 +1,20 @@
+<div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 p-6 shadow-sm">
+    <p class="text-sm font-medium text-ink-500 dark:text-ink-400">{{ widget.label|trans }}</p>
+    <p class="mt-1 text-xs text-ink-400 dark:text-ink-500">
+        {{ 'dashboard.widget.weather_stats.horizon'|trans({'%days%': widget.forecastDays}) }}
+    </p>
+    <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+            <dt class="text-xs font-medium text-ink-500 dark:text-ink-400">{{ 'dashboard.widget.weather_stats.average_temperature'|trans }}</dt>
+            <dd class="mt-1 text-xl font-bold text-ink-900 dark:text-white">{{ widget.averageTemperature }}&nbsp;&deg;C</dd>
+        </div>
+        <div>
+            <dt class="text-xs font-medium text-ink-500 dark:text-ink-400">{{ 'dashboard.widget.weather_stats.wettest_city'|trans }}</dt>
+            <dd class="mt-1 text-xl font-bold text-ink-900 dark:text-white">{{ widget.wettestCity }}</dd>
+        </div>
+        <div>
+            <dt class="text-xs font-medium text-ink-500 dark:text-ink-400">{{ 'dashboard.widget.weather_stats.windiest_city'|trans }}</dt>
+            <dd class="mt-1 text-xl font-bold text-ink-900 dark:text-white">{{ widget.windiestCity }}</dd>
+        </div>
+    </dl>
+</div>

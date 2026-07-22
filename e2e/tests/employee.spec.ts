@@ -1,0 +1,300 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Employee resource', () => {
+    test('list renders with filters', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+    });
+
+    test('create form renders tabs', async ({ page }) => {
+        await page.goto('/admin/employee/new');
+        await expect(page.getByRole('tab').first()).toBeVisible();
+    });
+
+    test('table tabs with badge counts render', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // Employee uses table tabs (Active / Inactive)
+        const tabs = page.getByRole('tab');
+        await expect(tabs.first()).toBeVisible();
+    });
+
+    // --- List columns ---
+
+    test('list table shows firstName, lastName and email columns', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        // Column headers reflect configured fields
+        await expect(page.locator('table thead').getByText(/first.?name/i).first()).toBeVisible();
+        await expect(page.locator('table thead').getByText(/last.?name/i).first()).toBeVisible();
+        await expect(page.locator('table thead').getByText(/email/i).first()).toBeVisible();
+    });
+
+    test('list shows at least one employee row from fixtures', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // Fixtures load employees; at least one row visible
+        const firstRow = page.locator('table tbody tr').first();
+        await expect(firstRow).toBeVisible();
+    });
+
+    // --- Table tabs ---
+
+    test('table tabs All / Active / Inactive are all present', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // Tabs have role="tab" and IDs tab-all, tab-active, tab-inactive
+        await expect(page.locator('#tab-all')).toBeVisible();
+        await expect(page.locator('#tab-active')).toBeVisible();
+        await expect(page.locator('#tab-inactive')).toBeVisible();
+    });
+
+    test('Active tab badge shows numeric count', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // Active tab has withBadge() — the tab text includes a numeric count
+        const activeTab = page.locator('#tab-active');
+        await expect(activeTab).toBeVisible();
+        // Tab text contains a number (the badge count)
+        const tabText = await activeTab.textContent();
+        expect(tabText).toMatch(/\d+/);
+    });
+
+    test('clicking Active tab filters to active employees only', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await page.locator('#tab-active').click();
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        // Antoine Girard (inactive) must not appear in the Active tab
+        // (fixtures: 2 inactive employees — Antoine Girard, Pierre Leclerc)
+        const inactiveRow = page.locator('table tbody tr').filter({ hasText: /antoine.*girard|girard.*antoine/i });
+        await expect(inactiveRow).toHaveCount(0);
+    });
+
+    test('clicking Inactive tab shows inactive employees', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await page.locator('#tab-inactive').click();
+        // Antoine Girard and Pierre Leclerc are inactive in fixtures
+        await expect(page.locator('table').getByText(/girard|leclerc/i).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    test('switching from Active to All tab restores full list', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await page.locator('#tab-active').click();
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('#tab-all').click();
+        // After switching back to All, both active and inactive employees are visible
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await expect(page.locator('table').getByText(/girard|leclerc/i).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    // --- Filters ---
+
+    test('filter panel renders isActive and department inputs', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // BooleanFilter for isActive — rendered as a combobox/select with "Any/Yes/No"
+        await expect(page.getByText(/is active/i).first()).toBeVisible();
+        // EntityFilter for department — rendered as a combobox/select
+        await expect(page.getByText(/department/i).first()).toBeVisible();
+    });
+
+    test('isActive filter combobox has Any/Yes/No options', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // BooleanFilter renders a <select> for isActive; it is the first select inside main
+        const isActiveSelect = page.locator('main select').first();
+        await expect(isActiveSelect).toBeVisible();
+        const options = await isActiveSelect.locator('option').allTextContents();
+        expect(options.some(o => /any/i.test(o))).toBe(true);
+    });
+
+    test('department filter combobox is rendered with department options', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // EntityFilter for department — the second select inside main (first is isActive)
+        const deptSelect = page.locator('main select').nth(1);
+        await expect(deptSelect).toBeVisible();
+        const options = await deptSelect.locator('option').allTextContents();
+        expect(options.some(o => /engineering/i.test(o))).toBe(true);
+    });
+
+    // --- Create ---
+
+    test('create form renders Profile and Employment tabs', async ({ page }) => {
+        await page.goto('/admin/employee/new');
+        await expect(page.getByRole('tab', { name: /profile/i })).toBeVisible();
+        await expect(page.getByRole('tab', { name: /employment/i })).toBeVisible();
+    });
+
+    test('create employee with required fields appears in list', async ({ page }) => {
+        const ts = Date.now();
+        const firstName = `E2E`;
+        const lastName = `Testuser${ts}`;
+        const email = `e2e.${ts}@example.com`;
+
+        await page.goto('/admin/employee/new');
+
+        // Fill Profile tab (active by default)
+        await page.locator('input[name*="[firstName]"]').fill(firstName);
+        await page.locator('input[name*="[lastName]"]').fill(lastName);
+        await page.locator('input[name*="[email]"]').fill(email);
+
+        // Switch to Employment tab
+        await page.getByRole('tab', { name: /employment/i }).click();
+
+        // Department — RelationField renders as a <select>
+        const deptSelect = page.locator('select[name*="[department]"]');
+        if (await deptSelect.isVisible()) {
+            await deptSelect.selectOption({ label: 'Engineering' });
+        }
+
+        // Hire date
+        const hireDateInput = page.locator('input[name*="[hireDate]"]');
+        if (await hireDateInput.isVisible()) {
+            await hireDateInput.fill('2024-01-15');
+        }
+
+        // Salary
+        const salaryInput = page.locator('input[name*="[salary]"]');
+        if (await salaryInput.isVisible()) {
+            await salaryInput.fill('50000');
+        }
+
+        // Create button is labeled "+ Create"
+        await page.getByRole('button', { name: /create/i }).first().click();
+
+        // After create, the new employee must appear (show page or list redirect)
+        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    test('create form required fields have HTML required attribute', async ({ page }) => {
+        await page.goto('/admin/employee/new');
+        // Required fields on the Profile tab carry the HTML required attribute
+        await expect(page.locator('input[name*="[firstName]"][required]')).toBeVisible();
+        await expect(page.locator('input[name*="[lastName]"][required]')).toBeVisible();
+        await expect(page.locator('input[name*="[email]"][required]')).toBeVisible();
+    });
+
+    // --- Show ---
+
+    test('show page renders employee infolist with profile fields', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/employee\//);
+        // Profile tab is active by default — shows firstName, lastName, email
+        await expect(page.locator('main').getByText(/first.?name|last.?name|email/i).first()).toBeVisible();
+    });
+
+    test('show page displays the department relation in Employment tab', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/employee\//);
+
+        // Department is in Employment tab — click it first
+        const employmentTab = page.getByRole('tab', { name: /employment/i });
+        await expect(employmentTab).toBeVisible();
+        await employmentTab.click();
+
+        // Department value is one of the fixture department names
+        await expect(page.locator('main').getByText(/engineering|product|marketing|sales|finance|hr|legal|operations/i).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    test('show page has Edit action link', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/employee\//);
+        await expect(page.getByRole('link', { name: /edit/i }).or(page.getByRole('button', { name: /edit/i })).first()).toBeVisible();
+    });
+
+    // --- Edit ---
+
+    test('edit employee updates last name reflected after save', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+        const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /^edit$/i });
+        await editLink.first().click();
+        await page.waitForURL(/\/admin\/employee\/[^/]+\/edit/);
+
+        // Ensure the Profile tab is active
+        const profileTab = page.getByRole('tab', { name: /profile/i });
+        if (await profileTab.isVisible()) {
+            await profileTab.click();
+        }
+
+        const lastNameInput = page.locator('input[name*="[lastName]"]');
+        await expect(lastNameInput).toBeVisible({ timeout: 5000 });
+        const updatedName = `Edited${Date.now()}`;
+        await lastNameInput.fill(updatedName);
+
+        await page.getByRole('button', { name: /^save$/i }).click();
+        // After save, the updated name must appear
+        await expect(page.locator('main').getByText(updatedName).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    // --- Delete ---
+
+    test('delete employee removes it from the list', async ({ page }) => {
+        // Create a dedicated employee to delete
+        const ts = Date.now();
+        const lastName = `ToDelete${ts}`;
+        const email = `delete.${ts}@example.com`;
+
+        await page.goto('/admin/employee/new');
+
+        await page.locator('input[name*="[firstName]"]').fill('Del');
+        await page.locator('input[name*="[lastName]"]').fill(lastName);
+        await page.locator('input[name*="[email]"]').fill(email);
+
+        await page.getByRole('tab', { name: /employment/i }).click();
+
+        const deptSelect = page.locator('select[name*="[department]"]');
+        if (await deptSelect.isVisible()) {
+            await deptSelect.selectOption({ label: 'Engineering' });
+        }
+        const hireDateInput = page.locator('input[name*="[hireDate]"]');
+        if (await hireDateInput.isVisible()) {
+            await hireDateInput.fill('2024-01-15');
+        }
+        const salaryInput = page.locator('input[name*="[salary]"]');
+        if (await salaryInput.isVisible()) {
+            await salaryInput.fill('40000');
+        }
+
+        await page.getByRole('button', { name: /create/i }).first().click();
+        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+
+        // Navigate to list and find the created row
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+        const employeeRow = page.locator('table tbody tr').filter({ hasText: lastName }).first();
+        await expect(employeeRow).toBeVisible({ timeout: 8000 });
+
+        // Click Delete button in that row
+        await employeeRow.getByRole('button', { name: /delete/i }).click();
+
+        // Confirm deletion in the confirm dialog
+        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
+        await expect(dialog).toBeVisible({ timeout: 5000 });
+        await dialog.getByRole('button', { name: /delete/i }).click();
+
+        // Employee must no longer appear in the list
+        await expect(page.locator('table tbody tr').filter({ hasText: lastName })).toHaveCount(0, { timeout: 8000 });
+    });
+
+    // --- Inline actions ---
+
+    test('each row has View and Edit action links', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        const firstRow = page.locator('table tbody tr').first();
+        await expect(firstRow.getByRole('link', { name: /view/i }).first()).toBeVisible();
+        await expect(firstRow.getByRole('link', { name: /edit/i }).first()).toBeVisible();
+    });
+
+    // --- Global search ---
+
+    test('global search finds employees by first name', async ({ page }) => {
+        await page.goto('/admin');
+        const search = page.locator('input[placeholder*="search" i]').first();
+        await search.fill('Sophie');
+        await expect(page.getByText(/sophie/i).first()).toBeVisible({ timeout: 10000 });
+    });
+});

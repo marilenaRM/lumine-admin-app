@@ -1,0 +1,21 @@
+{% extends '@LumineAdmin/layout.html.twig' %}
+
+{% block title %}{{ title }} — {{ admin.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200">
+        {{ admin.title }}
+    </a>
+    <span class="text-ink-400">/</span>
+    <span class="font-medium text-ink-700 dark:text-ink-200">{{ title }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="mb-8">
+        <h1 class="text-3xl font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ title }}</h1>
+    </div>
+
+    <div class="rounded-xl border border-ink-200 bg-white p-6 shadow-[var(--shadow-raised)] dark:border-ink-700 dark:bg-ink-800">
+        <p class="text-ink-600 dark:text-ink-300">Total revenue: <strong class="font-tabular font-semibold">${{ revenue|number_format }}</strong></p>
+    </div>
+{% endblock %}

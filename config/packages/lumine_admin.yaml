@@ -1,0 +1,19 @@
+lumine_admin:
+    title: 'AdminBundle Demo'
+    primary_color: 'indigo'
+    dark_mode: false
+    security:
+        guard_role: 'ROLE_ADMIN'
+        logout_route: 'app_logout'
+    audit_log:
+        enabled: true
+        entity_class: App\Entity\AdminAuditLog
+
+when@dev:
+    lumine_admin:
+        showcase_features: true
+
+when@test:
+    lumine_admin:
+        showcase_features: true
+        locales: ['en', 'fr', 'ar']
