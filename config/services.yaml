@@ -28,15 +28,11 @@ services:
         autoconfigure: true
         autowire: true
 
-    # Override the bundle default (DoctrineOrmDataProvider) with the composite
-    # WeatherDataProvider which handles WeatherForecast in-memory and delegates
-    # all other resources to DoctrineOrmDataProvider.
-    #
-    # Constraint: this is a single global alias — a per-resource DataProvider
-    # registry does not exist yet.
-    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
-        alias: App\Weather\WeatherDataProvider
-        public: true
+    # WeatherDataProvider serves the WeatherForecast DTO in memory; it is declared
+    # per-resource via #[AsDataProvider(WeatherForecast::class)] (autoconfigured by
+    # the App\Weather\ glob above), so the bundle's DataProviderRegistry routes
+    # WeatherForecast to it and every Doctrine-mapped resource to the registry's
+    # fallback (DoctrineOrmDataProvider). No global DataProviderInterface alias.
 
 # Live Open-Meteo source wired in dev/prod only. Test environments (test,
 # test_no_events, test_impersonation) never compile these blocks, so

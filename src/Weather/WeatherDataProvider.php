@@ -5,20 +5,23 @@ declare(strict_types=1);
 namespace App\Weather;
 
 use Psr\Log\LoggerInterface;
+use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
 use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 /**
- * In-memory DataProvider for WeatherForecast DTOs.
+ * In-memory DataProvider serving only WeatherForecast DTOs.
  *
- * Registered as the global DataProviderInterface alias. Serves WeatherForecast
- * in memory by evaluating a neutral GenericDataQuery via InMemoryCriteriaEvaluator,
- * and delegates everything else to DoctrineOrmDataProvider.
+ * Declared per-resource via #[AsDataProvider(WeatherForecast::class)] and
+ * routed to by the bundle's DataProviderRegistry; every other resource class
+ * never reaches this provider — it flows to the registry's fallback,
+ * DoctrineOrmDataProvider. Serves WeatherForecast in memory by evaluating a
+ * neutral GenericDataQuery via InMemoryCriteriaEvaluator.
  */
+#[AsDataProvider(WeatherForecast::class)]
 final class WeatherDataProvider implements DataProviderInterface
 {
     /**
@@ -30,7 +33,6 @@ final class WeatherDataProvider implements DataProviderInterface
     private ?array $forecasts = null;
 
     public function __construct(
-        private readonly DoctrineOrmDataProvider $doctrineProvider,
         private readonly ?OpenMeteoForecastSource $source = null,
         private readonly ?LoggerInterface $logger = null,
     ) {}
@@ -57,121 +59,117 @@ final class WeatherDataProvider implements DataProviderInterface
     /** @inheritDoc */
     public function findCollection(DataQueryInterface $query): iterable
     {
-        if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
-            $filtered = $this->filterAndSort($query);
-            $offset = ($query->getPage() - 1) * $query->getItemsPerPage();
-
-            return array_slice($filtered, $offset, $query->getItemsPerPage());
+        if (!$query instanceof GenericDataQuery || $query->getResourceClass() !== WeatherForecast::class) {
+            throw new \InvalidArgumentException(sprintf('%s only handles GenericDataQuery for %s, got %s for "%s".', self::class, WeatherForecast::class, $query::class, $query->getResourceClass()));
         }
 
-        return $this->doctrineProvider->findCollection($query);
+        $filtered = $this->filterAndSort($query);
+        $offset = ($query->getPage() - 1) * $query->getItemsPerPage();
+
+        return array_slice($filtered, $offset, $query->getItemsPerPage());
     }
 
     /** @inheritDoc */
     public function countCollection(DataQueryInterface $query): int
     {
-        if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
-            return count(array_filter(
-                $this->forecasts(),
-                static fn (WeatherForecast $forecast): bool => InMemoryCriteriaEvaluator::matches($query, $forecast),
-            ));
+        if (!$query instanceof GenericDataQuery || $query->getResourceClass() !== WeatherForecast::class) {
+            throw new \InvalidArgumentException(sprintf('%s only handles GenericDataQuery for %s, got %s for "%s".', self::class, WeatherForecast::class, $query::class, $query->getResourceClass()));
         }
 
-        return $this->doctrineProvider->countCollection($query);
+        return count(array_filter(
+            $this->forecasts(),
+            static fn (WeatherForecast $forecast): bool => InMemoryCriteriaEvaluator::matches($query, $forecast),
+        ));
     }
 
     /** @inheritDoc */
     public function findOne(string $resourceClass, mixed $id): ?object
     {
-        if ($resourceClass === WeatherForecast::class) {
-            $intId = (int) $id;
-            foreach ($this->forecasts() as $forecast) {
-                if ($forecast->id === $intId) {
-                    return $forecast;
-                }
-            }
-
-            return null;
+        if ($resourceClass !== WeatherForecast::class) {
+            throw new \InvalidArgumentException(sprintf('%s only handles %s, got "%s".', self::class, WeatherForecast::class, $resourceClass));
         }
 
-        return $this->doctrineProvider->findOne($resourceClass, $id);
+        $intId = (int) $id;
+        foreach ($this->forecasts() as $forecast) {
+            if ($forecast->id === $intId) {
+                return $forecast;
+            }
+        }
+
+        return null;
     }
 
     /** @inheritDoc */
     public function persist(object $record): void
     {
-        if ($record instanceof WeatherForecast) {
-            $loaded = $this->forecasts();
-            $loaded[] = $record;
-            $this->forecasts = $loaded;
-
-            return;
+        if (!$record instanceof WeatherForecast) {
+            throw new \InvalidArgumentException(sprintf('%s only handles %s, got %s.', self::class, WeatherForecast::class, $record::class));
         }
 
-        $this->doctrineProvider->persist($record);
+        $loaded = $this->forecasts();
+        $loaded[] = $record;
+        $this->forecasts = $loaded;
     }
 
     /** @inheritDoc */
     public function remove(object $record): void
     {
-        if ($record instanceof WeatherForecast) {
-            $this->forecasts = array_values(
-                array_filter($this->forecasts(), static fn (WeatherForecast $f): bool => $f->id !== $record->id)
-            );
-
-            return;
+        if (!$record instanceof WeatherForecast) {
+            throw new \InvalidArgumentException(sprintf('%s only handles %s, got %s.', self::class, WeatherForecast::class, $record::class));
         }
 
-        $this->doctrineProvider->remove($record);
+        $this->forecasts = array_values(
+            array_filter($this->forecasts(), static fn (WeatherForecast $f): bool => $f->id !== $record->id)
+        );
     }
 
     /** @inheritDoc */
     public function flush(): void
     {
-        $this->doctrineProvider->flush();
+        // The in-memory store is synchronous: persist()/remove() apply immediately, so there is nothing to flush.
     }
 
     /** @inheritDoc */
     public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
     {
-        if ($resourceClass === WeatherForecast::class) {
-            return new class () implements ResourceMetadataInterface {
-                public function getFieldNames(): array
-                {
-                    return ['id', 'city', 'country', 'date', 'minTemp', 'maxTemp', 'condition', 'humidity', 'windSpeed'];
-                }
-
-                public function getIdentifierFieldNames(): array
-                {
-                    return ['id'];
-                }
-
-                public function getAssociationTargetClass(string $field): string
-                {
-                    throw new \InvalidArgumentException(\sprintf('Field "%s" is not a mapped association.', $field));
-                }
-
-                public function isAssociation(string $field): bool
-                {
-                    return false;
-                }
-
-                public function isNullable(string $field): bool
-                {
-                    return false;
-                }
-
-                public function isTextSearchable(string $field): bool
-                {
-                    // Only city/country are plain text; id/humidity are int, minTemp/
-                    // maxTemp/windSpeed are float, date is a DateTimeImmutable, and
-                    // condition is a backed enum — none are LIKE/Contains-searchable.
-                    return \in_array($field, ['city', 'country'], true);
-                }
-            };
+        if ($resourceClass !== WeatherForecast::class) {
+            throw new \InvalidArgumentException(sprintf('%s only handles %s, got "%s".', self::class, WeatherForecast::class, $resourceClass));
         }
 
-        return $this->doctrineProvider->getResourceMetadata($resourceClass);
+        return new class () implements ResourceMetadataInterface {
+            public function getFieldNames(): array
+            {
+                return ['id', 'city', 'country', 'date', 'minTemp', 'maxTemp', 'condition', 'humidity', 'windSpeed'];
+            }
+
+            public function getIdentifierFieldNames(): array
+            {
+                return ['id'];
+            }
+
+            public function getAssociationTargetClass(string $field): string
+            {
+                throw new \InvalidArgumentException(\sprintf('Field "%s" is not a mapped association.', $field));
+            }
+
+            public function isAssociation(string $field): bool
+            {
+                return false;
+            }
+
+            public function isNullable(string $field): bool
+            {
+                return false;
+            }
+
+            public function isTextSearchable(string $field): bool
+            {
+                // Only city/country are plain text; id/humidity are int, minTemp/
+                // maxTemp/windSpeed are float, date is a DateTimeImmutable, and
+                // condition is a backed enum — none are LIKE/Contains-searchable.
+                return \in_array($field, ['city', 'country'], true);
+            }
+        };
     }
 
     /**
