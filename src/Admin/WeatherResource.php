@@ -6,7 +6,6 @@ namespace App\Admin;
 
 use App\Admin\Showcase\ShowcaseFeature;
 use App\Weather\WeatherCondition;
-use App\Weather\WeatherDataProvider;
 use App\Weather\WeatherForecast;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -14,6 +13,7 @@ use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\Field\DateField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -102,15 +102,15 @@ final class WeatherResource extends AbstractResource
     }
 
     /**
-     * Counts all forecasts via WeatherDataProvider (no Doctrine metadata needed).
+     * Counts all forecasts through the data provider (no Doctrine metadata needed).
+     *
+     * Routes a neutral GenericDataQuery so it works whichever DataProviderInterface
+     * is injected — in particular the DataProviderRegistry, which forwards
+     * WeatherForecast to the in-memory WeatherDataProvider.
      */
     public function countDataCollection(): int
     {
-        if ($this->dataProvider instanceof WeatherDataProvider) {
-            return $this->dataProvider->countWeatherForecasts();
-        }
-
-        return 0;
+        return $this->dataProvider?->countCollection(new GenericDataQuery(WeatherForecast::class)) ?? 0;
     }
 
     public function getEntityIdentifier(object $entity): string|int
