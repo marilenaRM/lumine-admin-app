@@ -378,6 +378,8 @@ employee.section.contact: Coordonnées
 employee.section.contact_description: Identité et adresse e-mail permettant de joindre l'employé.
 employee.section.employment: Emploi
 employee.section.employment_description: Département, date d'embauche, salaire et statut actuel.
+employee.tab.contact: Coordonnées
+employee.tab.employment: Emploi
 employee.tab_scope.active: Actifs
 employee.tab_scope.inactive: Inactifs
 employee.field.first_name: Prénom

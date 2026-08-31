@@ -377,6 +377,8 @@ employee.section.contact: Contact details
 employee.section.contact_description: Identity and email address used to reach the employee.
 employee.section.employment: Employment
 employee.section.employment_description: Department, hire date, salary and current status.
+employee.tab.contact: Contact details
+employee.tab.employment: Employment
 employee.tab_scope.active: Active
 employee.tab_scope.inactive: Inactive
 employee.field.first_name: 'First name'
