@@ -220,9 +220,8 @@ test.describe('Employee resource', () => {
 
         // Ensure the Contact details tab is active
         const contactTab = page.getByRole('tab', { name: /contact/i });
-        if (await contactTab.isVisible()) {
-            await contactTab.click();
-        }
+        await expect(contactTab).toBeVisible();
+        await contactTab.click();
 
         const lastNameInput = page.locator('input[name*="[lastName]"]');
         await expect(lastNameInput).toBeVisible({ timeout: 5000 });

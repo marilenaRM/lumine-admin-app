@@ -373,9 +373,7 @@ login.submit: Sign in
 login.demo_credentials: 'Demo credentials: '
 
 # Employee
-employee.section.contact: Contact details
 employee.section.contact_description: Identity and email address used to reach the employee.
-employee.section.employment: Employment
 employee.section.employment_description: Department, hire date, salary and current status.
 employee.tab.contact: Contact details
 employee.tab.employment: Employment
