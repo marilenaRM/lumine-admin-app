@@ -21,7 +21,9 @@ test.describe('User resource', () => {
 
     test('import action is accessible', async ({ page }) => {
         await page.goto('/admin/user');
-        await expect(page.getByRole('button', { name: /import/i }).or(page.getByRole('link', { name: /import/i }))).toBeVisible();
+        // Target the import action by href — /import/i also matches the "CSV import"
+        // showcase badge that links out to the bundle documentation.
+        await expect(page.locator('a[href="/admin/user/import"]')).toBeVisible();
     });
 
     test('create user and verify in list', async ({ page }) => {

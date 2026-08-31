@@ -324,7 +324,9 @@ test.describe('Autocomplete + Inline create', () => {
 
         await addBtn.click();
 
-        const dialog = page.locator('dialog[aria-modal="true"]');
+        // Scope to the inline-create dialog: the layout renders four modal dialogs
+        // (confirm-delete, modal-action, modal-crud, inline-create) on every page.
+        const dialog = page.locator('dialog[data-lumine-inline-create-target="dialog"]');
         await expect(dialog).toBeVisible({ timeout: 5000 });
         // The dialog has a turbo-frame that loads the inline create form
         await expect(dialog.locator('form').first()).toBeVisible({ timeout: 8000 });
@@ -344,7 +346,9 @@ test.describe('Autocomplete + Inline create', () => {
 
         await addBtn.click();
 
-        const dialog = page.locator('dialog[aria-modal="true"]');
+        // Scope to the inline-create dialog: the layout renders four modal dialogs
+        // (confirm-delete, modal-action, modal-crud, inline-create) on every page.
+        const dialog = page.locator('dialog[data-lumine-inline-create-target="dialog"]');
         await expect(dialog).toBeVisible({ timeout: 5000 });
         const form = dialog.locator('form').first();
         await expect(form).toBeVisible({ timeout: 8000 });
@@ -375,7 +379,9 @@ test.describe('Autocomplete + Inline create', () => {
         const tagAddBtn = addBtns.nth(1);
         await tagAddBtn.click();
 
-        const dialog = page.locator('dialog[aria-modal="true"]');
+        // Scope to the inline-create dialog: the layout renders four modal dialogs
+        // (confirm-delete, modal-action, modal-crud, inline-create) on every page.
+        const dialog = page.locator('dialog[data-lumine-inline-create-target="dialog"]');
         await expect(dialog).toBeVisible({ timeout: 5000 });
         const form = dialog.locator('form').first();
         await expect(form).toBeVisible({ timeout: 8000 });
@@ -408,7 +414,9 @@ test.describe('Autocomplete + Inline create', () => {
 
         await addBtn.click();
 
-        const dialog = page.locator('dialog[aria-modal="true"]');
+        // Scope to the inline-create dialog: the layout renders four modal dialogs
+        // (confirm-delete, modal-action, modal-crud, inline-create) on every page.
+        const dialog = page.locator('dialog[data-lumine-inline-create-target="dialog"]');
         await expect(dialog).toBeVisible({ timeout: 5000 });
         const form = dialog.locator('form').first();
         await expect(form).toBeVisible({ timeout: 8000 });

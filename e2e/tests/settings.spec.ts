@@ -29,11 +29,12 @@ test.describe('Settings resource — singleton', () => {
 
     // ─── Show (infolist) ──────────────────────────────────────────────────────
 
-    test('show page displays ID, brandColor and itemsPerPage labels', async ({ page }) => {
+    test('show page displays brandColor and itemsPerPage labels', async ({ page }) => {
         await page.goto(SETTINGS_SHOW);
         await page.waitForLoadState('networkidle');
 
-        await expect(page.locator('main').getByText(/\bID\b/i).first()).toBeVisible();
+        // SettingsResource::configureInfolist() exposes branding entries only —
+        // it deliberately declares no ID entry.
         await expect(page.locator('main').getByText(/brand\s*color/i).first()).toBeVisible();
         await expect(page.locator('main').getByText(/items\s*per\s*page/i).first()).toBeVisible();
     });
