@@ -113,9 +113,9 @@ test.describe('Employee resource', () => {
 
     // --- Create ---
 
-    test('create form renders Profile and Employment tabs', async ({ page }) => {
+    test('create form renders Contact details and Employment tabs', async ({ page }) => {
         await page.goto('/admin/employee/new');
-        await expect(page.getByRole('tab', { name: /profile/i })).toBeVisible();
+        await expect(page.getByRole('tab', { name: /contact/i })).toBeVisible();
         await expect(page.getByRole('tab', { name: /employment/i })).toBeVisible();
     });
 
@@ -127,7 +127,7 @@ test.describe('Employee resource', () => {
 
         await page.goto('/admin/employee/new');
 
-        // Fill Profile tab (active by default)
+        // Fill Contact details tab (active by default)
         await page.locator('input[name*="[firstName]"]').fill(firstName);
         await page.locator('input[name*="[lastName]"]').fill(lastName);
         await page.locator('input[name*="[email]"]').fill(email);
@@ -218,10 +218,10 @@ test.describe('Employee resource', () => {
             page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
         ).toBeAttached();
 
-        // Ensure the Profile tab is active
-        const profileTab = page.getByRole('tab', { name: /profile/i });
-        if (await profileTab.isVisible()) {
-            await profileTab.click();
+        // Ensure the Contact details tab is active
+        const contactTab = page.getByRole('tab', { name: /contact/i });
+        if (await contactTab.isVisible()) {
+            await contactTab.click();
         }
 
         const lastNameInput = page.locator('input[name*="[lastName]"]');
