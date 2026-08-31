@@ -8,9 +8,6 @@ use App\Admin\Showcase\ShowcaseFeature;
 use App\Weather\WeatherCondition;
 use App\Weather\WeatherForecast;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
@@ -80,13 +77,26 @@ final class WeatherResource extends AbstractResource
         ]);
     }
 
+    /**
+     * Read-only: a forecast feed is observed, not authored.
+     *
+     * WeatherForecast is an immutable DTO (promoted readonly properties). The
+     * create/edit screens rendered, but PropertyAccess cannot write back on
+     * submit, so posting either form died with a NoSuchPropertyException on the
+     * first mapped property ("minTemp") — a 500, not a validation error.
+     *
+     * Delete had no writeback either: WeatherDataProvider keeps its dataset in a
+     * private per-request property and documents flush() as a no-op, so remove()
+     * mutates an array that dies with the request and the row returns on the
+     * next page load.
+     *
+     * Exposing only ShowAction keeps the demo honest about what an in-memory,
+     * upstream-fed provider can actually offer.
+     */
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make(),
             ShowAction::make(),
-            EditAction::make(),
-            DeleteAction::make(),
         ]);
     }
 
