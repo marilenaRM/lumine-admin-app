@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test';
 test.describe('Navigation', () => {
     test('dashboard loads with stats cards', async ({ page }) => {
         await page.goto('/admin');
-        await expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();
+        // Default dashboard title is AppDashboard::getTitle() → "E-commerce", not "Dashboard"
+        await expect(page.getByRole('heading', { name: 'E-commerce', level: 1 })).toBeVisible();
     });
 
     test('sidebar shows catalog resources', async ({ page }) => {

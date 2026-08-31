@@ -8,9 +8,9 @@ test.describe('Product resource', () => {
 
     test('filters panel renders with filter inputs', async ({ page }) => {
         await page.goto('/admin/product');
-        // Filter inputs are visible by default (filter panel always open)
-        await expect(page.locator('input[placeholder="Name"], input[placeholder="name"]').first()
-            .or(page.locator('form input[type="text"]').first())).toBeVisible();
+        // The filter panel body ships collapsed (class="hidden"); expand it first.
+        await page.locator('[aria-controls="filter-panel-body-product"]').click();
+        await expect(page.locator('input[placeholder="Name"]').first()).toBeVisible();
     });
 
     test('create form renders pricing section', async ({ page }) => {
@@ -55,8 +55,8 @@ test.describe('Product resource', () => {
         await page.goto('/admin/product/new');
         // Submit without filling any required field
         await page.getByRole('button', { name: 'Create', exact: true }).click();
-        // Symfony form validation renders error messages inline
-        await expect(page.locator('.form-error, [class*="error"], [class*="invalid"], [role="alert"]').first()).toBeVisible();
+        // Lumine renders validation errors inside <ul data-form-error>
+        await expect(page.locator('[data-form-error]').first()).toBeVisible();
     });
 
     test('show page renders product infolist with name and price', async ({ page }) => {
@@ -97,8 +97,10 @@ test.describe('Product resource', () => {
 
     test('DateRange createdAt filter renders min/max date inputs', async ({ page }) => {
         await page.goto('/admin/product');
+        // The filter panel body ships collapsed (class="hidden"); expand it first.
+        await page.locator('[aria-controls="filter-panel-body-product"]').click();
         // DateRangeFilter renders date inputs
-        const dateInput = page.locator('input[type="date"], input[name*="createdAt"], input[name*="created_at"]').first();
+        const dateInput = page.locator('input[type="date"]').first();
         await expect(dateInput).toBeVisible();
     });
 
@@ -144,8 +146,9 @@ test.describe('Product resource', () => {
         await headerCheckbox.check();
         await expect(page.getByText(/selected/i).first()).toBeVisible();
         await headerCheckbox.uncheck();
-        // After uncheck, bulk bar disappears or count returns to 0
-        await expect(page.getByText(/selected/i)).toHaveCount(0);
+        // The bar stays in the DOM reading "0 item(s) selected" and is hidden,
+        // so assert on visibility rather than on element count.
+        await expect(page.getByText(/selected/i).first()).toBeHidden();
     });
 
     // --- Export download ---

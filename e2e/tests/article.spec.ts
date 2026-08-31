@@ -102,8 +102,8 @@ test.describe('Article resource', () => {
         await page.goto('/admin/article/new');
         // Submit without filling required title field
         await page.getByRole('button', { name: 'Create', exact: true }).click();
-        // Symfony renders inline field errors; look for any error indicator
-        await expect(page.locator('.form-error, [class*="error"], [class*="invalid"], [role="alert"]').first()).toBeVisible();
+        // Lumine renders validation errors inside <ul data-form-error>
+        await expect(page.locator('[data-form-error]').first()).toBeVisible();
     });
 
     // --- DateRange filter ---
@@ -148,7 +148,9 @@ test.describe('Article resource', () => {
         await headerCheckbox.check();
         await expect(page.getByText(/selected/i).first()).toBeVisible();
         await headerCheckbox.uncheck();
-        await expect(page.getByText(/selected/i)).toHaveCount(0);
+        // The bar stays in the DOM reading "0 item(s) selected" and is hidden,
+        // so assert on visibility rather than on element count.
+        await expect(page.getByText(/selected/i).first()).toBeHidden();
     });
 
     // --- Export ---

@@ -52,9 +52,13 @@ test.describe('Locale switcher', () => {
     test('FR locale persists after navigating to another page', async ({ page }) => {
         await page.goto('/admin');
 
-        // Switch to French
+        // Switch to French. selectOption triggers a full navigation, and
+        // waitForURL(/admin/) returns immediately because the *current* URL already
+        // matches — so wait for the switcher to actually report FR before leaving the
+        // page, otherwise the next goto() aborts the in-flight request.
         await page.locator('#lumine-locale-switcher').selectOption('fr');
-        await page.waitForURL(/admin/);
+        await expect(page.locator('#lumine-locale-switcher')).toHaveValue('fr');
+        await page.waitForLoadState('load');
 
         // Navigate to another admin page
         await page.goto('/admin/user');

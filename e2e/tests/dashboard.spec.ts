@@ -4,7 +4,8 @@ test.describe('Dashboard — AppDashboard (default)', () => {
     test('default dashboard loads at /admin', async ({ page }) => {
         await page.goto('/admin');
         await expect(page).not.toHaveURL(/login/);
-        await expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();
+        // Title comes from AppDashboard::getTitle() → 'dashboard_page.ecommerce.title'
+        await expect(page.getByRole('heading', { name: 'E-commerce', level: 1 })).toBeVisible();
     });
 
     test('default dashboard shows stats cards grid', async ({ page }) => {
@@ -68,7 +69,8 @@ test.describe('Dashboard — HrDashboard', () => {
     test('HR dashboard loads at /admin/dashboard/hr', async ({ page }) => {
         await page.goto('/admin/dashboard/hr');
         await expect(page).not.toHaveURL(/login|403/);
-        await expect(page.getByRole('heading', { name: /dashboard/i })).toBeVisible();
+        // Title comes from HrDashboard::getTitle() → 'dashboard_page.hr.title'
+        await expect(page.getByRole('heading', { name: 'Human Resources', level: 1 })).toBeVisible();
     });
 
     test('HR dashboard shows HR-specific stats widgets', async ({ page }) => {
@@ -76,7 +78,10 @@ test.describe('Dashboard — HrDashboard', () => {
         const main = page.locator('main');
         await expect(main.getByText('Departments').first()).toBeVisible();
         await expect(main.getByText('Employees').first()).toBeVisible();
-        await expect(main.getByText('Leave requests')).toBeVisible();
+        // The leave widgets are scoped: "Pending leave requests" / "Approved leave requests".
+        // Both the stat card and the table widget carry the label, hence .first().
+        await expect(main.getByText('Pending leave requests').first()).toBeVisible();
+        await expect(main.getByText('Approved leave requests').first()).toBeVisible();
     });
 
     test('HR dashboard sidebar link navigates correctly', async ({ page }) => {

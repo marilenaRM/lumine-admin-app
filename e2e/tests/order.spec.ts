@@ -211,9 +211,9 @@ test.describe('Order resource', () => {
 
     test('group by selector is visible on order list', async ({ page }) => {
         await page.goto('/admin/order');
-        // OrderResource configures TableGroups (createdAt, status)
-        await expect(page.getByText(/group by|order date|status/i).first()
-            .or(page.locator('[data-controller*="group"], select[name*="group"]').first())).toBeVisible();
+        // OrderResource configures TableGroups (createdAt, status). Target the select
+        // itself — a loose /status/i text match also hits the sidebar nav and column headers.
+        await expect(page.locator('#group-by-select-order')).toBeVisible();
     });
 
     // --- Modal action ---
