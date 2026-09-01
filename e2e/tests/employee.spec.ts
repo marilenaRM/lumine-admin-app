@@ -113,9 +113,9 @@ test.describe('Employee resource', () => {
 
     // --- Create ---
 
-    test('create form renders Profile and Employment tabs', async ({ page }) => {
+    test('create form renders Contact details and Employment tabs', async ({ page }) => {
         await page.goto('/admin/employee/new');
-        await expect(page.getByRole('tab', { name: /profile/i })).toBeVisible();
+        await expect(page.getByRole('tab', { name: /contact/i })).toBeVisible();
         await expect(page.getByRole('tab', { name: /employment/i })).toBeVisible();
     });
 
@@ -127,7 +127,7 @@ test.describe('Employee resource', () => {
 
         await page.goto('/admin/employee/new');
 
-        // Fill Profile tab (active by default)
+        // Fill Contact details tab (active by default)
         await page.locator('input[name*="[firstName]"]').fill(firstName);
         await page.locator('input[name*="[lastName]"]').fill(lastName);
         await page.locator('input[name*="[email]"]').fill(email);
@@ -162,7 +162,7 @@ test.describe('Employee resource', () => {
 
     test('create form required fields have HTML required attribute', async ({ page }) => {
         await page.goto('/admin/employee/new');
-        // Required fields on the Profile tab carry the HTML required attribute
+        // Required fields on the Contact details tab carry the HTML required attribute
         await expect(page.locator('input[name*="[firstName]"][required]')).toBeVisible();
         await expect(page.locator('input[name*="[lastName]"][required]')).toBeVisible();
         await expect(page.locator('input[name*="[email]"][required]')).toBeVisible();
@@ -170,12 +170,12 @@ test.describe('Employee resource', () => {
 
     // --- Show ---
 
-    test('show page renders employee infolist with profile fields', async ({ page }) => {
+    test('show page renders employee infolist with contact fields', async ({ page }) => {
         await page.goto('/admin/employee');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
         await page.waitForURL(/\/admin\/employee\//);
-        // Profile tab is active by default — shows firstName, lastName, email
+        // Contact details tab is active by default — shows firstName, lastName, email
         await expect(page.locator('main').getByText(/first.?name|last.?name|email/i).first()).toBeVisible();
     });
 
@@ -218,11 +218,10 @@ test.describe('Employee resource', () => {
             page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
         ).toBeAttached();
 
-        // Ensure the Profile tab is active
-        const profileTab = page.getByRole('tab', { name: /profile/i });
-        if (await profileTab.isVisible()) {
-            await profileTab.click();
-        }
+        // Ensure the Contact details tab is active
+        const contactTab = page.getByRole('tab', { name: /contact/i });
+        await expect(contactTab).toBeVisible();
+        await contactTab.click();
 
         const lastNameInput = page.locator('input[name*="[lastName]"]');
         await expect(lastNameInput).toBeVisible({ timeout: 5000 });
