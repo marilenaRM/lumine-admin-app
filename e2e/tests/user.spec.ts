@@ -126,15 +126,13 @@ test.describe('User resource', () => {
         await page.goto('/admin/user');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         await page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first().click();
-        await page.waitForLoadState('networkidle');
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
 
         const submitButtons = page.locator('[data-lumine-dirty-form-target="submit"]');
         const count = await submitButtons.count();
-        if (count === 0) {
-            // dirty-form controller not present on this page — skip gracefully
-            test.skip();
-            return;
-        }
+        expect(count).toBeGreaterThan(0);
         for (let i = 0; i < count; i++) {
             await expect(submitButtons.nth(i)).toBeDisabled();
         }
@@ -144,7 +142,9 @@ test.describe('User resource', () => {
         await page.goto('/admin/user');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         await page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first().click();
-        await page.waitForLoadState('networkidle');
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
 
         const nameInput = page.locator('input[name*="[name]"]');
         await expect(nameInput).toBeVisible();
@@ -153,10 +153,7 @@ test.describe('User resource', () => {
 
         const submitButtons = page.locator('[data-lumine-dirty-form-target="submit"]');
         const count = await submitButtons.count();
-        if (count === 0) {
-            test.skip();
-            return;
-        }
+        expect(count).toBeGreaterThan(0);
         for (let i = 0; i < count; i++) {
             await expect(submitButtons.nth(i)).toBeEnabled();
         }

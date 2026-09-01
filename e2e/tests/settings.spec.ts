@@ -1,8 +1,36 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const SETTINGS_LIST = '/admin/setting';
-const SETTINGS_EDIT = '/admin/setting/1/edit?_redirect=/admin/setting';
-const SETTINGS_SHOW = '/admin/setting/1';
+
+interface SettingsPaths {
+    show: string;
+    edit: string;
+}
+
+/**
+ * Resolve the singleton's real id from the list rather than assuming 1.
+ * doctrine:fixtures:load purges with DELETE and leaves PostgreSQL sequences
+ * where they were, so a database reloaded without a drop carries a higher id.
+ */
+async function resolveSettings(page: Page): Promise<SettingsPaths> {
+    await page.goto(SETTINGS_LIST);
+
+    const href = await page
+        .locator('table tbody tr')
+        .first()
+        .getByRole('link', { name: 'Edit' })
+        .getAttribute('href');
+    const id = href?.match(/\/admin\/setting\/(\d+)/)?.[1];
+
+    if (!id) {
+        throw new Error(`Could not resolve the Settings id from the list (Edit href: ${href})`);
+    }
+
+    return {
+        show: `/admin/setting/${id}`,
+        edit: `/admin/setting/${id}/edit?_redirect=${SETTINGS_LIST}`,
+    };
+}
 
 test.describe('Settings resource — singleton', () => {
     // ─── List ────────────────────────────────────────────────────────────────
@@ -30,7 +58,8 @@ test.describe('Settings resource — singleton', () => {
     // ─── Show (infolist) ──────────────────────────────────────────────────────
 
     test('show page displays brandColor and itemsPerPage labels', async ({ page }) => {
-        await page.goto(SETTINGS_SHOW);
+        const { show } = await resolveSettings(page);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
 
         // SettingsResource::configureInfolist() exposes branding entries only —
@@ -40,7 +69,8 @@ test.describe('Settings resource — singleton', () => {
     });
 
     test('show page displays hex color value for brandColor', async ({ page }) => {
-        await page.goto(SETTINGS_SHOW);
+        const { show } = await resolveSettings(page);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
 
         // ColorField renders the stored hex code as text in the infolist
@@ -48,7 +78,8 @@ test.describe('Settings resource — singleton', () => {
     });
 
     test('show page displays itemsPerPage as a number', async ({ page }) => {
-        await page.goto(SETTINGS_SHOW);
+        const { show } = await resolveSettings(page);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
 
         // itemsPerPage is an integer (e.g. 10 or 20)
@@ -56,14 +87,16 @@ test.describe('Settings resource — singleton', () => {
     });
 
     test('show page renders Metadata section with key-value pairs', async ({ page }) => {
-        await page.goto(SETTINGS_SHOW);
+        const { show } = await resolveSettings(page);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
 
         await expect(page.locator('main').getByText(/metadata/i).first()).toBeVisible();
     });
 
     test('show page Back link navigates to list', async ({ page }) => {
-        await page.goto(SETTINGS_SHOW);
+        const { show } = await resolveSettings(page);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
 
         await page.getByRole('link', { name: /back/i }).first().click();
@@ -74,21 +107,24 @@ test.describe('Settings resource — singleton', () => {
     // ─── Edit form ────────────────────────────────────────────────────────────
 
     test('edit form renders a color input for brandColor', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         await expect(page.locator('input[type="color"][name="form[brandColor]"]')).toBeVisible();
     });
 
     test('edit form renders a range input for itemsPerPage', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         await expect(page.locator('input[type="range"][name="form[itemsPerPage]"]')).toBeVisible();
     });
 
     test('edit form renders a textarea for metadata (JSON)', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         const metaTextarea = page.locator('textarea[name="form[metadata]"]');
@@ -99,7 +135,8 @@ test.describe('Settings resource — singleton', () => {
     });
 
     test('edit form has Save button', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
@@ -108,7 +145,8 @@ test.describe('Settings resource — singleton', () => {
     // ─── Edit — save ColorField ───────────────────────────────────────────────
 
     test('edit: changing brandColor and saving reflects new hex value on show page', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { show, edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         const colorInput = page.locator('input[type="color"][name="form[brandColor]"]');
@@ -122,12 +160,12 @@ test.describe('Settings resource — singleton', () => {
         await page.waitForLoadState('networkidle');
 
         // After save we land on the list; navigate to show to verify
-        await page.goto(SETTINGS_SHOW);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
         await expect(page.locator('main').getByText(/#c0392b/i).first()).toBeVisible({ timeout: 10000 });
 
         // Restore original value so tests remain idempotent
-        await page.goto(SETTINGS_EDIT);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
         const restore = page.locator('input[type="color"][name="form[brandColor]"]');
         await restore.evaluate((el: HTMLInputElement) => {
@@ -142,7 +180,8 @@ test.describe('Settings resource — singleton', () => {
     // ─── Edit — save RangeField ───────────────────────────────────────────────
 
     test('edit: changing itemsPerPage via range input and saving persists the value', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { show, edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         const rangeInput = page.locator('input[type="range"][name="form[itemsPerPage]"]');
@@ -158,12 +197,12 @@ test.describe('Settings resource — singleton', () => {
         await page.waitForLoadState('networkidle');
 
         // Verify on show page
-        await page.goto(SETTINGS_SHOW);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
         await expect(page.locator('main').getByText('50').first()).toBeVisible({ timeout: 10000 });
 
         // Restore
-        await page.goto(SETTINGS_EDIT);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
         await page.locator('input[type="range"][name="form[itemsPerPage]"]').evaluate(
             (el: HTMLInputElement, v: string) => {
@@ -180,7 +219,8 @@ test.describe('Settings resource — singleton', () => {
     // ─── Edit — save KeyValueField (JSON textarea) ────────────────────────────
 
     test('edit: adding a key-value entry in metadata textarea and saving makes it visible on show page', async ({ page }) => {
-        await page.goto(SETTINGS_EDIT);
+        const { show, edit } = await resolveSettings(page);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
 
         const metaTextarea = page.locator('textarea[name="form[metadata]"]');
@@ -193,12 +233,12 @@ test.describe('Settings resource — singleton', () => {
         await page.waitForLoadState('networkidle');
 
         // Verify on show page
-        await page.goto(SETTINGS_SHOW);
+        await page.goto(show);
         await page.waitForLoadState('networkidle');
         await expect(page.locator('main').getByText(/e2e_key|e2e_value/).first()).toBeVisible({ timeout: 10000 });
 
         // Restore
-        await page.goto(SETTINGS_EDIT);
+        await page.goto(edit);
         await page.waitForLoadState('networkidle');
         const restore = page.locator('textarea[name="form[metadata]"]');
         delete current.e2e_key;

@@ -71,26 +71,31 @@ test.describe('Product resource', () => {
 
     test('NumberRange price filter narrows list when min > max existing price', async ({ page }) => {
         await page.goto('/admin/product');
-        // NumberRangeFilter renders two inputs (min/max) for the price field
-        const priceFromInput = page.locator('input[name*="[price][from]"], input[name*="price_from"], input[placeholder*="min" i], input[placeholder*="from" i]').first();
-        if (await priceFromInput.isVisible()) {
-            await priceFromInput.fill('999999');
-            await page.keyboard.press('Enter');
-            // Either 0 rows or a "no results" message
-            const noResults = page.getByText(/no result|empty|nothing/i).first();
-            const rowCount = page.locator('table tbody tr');
-            await expect(noResults.or(rowCount.first())).toBeVisible({ timeout: 8000 });
-        }
+        // The filter panel body ships collapsed (class="hidden"); expand it first.
+        await page.locator('[aria-controls="filter-panel-body-product"]').click();
+        // NumberRangeFilter renders two Live Component inputs (min/max) for price.
+        // They carry no name attribute — data-model is the binding contract.
+        const priceFromInput = page.locator('input[data-model$="filters.price_min"]');
+        await expect(priceFromInput).toBeVisible();
+        await priceFromInput.fill('999999');
+        // A number input only emits `change` — the event data-model listens to — on blur.
+        await priceFromInput.blur();
+        // No product costs that much: Table.html.twig drops the <table> entirely and
+        // renders the empty state instead.
+        await expect(page.getByText(/no entries yet|no results for/i).first()).toBeVisible({ timeout: 8000 });
+        await expect(page.locator('table tbody tr')).toHaveCount(0);
     });
 
     test('NumberRange price filter with valid range shows filtered results', async ({ page }) => {
         await page.goto('/admin/product');
-        const priceToInput = page.locator('input[name*="[price][to]"], input[name*="price_to"], input[placeholder*="max" i], input[placeholder*="to" i]').first();
-        if (await priceToInput.isVisible()) {
-            await priceToInput.fill('100');
-            await page.keyboard.press('Enter');
-            await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 8000 });
-        }
+        // The filter panel body ships collapsed (class="hidden"); expand it first.
+        await page.locator('[aria-controls="filter-panel-body-product"]').click();
+        const priceToInput = page.locator('input[data-model$="filters.price_max"]');
+        await expect(priceToInput).toBeVisible();
+        await priceToInput.fill('100');
+        await priceToInput.blur();
+        // Every fixture product is cheaper than 100, so the list must stay populated.
+        await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 8000 });
     });
 
     // --- DateRange filter ---
@@ -106,15 +111,14 @@ test.describe('Product resource', () => {
 
     test('DateRange filter with future-only range yields empty list or partial list', async ({ page }) => {
         await page.goto('/admin/product');
-        const dateFromInput = page.locator('input[name*="[createdAt][from]"], input[name*="created_at_from"]').first();
-        if (await dateFromInput.isVisible()) {
-            await dateFromInput.fill('2099-01-01');
-            await page.keyboard.press('Enter');
-            const noResults = page.getByText(/no result|empty|nothing/i).first();
-            const rows = page.locator('table tbody tr');
-            // Either 0 rows or empty state
-            await expect(noResults.or(rows.first())).toBeVisible({ timeout: 8000 });
-        }
+        // The filter panel body ships collapsed (class="hidden"); expand it first.
+        await page.locator('[aria-controls="filter-panel-body-product"]').click();
+        const dateFromInput = page.locator('input[data-model$="filters.createdAt_from"]');
+        await expect(dateFromInput).toBeVisible();
+        await dateFromInput.fill('2099-01-01');
+        // Nothing was created in 2099, so the list must come back empty.
+        await expect(page.getByText(/no entries yet|no results for/i).first()).toBeVisible({ timeout: 8000 });
+        await expect(page.locator('table tbody tr')).toHaveCount(0);
     });
 
     // --- Bulk actions ---
