@@ -101,6 +101,12 @@ test.describe('Category resource', () => {
         const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /^edit$/i });
         await editLink.first().click();
         await page.waitForURL(/\/admin\/category\/[^/]+\/edit/);
+        // Type only once lumine-dirty-form has snapshotted the form: it is lazily
+        // fetched, and an edit landing first would be baked into its baseline,
+        // leaving the form pristine and Save disabled.
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
 
         const updatedName = `E2E Edited ${Date.now()}`;
         const nameInput = page.locator('input[name*="[name]"]');
