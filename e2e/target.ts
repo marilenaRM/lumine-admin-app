@@ -26,6 +26,8 @@ function composeNginxPort(): string | null {
             cwd: projectRoot,
             encoding: 'utf8',
             stdio: ['ignore', 'pipe', 'ignore'],
+            // A wedged docker socket would otherwise hang config loading with no output
+            timeout: 5000,
         });
     } catch {
         return null;

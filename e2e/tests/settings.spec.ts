@@ -12,7 +12,13 @@ interface SettingsPaths {
  * doctrine:fixtures:load purges with DELETE and leaves PostgreSQL sequences
  * where they were, so a database reloaded without a drop carries a higher id.
  */
+let cachedPaths: SettingsPaths | null = null;
+
 async function resolveSettings(page: Page): Promise<SettingsPaths> {
+    if (cachedPaths) {
+        return cachedPaths;
+    }
+
     await page.goto(SETTINGS_LIST);
 
     const href = await page
@@ -26,10 +32,14 @@ async function resolveSettings(page: Page): Promise<SettingsPaths> {
         throw new Error(`Could not resolve the Settings id from the list (Edit href: ${href})`);
     }
 
-    return {
+    // The singleton's id cannot change mid-run (workers: 1, fixtures reloaded
+    // between runs only), so resolve it once instead of on every test.
+    cachedPaths = {
         show: `/admin/setting/${id}`,
         edit: `/admin/setting/${id}/edit?_redirect=${SETTINGS_LIST}`,
     };
+
+    return cachedPaths;
 }
 
 test.describe('Settings resource — singleton', () => {

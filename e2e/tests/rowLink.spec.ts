@@ -61,7 +61,8 @@ test.describe('Row link — lumine-row-link controller', () => {
             // We verify we did NOT land on showUrl (unless href == showUrl which is the Show link itself)
             if (href && href !== showUrl) {
                 await page.waitForURL(href);
-                expect(page.url()).not.toBe(`http://localhost:8081${showUrl}`);
+                // Compare paths: the host is whatever stack this checkout is running on.
+                expect(new URL(page.url()).pathname).not.toBe(showUrl);
             }
         }
     });

@@ -127,11 +127,9 @@ test.describe('Dirty form — submit button state', () => {
             'form[data-controller*="lumine-dirty-form"] input[type="file"]'
         ).first();
 
-        // If no file input exists on this resource, skip gracefully
-        if (await fileInput.count() === 0) {
-            test.skip();
-            return;
-        }
+        // A hard failure, not a skip: losing the file field would silently retire the
+        // coverage of file inputs being excluded from the dirty snapshot.
+        expect(await fileInput.count()).toBeGreaterThan(0);
 
         // Set a fake file on the input
         await fileInput.setInputFiles({
