@@ -1,4 +1,26 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * Open the first product's edit form and wait until both controllers driving the
+ * submit buttons have actually connected.
+ *
+ * The record is resolved from the list rather than hardcoded: doctrine:fixtures:load
+ * purges with DELETE and leaves PostgreSQL sequences alone, so id 1 need not exist.
+ *
+ * lumine-form-guard and lumine-dirty-form are both stimulusFetch: 'lazy' and both
+ * write `disabled` on the same buttons with opposite verdicts, so asserting before
+ * either chunk has connected races the loader. Their ready markers are set at the
+ * end of connect(), which makes this wait a real signal rather than a delay.
+ */
+async function gotoFirstProductEdit(page: Page): Promise<void> {
+    await page.goto('/admin/product');
+    await expect(page.locator('table tbody tr').first()).toBeVisible();
+    await page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first().click();
+    await page.waitForURL(/\/admin\/product\/[^/]+\/edit/);
+    await expect(
+        page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+    ).toBeAttached();
+}
 
 test.describe('Dirty form — submit button state', () => {
     /**
@@ -7,10 +29,7 @@ test.describe('Dirty form — submit button state', () => {
      * button (isDirty = false).
      */
     test('Edit form — submit buttons are disabled on initial load', async ({ page }) => {
-        await page.goto('/admin/product/1/edit');
-
-        // Wait for Stimulus to boot and the controller to run #update()
-        await page.waitForLoadState('networkidle');
+        await gotoFirstProductEdit(page);
 
         const submitButtons = page.locator('[data-lumine-dirty-form-target="submit"]');
         const count = await submitButtons.count();
@@ -26,8 +45,7 @@ test.describe('Dirty form — submit button state', () => {
      * Modifying a text field makes the form dirty → submit buttons become enabled.
      */
     test('Edit form — submit buttons are enabled after modifying a text field', async ({ page }) => {
-        await page.goto('/admin/product/1/edit');
-        await page.waitForLoadState('networkidle');
+        await gotoFirstProductEdit(page);
 
         // Find the first visible text/number input inside the form
         const textInput = page.locator(
@@ -56,8 +74,7 @@ test.describe('Dirty form — submit button state', () => {
      * Restoring the original value makes the form clean again → submit buttons disabled.
      */
     test('Edit form — submit buttons disabled again after resetting to original value', async ({ page }) => {
-        await page.goto('/admin/product/1/edit');
-        await page.waitForLoadState('networkidle');
+        await gotoFirstProductEdit(page);
 
         const textInput = page.locator(
             'form[data-controller*="lumine-dirty-form"] input[type="text"]:visible, ' +
@@ -104,18 +121,15 @@ test.describe('Dirty form — submit button state', () => {
      * excluded from the snapshot). Submit buttons stay disabled.
      */
     test('Edit form — file-only change does not enable submit buttons', async ({ page }) => {
-        await page.goto('/admin/product/1/edit');
-        await page.waitForLoadState('networkidle');
+        await gotoFirstProductEdit(page);
 
         const fileInput = page.locator(
             'form[data-controller*="lumine-dirty-form"] input[type="file"]'
         ).first();
 
-        // If no file input exists on this resource, skip gracefully
-        if (await fileInput.count() === 0) {
-            test.skip();
-            return;
-        }
+        // A hard failure, not a skip: losing the file field would silently retire the
+        // coverage of file inputs being excluded from the dirty snapshot.
+        expect(await fileInput.count()).toBeGreaterThan(0);
 
         // Set a fake file on the input
         await fileInput.setInputFiles({

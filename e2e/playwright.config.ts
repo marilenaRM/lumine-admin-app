@@ -1,13 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
+import { resolveTarget } from './target';
+
+const target = resolveTarget();
 
 export default defineConfig({
     testDir: './tests',
+    globalSetup: './global-setup.ts',
     fullyParallel: false,
     retries: 0,
     workers: 1,
     reporter: 'html',
     use: {
-        baseURL: 'http://localhost:8081',
+        baseURL: target.baseURL,
         trace: 'on-first-retry',
         screenshot: 'only-on-failure',
     },

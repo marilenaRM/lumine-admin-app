@@ -211,6 +211,12 @@ test.describe('Employee resource', () => {
         const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /^edit$/i });
         await editLink.first().click();
         await page.waitForURL(/\/admin\/employee\/[^/]+\/edit/);
+        // Type only once lumine-dirty-form has snapshotted the form: it is lazily
+        // fetched, and an edit landing first would be baked into its baseline,
+        // leaving the form pristine and Save disabled.
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
 
         // Ensure the Profile tab is active
         const profileTab = page.getByRole('tab', { name: /profile/i });

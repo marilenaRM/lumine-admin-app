@@ -117,17 +117,18 @@ test.describe('Article resource', () => {
 
     test('DateRange filter restricts results when set to past-only range', async ({ page }) => {
         await page.goto('/admin/article');
-        // Fill "from" date to a distant past date; should still show articles (or empty state)
-        const dateFromInput = page.locator('input[name*="[publishedAt][from]"], input[name*="published_at_from"]').first();
-        if (await dateFromInput.isVisible()) {
-            await dateFromInput.fill('2000-01-01');
-            const dateToInput = page.locator('input[name*="[publishedAt][to]"], input[name*="published_at_to"]').first();
-            await dateToInput.fill('2000-12-31');
-            await page.keyboard.press('Enter');
-            const noResults = page.getByText(/no result|empty|nothing/i).first();
-            const rows = page.locator('table tbody tr');
-            await expect(noResults.or(rows.first())).toBeVisible({ timeout: 8000 });
-        }
+        // ArticleResource uses FilterLayout::AboveContent, so the filters are always
+        // visible here — unlike ProductResource's collapsible panel.
+        const dateFromInput = page.locator('input[data-model$="filters.publishedAt_from"]');
+        await expect(dateFromInput).toBeVisible();
+        await dateFromInput.fill('2000-01-01');
+        const dateToInput = page.locator('input[data-model$="filters.publishedAt_to"]');
+        await dateToInput.fill('2000-12-31');
+        await dateToInput.blur();
+        // The fixtures publish nothing in the year 2000: Table.html.twig drops the
+        // <table> entirely and renders the empty state instead.
+        await expect(page.getByText(/no entries yet|no results for/i).first()).toBeVisible({ timeout: 8000 });
+        await expect(page.locator('table tbody tr')).toHaveCount(0);
     });
 
     // --- Bulk action flows ---

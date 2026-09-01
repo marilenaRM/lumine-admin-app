@@ -65,6 +65,12 @@ test.describe('Note resource', () => {
         const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /^edit$/i });
         await editLink.first().click();
         await page.waitForURL(/\/admin\/note\/[^/]+\/edit/);
+        // Type only once lumine-dirty-form has snapshotted the form: it is lazily
+        // fetched, and an edit landing first would be baked into its baseline,
+        // leaving the form pristine and Save disabled.
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
 
         const titleInput = page.locator('input[name*="[title]"]');
         await expect(titleInput).toBeVisible({ timeout: 5000 });
