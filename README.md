@@ -31,3 +31,16 @@ npm install
 npx playwright install
 npm run test:e2e     # the application must be running (make up)
 ```
+
+The suite does not assume a port. It targets `E2E_BASE_URL` when that variable
+is set, otherwise it asks *this* checkout's own compose project which host port
+nginx got — so a secondary clone or git worktree drives its own application
+rather than whichever stack happens to hold `8081`. When neither source answers,
+the run aborts instead of falling back to a default: an end-to-end suite
+silently exercising the wrong application hides real regressions.
+
+Several stacks can coexist; give each checkout its own ports:
+
+```bash
+HTTP_PORT=8082 POSTGRES_PORT=5433 make install
+```
