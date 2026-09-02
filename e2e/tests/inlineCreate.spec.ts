@@ -430,7 +430,10 @@ test.describe('Autocomplete + Inline create', () => {
         // Submit the product form
         await page.getByRole('button', { name: 'Create', exact: true }).click();
 
-        // After successful creation the category name should appear on the resulting page
-        await expect(page.locator('main').getByText(categoryName).first()).toBeVisible({ timeout: 8000 });
+        // Assert the table cell rather than any text: the list page also carries the
+        // sr-only <select> widgets of the autocomplete fields, whose <option> for this
+        // category matches getByText() earlier in DOM order, so `.first()` resolved to
+        // a permanently hidden element even though the row was rendered correctly.
+        await expect(page.getByRole('cell', { name: categoryName })).toBeVisible({ timeout: 8000 });
     });
 });
