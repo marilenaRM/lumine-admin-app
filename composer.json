@@ -19,7 +19,7 @@
         "doctrine/doctrine-bundle": "^2.11|^3.0",
         "doctrine/orm": "^2.17 || ^3.0",
         "phpoffice/phpspreadsheet": "^5.8",
-        "sensiolabs/lumine-admin-bundle": "*",
+        "marilenarm/lumine-admin-bundle": "*",
         "symfony/asset": "^6.4|^7.0|^8.0",
         "symfony/asset-mapper": "^6.4|^7.0|^8.0",
         "symfony/console": "^6.4|^7.0|^8.0",

@@ -6,9 +6,9 @@ namespace App\Admin;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
-use Sensiolabs\LumineAdminBundle\Field\DateField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Dashboard\Widget\AbstractTableWidget;
+use LumineAdmin\Field\DateField;
+use LumineAdmin\Field\TextField;
 
 final class RecentHiresWidget extends AbstractTableWidget
 {

@@ -6,18 +6,18 @@ namespace App\Admin;
 
 use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Department;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextareaField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
-use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextareaField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Filter\FilterCollection;
+use LumineAdmin\Filter\TextFilter;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'resource.department.label', icon: 'squares-2x2', order: 20)]
 final class DepartmentResource extends AbstractResource

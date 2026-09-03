@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\OrderStatus;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
-use Sensiolabs\LumineAdminBundle\Field\EnumField;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+use LumineAdmin\Dashboard\Widget\AbstractTableWidget;
+use LumineAdmin\Field\EnumField;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\TextField;
 
 final class RecentOrdersWidget extends AbstractTableWidget
 {

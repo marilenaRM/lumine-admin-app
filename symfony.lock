@@ -34,6 +34,9 @@
             "src/DataFixtures/AppFixtures.php"
         ]
     },
+    "marilenarm/lumine-admin-bundle": {
+        "version": "dev-main"
+    },
     "phpstan/phpstan": {
         "version": "2.2",
         "recipe": {
@@ -57,9 +60,6 @@
             "tests/bootstrap.php",
             "bin/phpunit"
         ]
-    },
-    "sensiolabs/lumine-admin-bundle": {
-        "version": "dev-main"
     },
     "symfony/asset-mapper": {
         "version": "7.4",

@@ -9,7 +9,7 @@ use App\Entity\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
-use Sensiolabs\LumineAdminBundle\Notification\NotificationService;
+use LumineAdmin\Notification\NotificationService;
 use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 
 /**

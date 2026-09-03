@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c8e9294779039dd65faca0cadaed2a19",
+    "content-hash": "f776b8f9784d9654d1679cc9005f12fb",
     "packages": [
         {
             "name": "composer/pcre",
@@ -1350,6 +1350,102 @@
             "time": "2026-04-11T18:38:28+00:00"
         },
         {
+            "name": "marilenarm/lumine-admin-bundle",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../lumine-admin-bundle",
+                "reference": "1618f19cab6f653679c68be2222cc12313d585e2"
+            },
+            "require": {
+                "doctrine/inflector": "^2.0",
+                "php": ">=8.3",
+                "symfony/form": "^6.4|^7.0|^8.0",
+                "symfony/framework-bundle": "^6.4|^7.0|^8.0",
+                "symfony/html-sanitizer": "^6.4|^7.0|^8.0",
+                "symfony/intl": "^6.4|^7.0|^8.0",
+                "symfony/mime": "^6.4|^7.0|^8.0",
+                "symfony/security-bundle": "^6.4|^7.0|^8.0",
+                "symfony/translation": "^6.4|^7.0|^8.0",
+                "symfony/twig-bundle": "^6.4|^7.0|^8.0",
+                "symfony/ux-icons": "^2.36",
+                "symfony/ux-live-component": "^2.0",
+                "symfony/ux-twig-component": "^2.33|^3.0",
+                "symfony/validator": "^6.4|^7.0|^8.0"
+            },
+            "require-dev": {
+                "doctrine/doctrine-bundle": "^2.11|^3.0",
+                "doctrine/doctrine-fixtures-bundle": "^3.5|^4.3",
+                "doctrine/orm": "^2.17|^3.0",
+                "phpoffice/phpspreadsheet": "^5.8",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^11.0",
+                "symfony/asset": "^6.4|^7.0|^8.0",
+                "symfony/asset-mapper": "^6.4|^7.0|^8.0",
+                "symfony/browser-kit": "^6.4|^7.0|^8.0",
+                "symfony/console": "^6.4|^7.0|^8.0",
+                "symfony/css-selector": "^6.4|^7.0|^8.0",
+                "symfony/dotenv": "^6.4|^7.0|^8.0",
+                "symfony/expression-language": "^6.4|^7.0|^8.0",
+                "symfony/maker-bundle": "^1.58",
+                "symfony/phpunit-bridge": "^7.0",
+                "symfony/property-access": "^6.4|^7.0|^8.0",
+                "symfony/yaml": "^6.4|^7.0|^8.0",
+                "symfonycasts/tailwind-bundle": "^0.12.0"
+            },
+            "suggest": {
+                "doctrine/doctrine-bundle": "Required to use the built-in Doctrine ORM data provider.",
+                "doctrine/orm": "Required to use the built-in Doctrine ORM data provider.",
+                "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports.",
+                "symfony/ux-turbo": "The consuming application needs the @hotwired/turbo JavaScript asset (not this PHP package) for modal actions and the inline create form, which load their content into a <turbo-frame>."
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "symfony": {
+                    "require": "^6.4|^7.0|^8.0"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "LumineAdmin\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "LumineAdmin\\Tests\\": "tests/",
+                    "LumineAdmin\\Tests\\Application\\": "tests/Application/src/",
+                    "App\\": "tests/Application/src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Marilena Ruffelaere",
+                    "email": "143809776+marilenaRM@users.noreply.github.com"
+                }
+            ],
+            "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
+            "homepage": "https://github.com/marilenaRM/lumine-admin-bundle",
+            "keywords": [
+                "admin",
+                "admin-panel",
+                "backoffice",
+                "crud",
+                "doctrine",
+                "symfony"
+            ],
+            "support": {
+                "issues": "https://github.com/marilenaRM/lumine-admin-bundle/issues",
+                "source": "https://github.com/marilenaRM/lumine-admin-bundle"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "markbaker/complex",
             "version": "3.0.2",
             "source": {
@@ -2040,83 +2136,6 @@
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
             "time": "2021-10-29T13:26:27+00:00"
-        },
-        {
-            "name": "sensiolabs/lumine-admin-bundle",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "../lumine-admin-bundle",
-                "reference": "2ced55a10e2bc279db02201f30e8f5cc1014dd48"
-            },
-            "require": {
-                "doctrine/inflector": "^2.0",
-                "php": ">=8.3",
-                "symfony/form": "^6.4|^7.0|^8.0",
-                "symfony/framework-bundle": "^6.4|^7.0|^8.0",
-                "symfony/html-sanitizer": "^6.4|^7.0|^8.0",
-                "symfony/intl": "^6.4|^7.0|^8.0",
-                "symfony/mime": "^6.4|^7.0|^8.0",
-                "symfony/security-bundle": "^6.4|^7.0|^8.0",
-                "symfony/translation": "^6.4|^7.0|^8.0",
-                "symfony/twig-bundle": "^6.4|^7.0|^8.0",
-                "symfony/ux-icons": "^2.36",
-                "symfony/ux-live-component": "^2.0",
-                "symfony/ux-twig-component": "^2.33|^3.0",
-                "symfony/validator": "^6.4|^7.0|^8.0"
-            },
-            "require-dev": {
-                "doctrine/doctrine-bundle": "^2.11|^3.0",
-                "doctrine/doctrine-fixtures-bundle": "^3.5",
-                "doctrine/orm": "^2.17|^3.0",
-                "phpoffice/phpspreadsheet": "^5.8",
-                "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^11.0",
-                "symfony/asset": "^6.4|^7.0|^8.0",
-                "symfony/asset-mapper": "^6.4|^7.0|^8.0",
-                "symfony/browser-kit": "^6.4|^7.0|^8.0",
-                "symfony/console": "^6.4|^7.0|^8.0",
-                "symfony/css-selector": "^6.4|^7.0|^8.0",
-                "symfony/dotenv": "^6.4|^7.0|^8.0",
-                "symfony/expression-language": "^6.4|^7.0|^8.0",
-                "symfony/maker-bundle": "^1.58",
-                "symfony/phpunit-bridge": "^7.0",
-                "symfony/property-access": "^6.4|^7.0|^8.0",
-                "symfony/yaml": "^6.4|^7.0|^8.0",
-                "symfonycasts/tailwind-bundle": "^0.12.0"
-            },
-            "suggest": {
-                "doctrine/doctrine-bundle": "Required to use the built-in Doctrine ORM data provider.",
-                "doctrine/orm": "Required to use the built-in Doctrine ORM data provider.",
-                "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports.",
-                "symfony/ux-turbo": "The consuming application needs the @hotwired/turbo JavaScript asset (not this PHP package) for modal actions and the inline create form, which load their content into a <turbo-frame>."
-            },
-            "type": "symfony-bundle",
-            "extra": {
-                "symfony": {
-                    "require": "^6.4|^7.0|^8.0"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Sensiolabs\\LumineAdminBundle\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Sensiolabs\\LumineAdminBundle\\Tests\\": "tests/",
-                    "Sensiolabs\\LumineAdminBundle\\Tests\\Application\\": "tests/Application/src/",
-                    "App\\": "tests/Application/src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "symfony/asset",
