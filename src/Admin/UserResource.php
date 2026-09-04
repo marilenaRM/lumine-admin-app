@@ -6,28 +6,28 @@ namespace App\Admin;
 
 use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\User;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ImportAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\AvatarField;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\EmailField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\HiddenField;
-use Sensiolabs\LumineAdminBundle\Field\IdField;
-use Sensiolabs\LumineAdminBundle\Field\PasswordField;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
-use Sensiolabs\LumineAdminBundle\Field\TelephoneField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Field\UrlField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\ActionPlacement;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ImportAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\AvatarField;
+use LumineAdmin\Field\BooleanField;
+use LumineAdmin\Field\DateTimeField;
+use LumineAdmin\Field\EmailField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\HiddenField;
+use LumineAdmin\Field\IdField;
+use LumineAdmin\Field\PasswordField;
+use LumineAdmin\Field\StackedColumn;
+use LumineAdmin\Field\Tabs;
+use LumineAdmin\Field\TelephoneField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Field\UrlField;
+use LumineAdmin\Resource\AbstractResource;
 use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'resource.user.label', icon: 'user', order: 1)]
@@ -118,7 +118,7 @@ final class UserResource extends AbstractResource
                 ->withPlacement(ActionPlacement::Header)
                 ->withLabel('Import users (CSV)')
                 ->withColumns(['name', 'email', 'roles'])
-                ->withHandler(function (array $row, \Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface $provider): string|TranslatableMessage|null {
+                ->withHandler(function (array $row, \LumineAdmin\DataProvider\DataProviderInterface $provider): string|TranslatableMessage|null {
                     if (empty($row['name']) || empty($row['email'])) {
                         return new TranslatableMessage('user.import.error.required_columns');
                     }

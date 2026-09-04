@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\Product;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\CreateAction;
-use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\ImageField;
-use Sensiolabs\LumineAdminBundle\Field\MoneyField;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\RelationField;
-use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\CreateAction;
+use LumineAdmin\Action\DeleteAction;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\ImageField;
+use LumineAdmin\Field\MoneyField;
+use LumineAdmin\Field\NumberField;
+use LumineAdmin\Field\RelationField;
+use LumineAdmin\Relation\AbstractRelationManager;
 
 final class OrderItemRelationManager extends AbstractRelationManager
 {

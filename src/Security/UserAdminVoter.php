@@ -6,8 +6,8 @@ namespace App\Security;
 
 use App\Admin\UserResource;
 use App\Entity\User;
-use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
-use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use LumineAdmin\Security\AdminAuthorizationSubject;
+use LumineAdmin\Security\AdminPermission;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;

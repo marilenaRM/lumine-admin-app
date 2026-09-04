@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Weather;
 
 use Psr\Log\LoggerInterface;
-use Sensiolabs\LumineAdminBundle\Attribute\AsDataProvider;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
-use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
-use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
+use LumineAdmin\Attribute\AsDataProvider;
+use LumineAdmin\DataProvider\DataProviderInterface;
+use LumineAdmin\DataProvider\DataQueryInterface;
+use LumineAdmin\DataProvider\GenericDataQuery;
+use LumineAdmin\DataProvider\InMemoryCriteriaEvaluator;
+use LumineAdmin\DataProvider\ResourceMetadataInterface;
 
 /**
  * In-memory DataProvider serving only WeatherForecast DTOs.

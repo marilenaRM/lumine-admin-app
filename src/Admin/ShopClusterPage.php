@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Registry\ResourceRegistry;
 
 #[AsAdminPage(
     route: '/shop',

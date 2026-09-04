@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ChartWidgetInterface;
+use LumineAdmin\Dashboard\Widget\ChartWidgetInterface;
 
 /**
  * Line chart of the average daily max temperature across every monitored city (BKL-263).

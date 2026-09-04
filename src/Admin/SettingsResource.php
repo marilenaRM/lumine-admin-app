@@ -6,26 +6,26 @@ namespace App\Admin;
 
 use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Setting;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Action\ShowAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\ColorField;
-use Sensiolabs\LumineAdminBundle\Field\CountryField;
-use Sensiolabs\LumineAdminBundle\Field\CurrencyField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\KeyValueField;
-use Sensiolabs\LumineAdminBundle\Field\LanguageField;
-use Sensiolabs\LumineAdminBundle\Field\LocaleField;
-use Sensiolabs\LumineAdminBundle\Field\RangeField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Field\TimezoneField;
-use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
-use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
-use Sensiolabs\LumineAdminBundle\Infolist\Section as InfolistSection;
-use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Action\ShowAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\ColorField;
+use LumineAdmin\Field\CountryField;
+use LumineAdmin\Field\CurrencyField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\KeyValueField;
+use LumineAdmin\Field\LanguageField;
+use LumineAdmin\Field\LocaleField;
+use LumineAdmin\Field\RangeField;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Field\TimezoneField;
+use LumineAdmin\Infolist\BadgeEntry;
+use LumineAdmin\Infolist\Infolist;
+use LumineAdmin\Infolist\KeyValueEntry;
+use LumineAdmin\Infolist\Section as InfolistSection;
+use LumineAdmin\Infolist\TextEntry;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'resource.settings.label', icon: 'cog', order: 100)]
 final class SettingsResource extends AbstractResource

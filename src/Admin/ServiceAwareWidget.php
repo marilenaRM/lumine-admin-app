@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Repository\OrderRepository;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 /**
  * Demo widget that receives a service dependency via Symfony DI.

@@ -6,7 +6,7 @@ namespace App\Admin;
 
 use App\Weather\WeatherDataProvider;
 use App\Weather\WeatherForecast;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+use LumineAdmin\Dashboard\Widget\WidgetInterface;
 
 /**
  * Demo widget that receives WeatherDataProvider via Symfony DI (BKL-263).

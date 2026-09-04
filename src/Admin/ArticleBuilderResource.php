@@ -7,14 +7,14 @@ namespace App\Admin;
 use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Article;
 use App\Form\TextBlockType;
-use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\EditAction;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\BuilderBlockDefinition;
-use Sensiolabs\LumineAdminBundle\Field\BuilderField;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use LumineAdmin\Action\ActionCollection;
+use LumineAdmin\Action\EditAction;
+use LumineAdmin\Attribute\AsAdminResource;
+use LumineAdmin\Field\BuilderBlockDefinition;
+use LumineAdmin\Field\BuilderField;
+use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\TextField;
+use LumineAdmin\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Builder Articles', slug: 'article-builder')]
 final class ArticleBuilderResource extends AbstractResource

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Form\ContactRequestType;
-use Sensiolabs\LumineAdminBundle\Attribute\AdminAction;
+use LumineAdmin\Attribute\AdminAction;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;

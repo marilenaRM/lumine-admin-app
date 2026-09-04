@@ -6,7 +6,7 @@ namespace App\Admin;
 
 use App\Weather\WeatherCondition;
 use App\Weather\WeatherDataProvider;
-use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ChartWidgetInterface;
+use LumineAdmin\Dashboard\Widget\ChartWidgetInterface;
 
 /**
  * Pie chart of the forecast condition distribution across the whole horizon (BKL-263).

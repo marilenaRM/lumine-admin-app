@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Admin\Showcase\ShowcaseFeature;
-use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
-use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistryInterface;
+use LumineAdmin\Attribute\AsAdminPage;
+use LumineAdmin\Dashboard\DashboardRegistry;
+use LumineAdmin\Page\AbstractAdminPage;
+use LumineAdmin\Registry\ResourceRegistryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
