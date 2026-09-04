@@ -65,6 +65,13 @@ async function injectNotifications(
  * written beforehand. Waiting on this response is a real synchronization
  * point — the module must finish loading before Stimulus can instantiate the
  * controller and run connect() — not a fixed delay.
+ *
+ * Do not "improve" this into a wait on a DOM attribute: the panel's `hidden`
+ * and `inert`, the trigger's `aria-expanded="false"` and the empty hidden badge
+ * are all rendered identically by the server, so asserting any of them passes
+ * before the controller has connected and silently restores the race. The
+ * network response is the only readiness signal this app can observe; a
+ * sturdier one would have to come from the bundle (see BKL-297).
  */
 async function waitForNotificationsControllerReady(page: Page): Promise<void> {
     const chunkLoaded = page.waitForResponse((res) =>
