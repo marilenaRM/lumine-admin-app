@@ -74,11 +74,10 @@ async function injectNotifications(
  * sturdier one would have to come from the bundle (see BKL-297).
  */
 async function waitForNotificationsControllerReady(page: Page): Promise<void> {
-    const chunkLoaded = page.waitForResponse((res) =>
-        /lumine_notifications_controller.*\.js/.test(res.url()),
+    const chunkLoaded = page.waitForResponse(
+        (res) => /lumine_notifications_controller.*\.js/.test(res.url()) && res.ok(),
     );
-    await page.goto('/admin');
-    await chunkLoaded;
+    await Promise.all([chunkLoaded, page.goto('/admin')]);
 }
 
 /**
