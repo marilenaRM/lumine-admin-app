@@ -1,5 +1,32 @@
 import { test, expect } from '@playwright/test';
 
+/**
+ * Read the inline-create form's action and its CSRF field out of the rendered
+ * HTML.
+ *
+ * Symfony namespaces the CSRF field under the form name and renders
+ * data-controller between name and value, so both are taken from the same
+ * matched <input> tag: matching them independently would let the extracted
+ * name and value drift apart, and submitting the token under the wrong key
+ * makes the endpoint answer 422 instead of 201.
+ */
+function readInlineCreateForm(html: string): { action: string; csrfFieldName: string; csrfToken: string } {
+    const tokenInput = html.match(/<input[^>]*name="[^"]*\[_token\]"[^>]*>/);
+    expect(tokenInput, 'CSRF token input not found in the inline-create form').not.toBeNull();
+
+    const csrfValue = tokenInput![0].match(/value="([^"]+)"/);
+    expect(csrfValue, 'CSRF token input carries no value').not.toBeNull();
+
+    const actionMatch = html.match(/<form[^>]*\saction="([^"]+)"/);
+    expect(actionMatch, 'form action not found in the inline-create form').not.toBeNull();
+
+    return {
+        action: actionMatch![1],
+        csrfFieldName: tokenInput![0].match(/name="([^"]+)"/)![1],
+        csrfToken: csrfValue![1],
+    };
+}
+
 test.describe('Autocomplete + Inline create', () => {
     // -------------------------------------------------------------------------
     // Autocomplete API endpoint
@@ -86,31 +113,20 @@ test.describe('Autocomplete + Inline create', () => {
     test('inline create form submission creates a new category and returns 201', async ({ request }) => {
         // Fetch the form first to get the CSRF token
         const formPage = await request.get('/admin/inline-create/category');
+        expect(formPage.ok()).toBeTruthy();
         const html = await formPage.text();
-        // Extract CSRF token from the form
-        const csrfMatch = html.match(/name="_token" value="([^"]+)"/);
-        if (!csrfMatch) {
-            test.skip();
-            return;
-        }
-        const csrfToken = csrfMatch[1];
-        // Determine the form action and field name prefix from HTML
-        const actionMatch = html.match(/action="([^"]+)"/);
-        const action = actionMatch ? actionMatch[1] : '/admin/inline-create/category/submit';
+        const { action, csrfFieldName, csrfToken } = readInlineCreateForm(html);
 
         // Extract the exact form field name from the form HTML
         const nameInputMatch = html.match(/name="([^"]*\[name\])"/);
-        if (!nameInputMatch) {
-            test.skip();
-            return;
-        }
-        const nameFieldName = nameInputMatch[1];
+        expect(nameInputMatch, 'name field not found in the inline-create form').not.toBeNull();
+        const nameFieldName = nameInputMatch![1];
         const categoryName = `E2E-Cat-${Date.now()}`;
 
         const resp = await request.post(action, {
             form: {
                 [nameFieldName]: categoryName,
-                '_token': csrfToken,
+                [csrfFieldName]: csrfToken,
             },
         });
 
@@ -124,27 +140,19 @@ test.describe('Autocomplete + Inline create', () => {
 
     test('inline create form submission creates a new tag and returns 201', async ({ request }) => {
         const formPage = await request.get('/admin/inline-create/tag');
+        expect(formPage.ok()).toBeTruthy();
         const html = await formPage.text();
-        const csrfMatch = html.match(/name="_token" value="([^"]+)"/);
-        if (!csrfMatch) {
-            test.skip();
-            return;
-        }
-        const csrfToken = csrfMatch[1];
-        const actionMatch = html.match(/action="([^"]+)"/);
-        const action = actionMatch ? actionMatch[1] : '/admin/inline-create/tag/submit';
+        const { action, csrfFieldName, csrfToken } = readInlineCreateForm(html);
+
         const nameInputMatch = html.match(/name="([^"]*\[name\])"/);
-        if (!nameInputMatch) {
-            test.skip();
-            return;
-        }
-        const nameFieldName = nameInputMatch[1];
+        expect(nameInputMatch, 'name field not found in the inline-create form').not.toBeNull();
+        const nameFieldName = nameInputMatch![1];
         const tagName = `E2E-Tag-${Date.now()}`;
 
         const resp = await request.post(action, {
             form: {
                 [nameFieldName]: tagName,
-                '_token': csrfToken,
+                [csrfFieldName]: csrfToken,
             },
         });
 
@@ -157,19 +165,14 @@ test.describe('Autocomplete + Inline create', () => {
 
     test('inline create form with missing required field returns 422', async ({ request }) => {
         const formPage = await request.get('/admin/inline-create/category');
+        expect(formPage.ok()).toBeTruthy();
         const html = await formPage.text();
-        const csrfMatch = html.match(/name="_token" value="([^"]+)"/);
-        if (!csrfMatch) {
-            test.skip();
-            return;
-        }
-        const csrfToken = csrfMatch[1];
-        const actionMatch = html.match(/action="([^"]+)"/);
-        const action = actionMatch ? actionMatch[1] : '/admin/inline-create/category/submit';
+        const { action, csrfFieldName, csrfToken } = readInlineCreateForm(html);
 
-        // Submit with empty name — should fail validation
+        // Submit a valid CSRF token but no name, so the 422 can only come from
+        // the missing required field and not from a rejected token.
         const resp = await request.post(action, {
-            form: { '_token': csrfToken },
+            form: { [csrfFieldName]: csrfToken },
         });
 
         expect(resp.status()).toBe(422);
@@ -198,17 +201,12 @@ test.describe('Autocomplete + Inline create', () => {
     test('typing in category autocomplete triggers dropdown with suggestions', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        // Wait for Stimulus controllers to connect
-        await page.waitForTimeout(500);
 
         const categoryInput = page.locator('[role="combobox"]').first();
         await categoryInput.scrollIntoViewIfNeeded();
         await categoryInput.click();
         // Use pressSequentially to simulate real user typing (triggers input event)
         await categoryInput.pressSequentially('a', { delay: 50 });
-
-        // Wait for debounce (300ms) + network roundtrip
-        await page.waitForTimeout(800);
 
         // Options should appear in the listbox
         const listbox = page.locator('[role="listbox"]').first();
@@ -219,21 +217,15 @@ test.describe('Autocomplete + Inline create', () => {
     test('selecting a suggestion from the dropdown populates the combobox input', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         const categoryInput = page.locator('[role="combobox"]').first();
         await categoryInput.scrollIntoViewIfNeeded();
         await categoryInput.click();
         // Trigger a search that should return results
         await categoryInput.pressSequentially('a', { delay: 50 });
-        await page.waitForTimeout(800);
 
         const firstOption = page.locator('[role="option"]').first();
-        const optionVisible = await firstOption.isVisible({ timeout: 5000 }).catch(() => false);
-        if (!optionVisible) {
-            test.skip();
-            return;
-        }
+        await expect(firstOption).toBeVisible({ timeout: 5000 });
 
         const label = (await firstOption.textContent())?.trim() ?? '';
         await firstOption.click();
@@ -245,20 +237,14 @@ test.describe('Autocomplete + Inline create', () => {
     test('autocomplete supports keyboard navigation (arrow down focuses first option)', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         const categoryInput = page.locator('[role="combobox"]').first();
         await categoryInput.scrollIntoViewIfNeeded();
         await categoryInput.click();
         await categoryInput.pressSequentially('a', { delay: 50 });
-        await page.waitForTimeout(800);
 
         const firstOption = page.locator('[role="option"]').first();
-        const optionVisible = await firstOption.isVisible({ timeout: 5000 }).catch(() => false);
-        if (!optionVisible) {
-            test.skip();
-            return;
-        }
+        await expect(firstOption).toBeVisible({ timeout: 5000 });
 
         // Arrow down from input should focus the first option
         await categoryInput.press('ArrowDown');
@@ -268,20 +254,14 @@ test.describe('Autocomplete + Inline create', () => {
     test('Escape key closes the autocomplete dropdown', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         const categoryInput = page.locator('[role="combobox"]').first();
         await categoryInput.scrollIntoViewIfNeeded();
         await categoryInput.click();
         await categoryInput.pressSequentially('a', { delay: 50 });
-        await page.waitForTimeout(800);
 
         const listbox = page.locator('[role="listbox"]').first();
-        const optionVisible = await listbox.locator('[role="option"]').first().isVisible({ timeout: 5000 }).catch(() => false);
-        if (!optionVisible) {
-            test.skip();
-            return;
-        }
+        await expect(listbox.locator('[role="option"]').first()).toBeVisible({ timeout: 5000 });
 
         await categoryInput.press('Escape');
         // After Escape the listbox should be hidden
@@ -295,32 +275,18 @@ test.describe('Autocomplete + Inline create', () => {
     test('inline create button is present next to an autocomplete field with withAllowCreate', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         // This button is rendered only when the RelationField has withAllowCreate() configured
         const addBtn = page.locator('[data-action*="lumine-inline-create#open"]').first();
-        const hasBtns = await addBtn.isVisible({ timeout: 3000 }).catch(() => false);
-
-        if (!hasBtns) {
-            // Feature not yet configured in the running demo — skip gracefully
-            test.skip();
-            return;
-        }
-
         await expect(addBtn).toBeVisible();
     });
 
     test('inline create modal opens when clicking the + button', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         const addBtn = page.locator('[data-action*="lumine-inline-create#open"]').first();
-        const hasBtns = await addBtn.isVisible({ timeout: 3000 }).catch(() => false);
-        if (!hasBtns) {
-            test.skip();
-            return;
-        }
+        await expect(addBtn).toBeVisible();
 
         await addBtn.click();
 
@@ -335,14 +301,9 @@ test.describe('Autocomplete + Inline create', () => {
     test('inline create: create a new category on the fly and have it auto-selected', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         const addBtn = page.locator('[data-action*="lumine-inline-create#open"]').first();
-        const hasBtns = await addBtn.isVisible({ timeout: 3000 }).catch(() => false);
-        if (!hasBtns) {
-            test.skip();
-            return;
-        }
+        await expect(addBtn).toBeVisible();
 
         await addBtn.click();
 
@@ -366,17 +327,12 @@ test.describe('Autocomplete + Inline create', () => {
     test('inline create: create a new tag on the fly and have it appear as a pill', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         const addBtns = page.locator('[data-action*="lumine-inline-create#open"]');
-        const count = await addBtns.count();
-        if (count < 2) {
-            test.skip();
-            return;
-        }
-
-        // The second inline create button is for the tags field
+        // The second inline create button is for the tags field; its absence is a
+        // regression (withAllowCreate on tags), not a reason to skip.
         const tagAddBtn = addBtns.nth(1);
+        await expect(tagAddBtn).toBeVisible();
         await tagAddBtn.click();
 
         // Scope to the inline-create dialog: the layout renders four modal dialogs
@@ -400,17 +356,12 @@ test.describe('Autocomplete + Inline create', () => {
     test('full flow: product with inline-created category is persisted', async ({ page }) => {
         await page.goto('/admin/product/new');
         await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(500);
 
         // Fill in mandatory product name
         await page.locator('input[name*="[name]"]').first().fill(`E2E Product ${Date.now()}`);
 
         const addBtn = page.locator('[data-action*="lumine-inline-create#open"]').first();
-        const hasBtns = await addBtn.isVisible({ timeout: 3000 }).catch(() => false);
-        if (!hasBtns) {
-            test.skip();
-            return;
-        }
+        await expect(addBtn).toBeVisible();
 
         await addBtn.click();
 

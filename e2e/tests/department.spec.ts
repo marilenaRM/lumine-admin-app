@@ -23,20 +23,25 @@ test.describe('Department resource', () => {
 
         const nameFilter = page.locator('input[name*="[name]"], input[placeholder*="name"], input[placeholder*="Name"]').first();
         await expect(nameFilter).toBeVisible();
+
+        const liveUpdate = page.waitForResponse(
+            (response) => response.url().includes('/_components/') && response.url().includes('ResourceList'),
+            { timeout: 10_000 },
+        );
         await nameFilter.fill('Eng');
         await page.keyboard.press('Enter');
+        await liveUpdate;
 
-        // Every visible row must contain "Eng" in a cell, or no results at all
-        await page.waitForTimeout(500);
-        const rows = page.locator('table tbody tr');
-        const count = await rows.count();
-        if (count > 0) {
+        // Fixtures guarantee the Engineering department: the filtered list must
+        // keep at least one row, and every remaining row must match the term.
+        await expect(async () => {
+            const rows = page.locator('table tbody tr');
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
             for (let i = 0; i < count; i++) {
                 await expect(rows.nth(i)).toContainText(/eng/i);
             }
-        } else {
-            await expect(page.getByText(/no result|empty|nothing/i).first()).toBeVisible();
-        }
+        }).toPass({ timeout: 8000 });
     });
 
     // --- Create ---

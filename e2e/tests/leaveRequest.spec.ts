@@ -83,13 +83,36 @@ test.describe('LeaveRequest resource', () => {
 
     test('status filter narrows results', async ({ page }) => {
         await page.goto('/admin/leave-request');
-        const statusSelect = page.locator('select[name*="status"]').first();
-        if (await statusSelect.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await statusSelect.selectOption({ label: /pending/i });
-            await page.waitForTimeout(1000);
-            // Still renders a table (either rows or empty state)
-            await expect(page.locator('table').or(page.getByText(/no result|empty/i).first())).toBeVisible();
-        }
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+        // Filters render as <select data-model="on(change)|filters.<name>">
+        // (bundle ResourceList.html.twig) — they carry no name attribute.
+        const statusFilter = page.locator('select[data-model*="filters.status"]').first();
+        await expect(statusFilter).toBeVisible();
+
+        const pendingValue = await statusFilter
+            .locator('option', { hasText: /pending/i })
+            .first()
+            .getAttribute('value');
+        expect(pendingValue).toBeTruthy();
+
+        const liveUpdate = page.waitForResponse(
+            (response) => response.url().includes('/_components/') && response.url().includes('ResourceList'),
+            { timeout: 10_000 },
+        );
+        await statusFilter.selectOption(pendingValue!);
+        await liveUpdate;
+
+        // Fixtures include pending leave requests: the filter must keep rows,
+        // and every remaining row must show the Pending status.
+        await expect(async () => {
+            const rows = page.locator('table tbody tr');
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) {
+                await expect(rows.nth(i)).toContainText(/pending/i);
+            }
+        }).toPass({ timeout: 8000 });
     });
 
     // --- startDate / endDate sortable columns ---

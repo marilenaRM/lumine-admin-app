@@ -84,9 +84,18 @@ test.describe('Global search', () => {
     });
 
     test('one-character query does not show results or no-results panel', async ({ page }) => {
+        // The model update triggers an Admin:GlobalSearch re-render even for a
+        // 1-char query; the template then renders neither results nor the
+        // no-results panel. Waiting on the HTTP response is not enough here:
+        // it resolves before the re-render is morphed into the DOM, so the
+        // negative assertions below could run against the pre-update page and
+        // pass for the wrong reason. The component's serialized props are
+        // rewritten by the morph itself, so they are the arrival state.
+        const searchComponent = page.locator('[data-live-name-value="Admin:GlobalSearch"]');
         await page.locator(SEARCH_INPUT).fill('h');
-        // Template only renders dropdown when results are non-empty OR query >= 2 chars
-        await page.waitForTimeout(600); // wait past 300ms debounce
+        await expect(searchComponent).toHaveAttribute('data-live-props-value', /"query":"h"/, {
+            timeout: DEBOUNCE_WAIT,
+        });
         // Neither results items nor no-results text should appear
         await expect(page.getByText(/No results|Aucun résultat/i)).not.toBeVisible();
         await expect(page.getByText(/up to 5 results|jusqu'à 5 résultats/i)).not.toBeVisible();
