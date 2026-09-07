@@ -57,6 +57,30 @@ async function injectNotifications(
 }
 
 /**
+ * Wait until the lazily-loaded lumine-notifications Stimulus controller chunk
+ * has been fetched, so its connect() has already run before the test writes
+ * to the badge DOM directly. The controller is declared `stimulusFetch: 'lazy'`
+ * on a globally-rendered element; its connect() unconditionally re-derives the
+ * badge from unreadCountValue (default 0), silently overwriting anything
+ * written beforehand. Waiting on this response is a real synchronization
+ * point — the module must finish loading before Stimulus can instantiate the
+ * controller and run connect() — not a fixed delay.
+ *
+ * Do not "improve" this into a wait on a DOM attribute: the panel's `hidden`
+ * and `inert`, the trigger's `aria-expanded="false"` and the empty hidden badge
+ * are all rendered identically by the server, so asserting any of them passes
+ * before the controller has connected and silently restores the race. The
+ * network response is the only readiness signal this app can observe; a
+ * sturdier one would have to come from the bundle (see BKL-297).
+ */
+async function waitForNotificationsControllerReady(page: Page): Promise<void> {
+    const chunkLoaded = page.waitForResponse(
+        (res) => /lumine_notifications_controller.*\.js/.test(res.url()) && res.ok(),
+    );
+    await Promise.all([chunkLoaded, page.goto('/admin')]);
+}
+
+/**
  * Directly update the badge DOM to reflect an unread count.
  * We cannot use the Stimulus value API because the controller has no
  * `unreadCountValueChanged()` callback — `#updateBadge()` is only called
@@ -81,7 +105,7 @@ async function setUnreadCount(page: Page, count: number): Promise<void> {
 
 test.describe('Notifications — bell & panel structure', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('bell trigger is visible in the header', async ({ page }) => {
@@ -106,7 +130,7 @@ test.describe('Notifications — bell & panel structure', () => {
 
 test.describe('Notifications — panel toggle', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('clicking the bell opens the panel', async ({ page }) => {
@@ -134,7 +158,7 @@ test.describe('Notifications — panel toggle', () => {
 
 test.describe('Notifications — empty state', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('panel shows "No notifications" when list is empty', async ({ page }) => {
@@ -160,7 +184,7 @@ test.describe('Notifications — empty state', () => {
 
 test.describe('Notifications — unread badge', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('badge becomes visible when unread count is set', async ({ page }) => {
@@ -180,7 +204,7 @@ test.describe('Notifications — unread badge', () => {
 
 test.describe('Notifications — mark all as read', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('mark-all-read call resets the unread badge to zero', async ({ page }) => {
@@ -254,7 +278,7 @@ test.describe('Notifications — mark all as read', () => {
 
 test.describe('Notifications — clear all', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('clear-all removes all items and shows empty state', async ({ page }) => {
@@ -304,7 +328,7 @@ test.describe('Notifications — clear all', () => {
 
 test.describe('Notifications — network requests', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/admin');
+        await waitForNotificationsControllerReady(page);
     });
 
     test('mark-all-read POSTs to the correct endpoint with CSRF token', async ({ page }) => {
