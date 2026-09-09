@@ -143,7 +143,6 @@ test.describe('AuditLog resource', () => {
         // Target the list-level search (ends with "|q"), not the sidebar global search (ends with "|query")
         const searchInput = page.locator('input[data-model$="|q"]').first();
         await searchInput.fill('zzznomatch_e2e_auditlog');
-        await page.waitForTimeout(800); // debounce 300ms + render
 
         // After filtering, either 0 rows remain or a no-results message is shown
         const rows = page.locator('table tbody tr');
@@ -162,16 +161,28 @@ test.describe('AuditLog resource', () => {
         const resourceValue = await firstRowCells.nth(1).innerText();
         const term = resourceValue.trim().slice(0, 5);
 
-        if (!term) return;
+        // An empty resource cell would make the rest of this test vacuous:
+        // fail here rather than return green having verified nothing.
+        expect(term, 'first-row resource cell is empty').toBeTruthy();
 
         const searchInput = page.locator('input[data-model$="|q"]').first();
+        const liveUpdate = page.waitForResponse(
+            (response) => response.url().includes('/_components/') && response.url().includes('ResourceList'),
+            { timeout: 10_000 },
+        );
         await searchInput.fill(term);
-        await page.waitForTimeout(800); // debounce 300ms + render
+        await liveUpdate;
 
-        // After filtering, the search input stays visible (search was applied)
-        await expect(searchInput).toBeVisible();
-        // At least the search input reflects the term
-        await expect(searchInput).toHaveValue(term);
+        // The filter really applied: every remaining row matches the term on one
+        // of the searchable, displayed columns (resource, entityClass, user).
+        await expect(async () => {
+            const rows = page.locator('table tbody tr');
+            const rowCount = await rows.count();
+            expect(rowCount).toBeGreaterThan(0);
+            for (let i = 0; i < rowCount; i++) {
+                await expect(rows.nth(i)).toContainText(term, { ignoreCase: true });
+            }
+        }).toPass({ timeout: 8000 });
     });
 
     // --- Row link ---

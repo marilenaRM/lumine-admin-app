@@ -129,13 +129,22 @@ test.describe('Tag resource', () => {
         await expect(page.locator('table tbody tr').first()).toBeVisible();
 
         const rows = page.locator('[data-lumine-reorder-target="row"]');
-        if ((await rows.count()) >= 2) {
-            const src = rows.nth(0);
-            const dst = rows.nth(1);
-            await src.dragTo(dst);
-            // Allow any async persist request to complete
-            await page.waitForTimeout(1000);
-        }
+        // Fixtures seed five tags: fewer than two reorder targets means the
+        // markup regressed, which must be red rather than silently skipped.
+        const src = rows.nth(0);
+        const dst = rows.nth(1);
+        await expect(dst).toBeVisible();
+        // draggable=true is written only by the lumine-reorder controller
+        // (rowTargetConnected) — a verified "controller connected" signal.
+        await expect(src).toHaveAttribute('draggable', 'true', { timeout: 5000 });
+
+        const persist = page.waitForResponse(
+            (response) => response.request().method() === 'POST' && response.url().includes('/admin/tag/reorder'),
+            { timeout: 10_000 },
+        );
+        await src.dragTo(dst);
+        const response = await persist;
+        expect(response.ok()).toBeTruthy();
 
         expect(errors).toHaveLength(0);
     });

@@ -88,11 +88,18 @@ test.describe('Weather forecasts resource', () => {
         await expect(conditionFilter).toBeVisible();
 
         await conditionFilter.selectOption({ label: 'Sunny' });
-        await page.waitForTimeout(800); // debounce + re-render
 
-        const conditionCells = page.locator('table tbody tr td').filter({ hasText: /sunny/i });
+        // Every remaining row must be Sunny, not merely some of them: the
+        // unfiltered page already contains Sunny rows, so a "at least one"
+        // assertion is satisfied before the filter is applied and would pass
+        // even if filtering never happened.
         await expect(async () => {
-            expect(await conditionCells.count()).toBeGreaterThan(0);
+            const rows = page.locator('table tbody tr');
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) {
+                await expect(rows.nth(i)).toContainText(/sunny/i);
+            }
         }).toPass({ timeout: 8000 });
     });
 
@@ -104,7 +111,6 @@ test.describe('Weather forecasts resource', () => {
         await expect(cityFilter).toBeVisible();
 
         await cityFilter.fill('Paris');
-        await page.waitForTimeout(800); // debounce + re-render
 
         await expect(async () => {
             const rows = page.locator('table tbody tr');
@@ -122,7 +128,6 @@ test.describe('Weather forecasts resource', () => {
 
         const cityFilter = page.locator('input[data-model*="filters.city"]').first();
         await cityFilter.fill('zzznomatch_e2e_weather');
-        await page.waitForTimeout(800);
 
         await expect(async () => {
             expect(await page.locator('table tbody tr').count()).toBe(0);
