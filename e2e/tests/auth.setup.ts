@@ -1,6 +1,5 @@
 import { test as setup, expect } from '@playwright/test';
-
-const authFile = 'e2e/.auth/user.json';
+import { authStateFile } from '../paths';
 
 setup('authenticate', async ({ page }) => {
     await page.goto('/login');
@@ -8,5 +7,5 @@ setup('authenticate', async ({ page }) => {
     await page.locator('input[name="_password"]').fill('admin');
     await page.locator('button[type="submit"]').click();
     await expect(page).toHaveURL(/admin/);
-    await page.context().storageState({ path: authFile });
+    await page.context().storageState({ path: authStateFile });
 });
