@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { authStateFile } from './paths';
 import { resolveTarget } from './target';
 
 const target = resolveTarget();
@@ -21,7 +22,7 @@ export default defineConfig({
             name: 'chromium',
             use: {
                 ...devices['Desktop Chrome'],
-                storageState: 'e2e/.auth/user.json',
+                storageState: authStateFile,
             },
             dependencies: ['setup'],
         },
