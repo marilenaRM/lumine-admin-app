@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { hrAuthStateFile } from '../paths';
 
 test.describe('Employee resource', () => {
     test('list renders with filters', async ({ page }) => {
@@ -119,47 +120,6 @@ test.describe('Employee resource', () => {
         await expect(page.getByRole('tab', { name: /employment/i })).toBeVisible();
     });
 
-    test('create employee with required fields appears in list', async ({ page }) => {
-        const ts = Date.now();
-        const firstName = `E2E`;
-        const lastName = `Testuser${ts}`;
-        const email = `e2e.${ts}@example.com`;
-
-        await page.goto('/admin/employee/new');
-
-        // Fill Contact details tab (active by default)
-        await page.locator('input[name*="[firstName]"]').fill(firstName);
-        await page.locator('input[name*="[lastName]"]').fill(lastName);
-        await page.locator('input[name*="[email]"]').fill(email);
-
-        // Switch to Employment tab
-        await page.getByRole('tab', { name: /employment/i }).click();
-
-        // Department — RelationField renders as a <select>
-        const deptSelect = page.locator('select[name*="[department]"]');
-        if (await deptSelect.isVisible()) {
-            await deptSelect.selectOption({ label: 'Engineering' });
-        }
-
-        // Hire date
-        const hireDateInput = page.locator('input[name*="[hireDate]"]');
-        if (await hireDateInput.isVisible()) {
-            await hireDateInput.fill('2024-01-15');
-        }
-
-        // Salary
-        const salaryInput = page.locator('input[name*="[salary]"]');
-        if (await salaryInput.isVisible()) {
-            await salaryInput.fill('50000');
-        }
-
-        // Create button is labeled "+ Create"
-        await page.getByRole('button', { name: /create/i }).first().click();
-
-        // After create, the new employee must appear (show page or list redirect)
-        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
-    });
-
     test('create form required fields have HTML required attribute', async ({ page }) => {
         await page.goto('/admin/employee/new');
         // Required fields on the Contact details tab carry the HTML required attribute
@@ -233,57 +193,6 @@ test.describe('Employee resource', () => {
         await expect(page.locator('main').getByText(updatedName).first()).toBeVisible({ timeout: 8000 });
     });
 
-    // --- Delete ---
-
-    test('delete employee removes it from the list', async ({ page }) => {
-        // Create a dedicated employee to delete
-        const ts = Date.now();
-        const lastName = `ToDelete${ts}`;
-        const email = `delete.${ts}@example.com`;
-
-        await page.goto('/admin/employee/new');
-
-        await page.locator('input[name*="[firstName]"]').fill('Del');
-        await page.locator('input[name*="[lastName]"]').fill(lastName);
-        await page.locator('input[name*="[email]"]').fill(email);
-
-        await page.getByRole('tab', { name: /employment/i }).click();
-
-        const deptSelect = page.locator('select[name*="[department]"]');
-        if (await deptSelect.isVisible()) {
-            await deptSelect.selectOption({ label: 'Engineering' });
-        }
-        const hireDateInput = page.locator('input[name*="[hireDate]"]');
-        if (await hireDateInput.isVisible()) {
-            await hireDateInput.fill('2024-01-15');
-        }
-        const salaryInput = page.locator('input[name*="[salary]"]');
-        if (await salaryInput.isVisible()) {
-            await salaryInput.fill('40000');
-        }
-
-        await page.getByRole('button', { name: /create/i }).first().click();
-        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
-
-        // Navigate to list and find the created row
-        await page.goto('/admin/employee');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-
-        const employeeRow = page.locator('table tbody tr').filter({ hasText: lastName }).first();
-        await expect(employeeRow).toBeVisible({ timeout: 8000 });
-
-        // Click Delete button in that row
-        await employeeRow.getByRole('button', { name: /delete/i }).click();
-
-        // Confirm deletion in the confirm dialog
-        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
-        await expect(dialog).toBeVisible({ timeout: 5000 });
-        await dialog.getByRole('button', { name: /delete/i }).click();
-
-        // Employee must no longer appear in the list
-        await expect(page.locator('table tbody tr').filter({ hasText: lastName })).toHaveCount(0, { timeout: 8000 });
-    });
-
     // --- Inline actions ---
 
     test('each row has View and Edit action links', async ({ page }) => {
@@ -301,5 +210,111 @@ test.describe('Employee resource', () => {
         const search = page.locator('input[placeholder*="search" i]').first();
         await search.fill('Sophie');
         await expect(page.getByText(/sophie/i).first()).toBeVisible({ timeout: 10000 });
+    });
+});
+
+/**
+ * BKL-291 — creating an Employee requires ROLE_HR.
+ *
+ * EmployeeResource declares `MoneyField::make('salary')->setPermission('ROLE_HR')`
+ * while Employee::$salary carries NotBlank + GreaterThan(0) over a '0.00'
+ * default. A user without ROLE_HR is served a form with the salary input
+ * stripped out, so the default survives, GreaterThan(0) fails, and the form
+ * comes back with "This value should be greater than 0." and no field able to
+ * fix it — creation is a dead end rather than a permission refusal.
+ *
+ * The specs that write an Employee therefore authenticate as hr@example.com,
+ * the persona the field permission exists to demonstrate (BKL-259). The
+ * read-only specs above stay on admin@example.com, so no test runs twice and
+ * the suite keeps covering the plain-ROLE_ADMIN view of the resource.
+ *
+ * Routing is per-describe via `test.use({ storageState })` rather than a third
+ * Playwright project: the personas differ for two tests in one file, which the
+ * fixture already expresses, and a dedicated project would have needed
+ * matching testIgnore upkeep on `chromium` to stop it claiming the same specs.
+ */
+test.describe('Employee resource — create and delete as HR', () => {
+    test.use({ storageState: hrAuthStateFile });
+
+    test('create employee with required fields appears in list', async ({ page }) => {
+        const ts = Date.now();
+        const firstName = `E2E`;
+        const lastName = `Testuser${ts}`;
+        const email = `e2e.${ts}@example.com`;
+
+        await page.goto('/admin/employee/new');
+
+        // Fill Contact details tab (active by default)
+        await page.locator('input[name*="[firstName]"]').fill(firstName);
+        await page.locator('input[name*="[lastName]"]').fill(lastName);
+        await page.locator('input[name*="[email]"]').fill(email);
+
+        // Switch to Employment tab
+        await page.getByRole('tab', { name: /employment/i }).click();
+
+        // Department — RelationField renders as a <select>
+        await page.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
+
+        // Hire date
+        await page.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+
+        // Salary is the ROLE_HR-gated field. Asserting it before filling pins
+        // the persona: this expectation is false for admin@example.com, whose
+        // form carries no salary input at all.
+        const salaryInput = page.locator('input[name*="[salary]"]');
+        await expect(salaryInput).toBeVisible();
+        await salaryInput.fill('50000');
+
+        // Create button is labeled "+ Create"
+        await page.getByRole('button', { name: /create/i }).first().click();
+
+        // After create, the new employee must appear (show page or list redirect)
+        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    test('delete employee removes it from the list', async ({ page }) => {
+        // Create a dedicated employee to delete
+        const ts = Date.now();
+        const lastName = `ToDelete${ts}`;
+        const email = `delete.${ts}@example.com`;
+
+        await page.goto('/admin/employee/new');
+
+        await page.locator('input[name*="[firstName]"]').fill('Del');
+        await page.locator('input[name*="[lastName]"]').fill(lastName);
+        await page.locator('input[name*="[email]"]').fill(email);
+
+        await page.getByRole('tab', { name: /employment/i }).click();
+
+        await page.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
+        await page.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+
+        const salaryInput = page.locator('input[name*="[salary]"]');
+        await expect(salaryInput).toBeVisible();
+        await salaryInput.fill('40000');
+
+        await page.getByRole('button', { name: /create/i }).first().click();
+        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+
+        // Navigate to list and find the created row
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+        // Load-bearing: the closing toHaveCount(0) is also satisfied by an
+        // employee that was never created, so the row must be proven present
+        // before the delete for the final assertion to mean anything.
+        const employeeRow = page.locator('table tbody tr').filter({ hasText: lastName }).first();
+        await expect(employeeRow).toBeVisible({ timeout: 8000 });
+
+        // Click Delete button in that row
+        await employeeRow.getByRole('button', { name: /delete/i }).click();
+
+        // Confirm deletion in the confirm dialog
+        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
+        await expect(dialog).toBeVisible({ timeout: 5000 });
+        await dialog.getByRole('button', { name: /delete/i }).click();
+
+        // Employee must no longer appear in the list
+        await expect(page.locator('table tbody tr').filter({ hasText: lastName })).toHaveCount(0, { timeout: 8000 });
     });
 });
