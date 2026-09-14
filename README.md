@@ -2,7 +2,7 @@
 
 Demo / showcase Symfony application for **LumineAdminBundle**. It exercises the
 full feature set of the bundle — dashboards, CRUD, filters, actions, relations,
-field permissions, exports, soft-delete, impersonation… — against realistic demo
+field permissions, exports, soft-delete… — against realistic demo
 data, and carries the Playwright end-to-end suite.
 
 ## Requirements
