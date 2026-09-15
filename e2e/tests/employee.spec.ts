@@ -1,5 +1,39 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { hrAuthStateFile } from '../paths';
+
+/**
+ * BKL-311 — `workdayStartTime` is the demo's only `TimeField`. The helpers below
+ * back the specs that take it through a real form, so the field is proven on
+ * submission, persistence and list rendering rather than by configuration alone.
+ */
+
+/** Position of the TimeField column, resolved from the header so the assertions survive column reordering. */
+async function workdayStartTimeColumnIndex(page: Page): Promise<number> {
+    const headers = page.locator('table thead th');
+    const count = await headers.count();
+    for (let i = 0; i < count; i++) {
+        if (/workday start time/i.test((await headers.nth(i).innerText()).trim())) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * Narrows the list to a single employee through the live search.
+ * Filtering rather than reading the first row keeps these specs independent of
+ * ordering, pagination and the records other specs leave behind.
+ */
+async function searchEmployeeList(page: Page, term: string): Promise<void> {
+    const searchInput = page.locator('input[data-model$="|q"]').first();
+    const liveUpdate = page.waitForResponse(
+        (response) => response.url().includes('/_components/') && response.url().includes('ResourceList'),
+        { timeout: 10_000 },
+    );
+    await searchInput.fill(term);
+    await liveUpdate;
+}
 
 test.describe('Employee resource', () => {
     test('list renders with filters', async ({ page }) => {
@@ -35,6 +69,20 @@ test.describe('Employee resource', () => {
         // Fixtures load employees; at least one row visible
         const firstRow = page.locator('table tbody tr').first();
         await expect(firstRow).toBeVisible();
+    });
+
+    test('list renders the workday start time column as HH:mm', async ({ page }) => {
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+        const columnIndex = await workdayStartTimeColumnIndex(page);
+        expect(columnIndex, 'workday start time column is missing from the list').toBeGreaterThanOrEqual(0);
+
+        // Sophie Lambert is seeded at 09:00 — TimeField renders it with its
+        // default H:i format, which is the list-side behaviour under test.
+        await searchEmployeeList(page, 'Lambert');
+        const row = page.locator('table tbody tr').filter({ hasText: 'Lambert' }).first();
+        await expect(row.locator('td').nth(columnIndex)).toHaveText('09:00');
     });
 
     // --- Table tabs ---
@@ -214,6 +262,37 @@ test.describe('Employee resource', () => {
 });
 
 /**
+ * Creates an employee through the real create form, workday start time included.
+ * Only usable under the HR persona: the form carries the ROLE_HR-gated salary
+ * input, which the record needs to pass validation (see BKL-291 below).
+ */
+async function createEmployeeWithWorkdayStart(
+    page: Page,
+    lastName: string,
+    email: string,
+    workdayStart: string,
+): Promise<void> {
+    await page.goto('/admin/employee/new');
+
+    await page.locator('input[name*="[firstName]"]').fill('Time');
+    await page.locator('input[name*="[lastName]"]').fill(lastName);
+    await page.locator('input[name*="[email]"]').fill(email);
+
+    await page.getByRole('tab', { name: /employment/i }).click();
+    await page.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
+    await page.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+    await page.locator('input[name*="[salary]"]').fill('50000');
+
+    // TimeField maps to TimeType with widget: single_text — an HTML5 time input.
+    const timeInput = page.locator('input[name*="[workdayStartTime]"]');
+    await expect(timeInput).toHaveAttribute('type', 'time');
+    await timeInput.fill(workdayStart);
+
+    await page.getByRole('button', { name: /create/i }).first().click();
+    await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+}
+
+/**
  * BKL-291 — creating an Employee requires ROLE_HR.
  *
  * EmployeeResource declares `MoneyField::make('salary')->setPermission('ROLE_HR')`
@@ -229,11 +308,12 @@ test.describe('Employee resource', () => {
  * the suite keeps covering the plain-ROLE_ADMIN view of the resource.
  *
  * Routing is per-describe via `test.use({ storageState })` rather than a third
- * Playwright project: the personas differ for two tests in one file, which the
- * fixture already expresses, and a dedicated project would have needed
- * matching testIgnore upkeep on `chromium` to stop it claiming the same specs.
+ * Playwright project: the personas differ for a subset of one file's tests,
+ * which the fixture already expresses, and a dedicated project would have
+ * needed matching testIgnore upkeep on `chromium` to stop it claiming the same
+ * specs.
  */
-test.describe('Employee resource — create and delete as HR', () => {
+test.describe('Employee resource — writes as HR', () => {
     test.use({ storageState: hrAuthStateFile });
 
     test('create employee with required fields appears in list', async ({ page }) => {
@@ -316,5 +396,69 @@ test.describe('Employee resource — create and delete as HR', () => {
 
         // Employee must no longer appear in the list
         await expect(page.locator('table tbody tr').filter({ hasText: lastName })).toHaveCount(0, { timeout: 8000 });
+    });
+
+    // --- TimeField round-trip (BKL-311) ---
+
+    test('create persists the workday start time and shows it in list and detail', async ({ page }) => {
+        const ts = Date.now();
+        const lastName = `Timefield${ts}`;
+
+        await createEmployeeWithWorkdayStart(page, lastName, `timefield.${ts}@example.com`, '09:30');
+
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        const columnIndex = await workdayStartTimeColumnIndex(page);
+        expect(columnIndex, 'workday start time column is missing from the list').toBeGreaterThanOrEqual(0);
+
+        await searchEmployeeList(page, lastName);
+        const row = page.locator('table tbody tr').filter({ hasText: lastName }).first();
+        await expect(row.locator('td').nth(columnIndex)).toHaveText('09:30');
+
+        // Same value read back on the detail page, where the field lives in the
+        // Employment tab next to hireDate and salary.
+        await row.getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/employee\//);
+        await page.getByRole('tab', { name: /employment/i }).click();
+        await expect(page.locator('main').getByText('09:30').first()).toBeVisible({ timeout: 8000 });
+    });
+
+    test('edit updates the workday start time and the list reflects the new value', async ({ page }) => {
+        const ts = Date.now();
+        const lastName = `TimefieldEdit${ts}`;
+
+        await createEmployeeWithWorkdayStart(page, lastName, `timefield.edit.${ts}@example.com`, '08:15');
+
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        const columnIndex = await workdayStartTimeColumnIndex(page);
+        expect(columnIndex, 'workday start time column is missing from the list').toBeGreaterThanOrEqual(0);
+
+        await searchEmployeeList(page, lastName);
+        await page.locator('table tbody tr').filter({ hasText: lastName }).first()
+            .getByRole('link', { name: /^edit$/i }).first().click();
+        await page.waitForURL(/\/admin\/employee\/[^/]+\/edit/);
+        // Same reason as the last-name edit spec above: wait for lumine-dirty-form
+        // to snapshot the form before typing, or the change is baked into its
+        // baseline and Save stays disabled.
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
+
+        await page.getByRole('tab', { name: /employment/i }).click();
+        const timeInput = page.locator('input[name*="[workdayStartTime]"]');
+        // Load-bearing: proves the stored time survived the round-trip back into
+        // the form, so the assertion after Save measures an actual change.
+        await expect(timeInput).toHaveValue('08:15');
+        await timeInput.fill('14:45');
+
+        await page.getByRole('button', { name: /^save$/i }).click();
+        await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+
+        await page.goto('/admin/employee');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await searchEmployeeList(page, lastName);
+        const updatedRow = page.locator('table tbody tr').filter({ hasText: lastName }).first();
+        await expect(updatedRow.locator('td').nth(columnIndex)).toHaveText('14:45');
     });
 });

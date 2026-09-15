@@ -40,6 +40,17 @@ class Employee
     #[Assert\GreaterThan(0)]
     private string $salary = '0.00';
 
+    /**
+     * Hour-granular start of the employee's working day.
+     *
+     * Nullable on purpose: admin forms are rendered with `novalidate`, so an
+     * emptied time input reaches the data mapper as null. On a non-nullable
+     * property the accessor would raise before validation runs, turning a blank
+     * input into a 500 instead of a form error.
+     */
+    #[ORM\Column(type: 'time_immutable', nullable: true)]
+    private ?\DateTimeImmutable $workdayStartTime = null;
+
     #[ORM\Column]
     private bool $isActive = true;
 
@@ -73,6 +84,9 @@ class Employee
 
     public function getSalary(): string { return $this->salary; }
     public function setSalary(string $salary): static { $this->salary = $salary; return $this; }
+
+    public function getWorkdayStartTime(): ?\DateTimeImmutable { return $this->workdayStartTime; }
+    public function setWorkdayStartTime(?\DateTimeImmutable $workdayStartTime): static { $this->workdayStartTime = $workdayStartTime; return $this; }
 
     public function isActive(): bool { return $this->isActive; }
     public function setIsActive(bool $isActive): static { $this->isActive = $isActive; return $this; }

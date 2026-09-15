@@ -383,6 +383,7 @@ employee.field.first_name: 'First name'
 employee.field.last_name: 'Last name'
 employee.field.department: Department
 employee.field.hire_date: 'Hire date'
+employee.field.workday_start_time: 'Workday start time'
 
 # Leave Request
 leave_request.action.approve: Approve

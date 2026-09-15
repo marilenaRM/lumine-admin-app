@@ -692,24 +692,26 @@ final class AppFixtures extends Fixture
         $employees = [];
         // Hire dates: relative strings so the "recent hires" widget always
         // shows fresh entries; deep seniority stays realistic either way.
+        // Workday start times are staggered between 08:00 and 10:00, the way a
+        // real HR roster spreads arrivals across the morning.
         $employeeData = [
-            ['Sophie',   'Lambert',   'sophie.lambert@example.com',   '-7 years -4 months',  '72000.00', true,  'ENG'],
-            ['Thomas',   'Renard',    'thomas.renard@example.com',    '-6 years -1 month',   '68000.00', true,  'ENG'],
-            ['Camille',  'Moreau',    'camille.moreau@example.com',   '-20 months',          '65000.00', true,  'PRD'],
-            ['Nicolas',  'Blanc',     'nicolas.blanc@example.com',    '-7 years -8 months',  '80000.00', true,  'PRD'],
-            ['Julie',    'Fontaine',  'julie.fontaine@example.com',   '-14 months',          '58000.00', true,  'MKT'],
-            ['Antoine',  'Girard',    'antoine.girard@example.com',   '-9 years',            '75000.00', false, 'MKT'],
-            ['Laura',    'Petit',     'laura.petit@example.com',      '-4 months',           '55000.00', true,  'SAL'],
-            ['Marc',     'Dubois',    'marc.dubois@example.com',      '-10 years -2 months', '90000.00', true,  'SAL'],
-            ['Elise',    'Chevalier', 'elise.chevalier@example.com',  '-5 years -11 months', '62000.00', true,  'FIN'],
-            ['Pierre',   'Leclerc',   'pierre.leclerc@example.com',   '-6 years -7 months',  '70000.00', false, 'FIN'],
-            ['Manon',    'Bernard',   'manon.bernard@example.com',    '-5 years -3 months',  '60000.00', true,  'HRD'],
-            ['Romain',   'Garnier',   'romain.garnier@example.com',   '-10 months',          '64000.00', true,  'HRD'],
-            ['Alice',    'Rousseau',  'alice.rousseau@example.com',   '-8 years -5 months',  '78000.00', true,  'LEG'],
-            ['Kevin',    'Dupont',    'kevin.dupont@example.com',     '-6 weeks',            '53000.00', true,  'OPS'],
-            ['Emma',     'Lefebvre',  'emma.lefebvre@example.com',    '-8 years -9 months',  '66000.00', true,  'OPS'],
+            ['Sophie',   'Lambert',   'sophie.lambert@example.com',   '-7 years -4 months',  '72000.00', true,  'ENG', '09:00'],
+            ['Thomas',   'Renard',    'thomas.renard@example.com',    '-6 years -1 month',   '68000.00', true,  'ENG', '09:30'],
+            ['Camille',  'Moreau',    'camille.moreau@example.com',   '-20 months',          '65000.00', true,  'PRD', '10:00'],
+            ['Nicolas',  'Blanc',     'nicolas.blanc@example.com',    '-7 years -8 months',  '80000.00', true,  'PRD', '08:45'],
+            ['Julie',    'Fontaine',  'julie.fontaine@example.com',   '-14 months',          '58000.00', true,  'MKT', '09:15'],
+            ['Antoine',  'Girard',    'antoine.girard@example.com',   '-9 years',            '75000.00', false, 'MKT', '09:00'],
+            ['Laura',    'Petit',     'laura.petit@example.com',      '-4 months',           '55000.00', true,  'SAL', '08:30'],
+            ['Marc',     'Dubois',    'marc.dubois@example.com',      '-10 years -2 months', '90000.00', true,  'SAL', '08:00'],
+            ['Elise',    'Chevalier', 'elise.chevalier@example.com',  '-5 years -11 months', '62000.00', true,  'FIN', '09:45'],
+            ['Pierre',   'Leclerc',   'pierre.leclerc@example.com',   '-6 years -7 months',  '70000.00', false, 'FIN', '09:00'],
+            ['Manon',    'Bernard',   'manon.bernard@example.com',    '-5 years -3 months',  '60000.00', true,  'HRD', '08:30'],
+            ['Romain',   'Garnier',   'romain.garnier@example.com',   '-10 months',          '64000.00', true,  'HRD', '10:00'],
+            ['Alice',    'Rousseau',  'alice.rousseau@example.com',   '-8 years -5 months',  '78000.00', true,  'LEG', '09:30'],
+            ['Kevin',    'Dupont',    'kevin.dupont@example.com',     '-6 weeks',            '53000.00', true,  'OPS', '08:15'],
+            ['Emma',     'Lefebvre',  'emma.lefebvre@example.com',    '-8 years -9 months',  '66000.00', true,  'OPS', '09:00'],
         ];
-        foreach ($employeeData as [$fn, $ln, $email, $hire, $salary, $active, $deptCode]) {
+        foreach ($employeeData as [$fn, $ln, $email, $hire, $salary, $active, $deptCode, $workdayStart]) {
             $emp = new Employee();
             $emp->setFirstName($fn)
                 ->setLastName($ln)
@@ -717,7 +719,8 @@ final class AppFixtures extends Fixture
                 ->setHireDate(new \DateTimeImmutable($hire))
                 ->setSalary($salary)
                 ->setIsActive($active)
-                ->setDepartment($departments[$deptCode]);
+                ->setDepartment($departments[$deptCode])
+                ->setWorkdayStartTime(new \DateTimeImmutable('1970-01-01 ' . $workdayStart . ':00'));
             $manager->persist($emp);
             $employees[] = $emp;
         }

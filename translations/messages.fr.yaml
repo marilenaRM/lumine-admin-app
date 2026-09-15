@@ -384,6 +384,7 @@ employee.field.first_name: Prénom
 employee.field.last_name: Nom
 employee.field.department: Département
 employee.field.hire_date: "Date d'embauche"
+employee.field.workday_start_time: 'Heure de prise de poste'
 
 # Leave Request
 leave_request.action.approve: Approuver
