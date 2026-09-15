@@ -22,6 +22,7 @@ use LumineAdmin\Field\MoneyField;
 use LumineAdmin\Field\RelationField;
 use LumineAdmin\Field\Tabs;
 use LumineAdmin\Field\TextField;
+use LumineAdmin\Field\TimeField;
 use LumineAdmin\Filter\BooleanFilter;
 use LumineAdmin\Filter\EntityFilter;
 use LumineAdmin\Filter\FilterCollection;
@@ -78,6 +79,8 @@ final class EmployeeResource extends AbstractResource
                         ->required()
                         ->summarize('sum')
                         ->setPermission('ROLE_HR'),
+                    TimeField::make('workdayStartTime')
+                        ->setLabel('employee.field.workday_start_time'),
                     BooleanField::make('isActive')
                         ->withSwitch(),
                 ]),
