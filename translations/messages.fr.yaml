@@ -29,6 +29,7 @@ product.field.category: Catégorie
 product.field.tags: Tags
 product.field.created_at: Créé le
 product.field.discount_percent: '% de remise'
+product.field.media_files: 'Fichiers médias'
 product.section.pricing: Tarification
 product.section.pricing_description: Prix catalogue et disponibilité utilisés par les équipes commerciales.
 product.section.classification: Classification
@@ -66,6 +67,7 @@ order.action_group.more: "Plus d'actions"
 order.field.customer: Client
 order.field.total: Total
 order.field.status: Statut
+order.field.items: Articles
 order.filter.customer_name: Nom du client
 order.group.order_date: Date de commande
 order.group.status: Statut
@@ -350,6 +352,7 @@ user.tab.security: Sécurité
 user.field.id: ID
 user.field.avatar: Avatar
 user.field.name: Nom
+user.field.email: 'E-mail'
 user.field.is_active: Actif
 user.field.website: Site web
 user.field.phone: Téléphone
@@ -374,6 +377,12 @@ login.password_label: Mot de passe
 login.submit: Se connecter
 login.demo_credentials: 'Identifiants de démo : '
 
+# Department
+department.field.code: Code
+department.field.name: Nom
+department.field.description: Description
+department.filter.name: Nom
+
 # Employee
 employee.section.contact_description: Identité et adresse e-mail permettant de joindre l'employé.
 employee.section.employment_description: Département, date d'embauche, salaire et statut actuel.
@@ -383,9 +392,14 @@ employee.tab_scope.active: Actifs
 employee.tab_scope.inactive: Inactifs
 employee.field.first_name: Prénom
 employee.field.last_name: Nom
+employee.field.email: 'E-mail'
 employee.field.department: Département
 employee.field.hire_date: "Date d'embauche"
+employee.field.salary: Salaire
 employee.field.workday_start_time: 'Heure de prise de poste'
+employee.field.is_active: Actif
+employee.filter.is_active: Actif
+employee.filter.department: Département
 
 # Leave Request
 leave_request.action.approve: Approuver
@@ -396,7 +410,9 @@ leave_request.tab_scope.rejected: Rejetées
 leave_request.field.employee: Employé
 leave_request.field.start_date: Début
 leave_request.field.end_date: Fin
+leave_request.field.reason: Motif
 leave_request.field.status: Statut
+leave_request.filter.status: Statut
 
 # Fonctionnalités démontrées (BKL-242)
 showcase.varied_fields: 'Types de champs variés'

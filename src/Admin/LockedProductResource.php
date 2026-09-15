@@ -24,7 +24,7 @@ final class LockedProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::make('name'),
+            TextField::make('name')->setLabel('product.field.name'),
         ]);
     }
 
