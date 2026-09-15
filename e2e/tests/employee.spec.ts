@@ -21,9 +21,16 @@ async function workdayStartTimeColumnIndex(page: Page): Promise<number> {
 }
 
 /**
- * Narrows the list to a single employee through the live search.
+ * Narrows the Employee list to the rows matching `term` through the live search.
+ *
  * Filtering rather than reading the first row keeps these specs independent of
- * ordering, pagination and the records other specs leave behind.
+ * ordering, pagination and the records other specs leave behind: the list is
+ * sorted id DESC and paginated at 15 (AsAdminResource::$perPage), so a fixture
+ * row only sits on page one while fewer than 15 employees carry a higher id, and
+ * every spec that creates an employee eats into that margin.
+ *
+ * The response wait is armed before the fill so the debounced round-trip cannot
+ * be missed — same idiom as auditLog.spec.ts and department.spec.ts.
  */
 async function searchEmployeeList(page: Page, term: string): Promise<void> {
     const searchInput = page.locator('input[data-model$="|q"]').first();
@@ -33,6 +40,20 @@ async function searchEmployeeList(page: Page, term: string): Promise<void> {
     );
     await searchInput.fill(term);
     await liveUpdate;
+}
+
+/**
+ * Clicks a table tab and waits for the new scope to land.
+ *
+ * switchTab() is a LiveAction, so the rows only change after a server
+ * round-trip. aria-selected is rewritten by that same re-render, which makes it
+ * an arrival signal rather than a delay — without it the next assertion can read
+ * the previous tab's table and pass or fail on stale rows.
+ */
+async function switchTableTab(page: Page, name: string): Promise<void> {
+    const tab = page.locator(`#tab-${name}`);
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
 test.describe('Employee resource', () => {
@@ -124,12 +145,27 @@ test.describe('Employee resource', () => {
 
     test('switching from Active to All tab restores full list', async ({ page }) => {
         await page.goto('/admin/employee');
-        await page.locator('#tab-active').click();
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        await page.locator('#tab-all').click();
-        // After switching back to All, both active and inactive employees are visible
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        await expect(page.locator('table').getByText(/girard|leclerc/i).first()).toBeVisible({ timeout: 8000 });
+
+        // Scope to Pierre Leclerc, inactive in fixtures. What this spec is about
+        // is the All tab bringing back a row the Active scope excludes, and
+        // switchTab() resets only the page — it keeps the search term — so one
+        // row carries the whole assertion. Reading the unscoped table instead
+        // made the outcome depend on how many employees earlier specs had
+        // created: past 15 with a higher id, the fixture rows move to page two
+        // and the spec failed on its own leftovers rather than on the tabs.
+        await searchEmployeeList(page, 'Leclerc');
+
+        const leclercRow = page.locator('table tbody tr').filter({ hasText: /leclerc/i });
+        await expect(leclercRow).toHaveCount(1);
+
+        await switchTableTab(page, 'active');
+        await expect(leclercRow).toHaveCount(0);
+
+        // Load-bearing: the count of 0 above is also satisfied by a row that was
+        // never in the table, so it only means something bracketed by the two
+        // counts of 1 — the row is proven present, hidden, then restored.
+        await switchTableTab(page, 'all');
+        await expect(leclercRow).toHaveCount(1);
     });
 
     // --- Filters ---
