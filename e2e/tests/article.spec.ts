@@ -44,6 +44,25 @@ test.describe('Article resource', () => {
         await expect(page.locator('[role="alert"]').first()).toBeVisible();
     });
 
+    test('metadata tab shows its description above a two-column field grid', async ({ page }) => {
+        const description = 'URL, keywords and related topics that help readers find this article.';
+        await page.goto('/admin/article/new');
+
+        // lumine-tabs is lazy: until it connects, every panel is visible and every tab
+        // reads aria-selected="false". Content turning selected marks the connection.
+        const contentTab = page.getByRole('tab', { name: 'Content', exact: false });
+        const metadataTab = page.getByRole('tab', { name: 'Metadata', exact: false });
+        await expect(contentTab).toHaveAttribute('aria-selected', 'true');
+        await expect(page.getByText(description, { exact: true })).toBeHidden();
+
+        await metadataTab.click();
+        await expect(metadataTab).toHaveAttribute('aria-selected', 'true');
+
+        const panel = page.getByRole('tabpanel', { name: 'Metadata' });
+        await expect(panel.getByText(description, { exact: true })).toBeVisible();
+        await expect(panel.locator(':scope > div')).toHaveClass(/\bgrid-cols-2\b/);
+    });
+
     test('create article and verify in list', async ({ page }) => {
         const title = `E2E Article ${Date.now()}`;
         await page.goto('/admin/article/new');
