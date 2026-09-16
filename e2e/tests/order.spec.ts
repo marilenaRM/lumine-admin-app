@@ -29,7 +29,7 @@ function orderRows(page: Page) {
 /** Position of the Status column, resolved from the header so assertions survive column reordering. */
 async function orderStatusColumnIndex(page: Page): Promise<number> {
     const headers = page.locator('table').filter({ has: page.locator('tbody tr[id^="row-"]') })
-        .locator('thead th');
+        .locator('thead > tr > th');
     const count = await headers.count();
     for (let i = 0; i < count; i++) {
         if (/^status$/i.test((await headers.nth(i).innerText()).trim())) {
@@ -267,10 +267,10 @@ test.describe('Order resource', () => {
 
     // --- Table tabs (BKL-236) ---
 
-    test('GET /admin/order/?tab=pending returns 200 and lists only Pending orders', async ({ page }) => {
+    test('GET /admin/order?tab=pending returns 200 and lists only Pending orders', async ({ page }) => {
         // BEFORE: the unfiltered list must contain at least one non-Pending row,
         // otherwise "every row is Pending" below would hold trivially and prove nothing.
-        await page.goto('/admin/order/');
+        await page.goto('/admin/order');
         const statusColumn = await orderStatusColumnIndex(page);
         expect(statusColumn, 'status column is missing from the order list').toBeGreaterThanOrEqual(0);
 
@@ -279,7 +279,7 @@ test.describe('Order resource', () => {
             const count = await rows.count();
             expect(count).toBeGreaterThan(0);
             const statuses = await Promise.all(
-                Array.from({ length: count }, (_, i) => rows.nth(i).locator('td').nth(statusColumn).innerText()),
+                Array.from({ length: count }, (_, i) => rows.nth(i).locator(':scope > td').nth(statusColumn).innerText()),
             );
             expect(
                 statuses.some((status) => !PENDING_STATUS_TEXT.test(status)),
@@ -288,7 +288,7 @@ test.describe('Order resource', () => {
         }).toPass({ timeout: 8000 });
 
         // AFTER: apply the pending scope directly through the URL, as the ticket specifies.
-        const response = await page.goto('/admin/order/?tab=pending');
+        const response = await page.goto('/admin/order?tab=pending');
         expect(response?.status()).toBe(200);
 
         await expect(async () => {
@@ -296,13 +296,13 @@ test.describe('Order resource', () => {
             const count = await rows.count();
             expect(count).toBeGreaterThan(0);
             for (let i = 0; i < count; i++) {
-                await expect(rows.nth(i).locator('td').nth(statusColumn)).toContainText(PENDING_STATUS_TEXT);
+                await expect(rows.nth(i).locator(':scope > td').nth(statusColumn)).toContainText(PENDING_STATUS_TEXT);
             }
         }).toPass({ timeout: 8000 });
     });
 
     test('all six status tabs render with English labels and the Pending badge matches the pending scope\'s own total', async ({ page }) => {
-        await page.goto('/admin/order/');
+        await page.goto('/admin/order');
 
         // One tab per OrderStatus case plus "all" — table_tab.all / order.tab_scope.*
         await expect(page.locator('#tab-all')).toHaveText('All');
@@ -320,10 +320,10 @@ test.describe('Order resource', () => {
         const badgeCount = Number((await badgeSpan.innerText()).trim());
         expect(Number.isNaN(badgeCount), `pending badge is not numeric: "${await badgeSpan.innerText()}"`).toBe(false);
 
-        // Compare against the pending scope's own reported total ("N entries/entry total"),
-        // not a fixture-derived constant: other specs create, cancel or ship orders
-        // around this one.
-        await page.goto('/admin/order/?tab=pending');
+        // The suite shares one database across specs, so compare against the pending
+        // scope's own reported total ("N entries/entry total") rather than a fixture
+        // constant.
+        await page.goto('/admin/order?tab=pending');
         const totalLocator = page.getByText(/\d+\s+entr(?:y|ies) total/i);
         await expect(totalLocator).toBeVisible();
         const totalMatch = (await totalLocator.innerText()).match(/(\d+)/);
