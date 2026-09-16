@@ -117,7 +117,7 @@ test.describe('Order resource', () => {
         // TextFilter on customer.name — look for a visible text input in a filter form
         const filterInput = page.locator('input[name*="customerName"], input[name*="customer_name"]').first();
         const filterLabel = page.locator('label', { hasText: /customer/i }).first();
-        const anyFilterInput = page.locator('[data-controller*="filter"] input[type="text"], aside input[type="text"], [class*="filter"] input[type="text"]').first();
+        const anyFilterInput = page.locator('[data-controller*="filter"] input[type="text"], [class*="filter"] input[type="text"]').first();
         await expect(filterInput.or(filterLabel).or(anyFilterInput)).toBeVisible();
     });
 

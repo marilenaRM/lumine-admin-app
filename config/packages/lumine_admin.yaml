@@ -8,6 +8,10 @@ lumine_admin:
     audit_log:
         enabled: true
         entity_class: App\Entity\AdminAuditLog
+    # BKL-308 — shows the switch-user widget; who may switch is set in
+    # security.yaml (demo showcase shortcut, see the note there).
+    impersonation:
+        enabled: true
 
 when@dev:
     lumine_admin:

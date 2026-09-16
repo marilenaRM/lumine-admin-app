@@ -12,8 +12,9 @@ test.describe('Category resource', () => {
 
     test('list has no filter panel', async ({ page }) => {
         await page.goto('/admin/category');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
         // CategoryResource declares no filters
-        await expect(page.locator('form input[type="text"]')).toHaveCount(0);
+        await expect(page.locator('[data-lumine-filter-bar]')).toHaveCount(0);
     });
 
     test('inline actions Show, Edit, Delete are present on each row', async ({ page }) => {
