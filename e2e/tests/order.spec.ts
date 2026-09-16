@@ -1,4 +1,44 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * BKL-236 — table tab status scopes.
+ *
+ * `OrderStatus::label()` (src/Entity/OrderStatus.php) returns hard-coded French
+ * strings and is never routed through the translator, unlike the tab labels
+ * themselves (`table_tab.all`, `order.tab_scope.*`), which do come from
+ * translations/messages.{en,fr}.yaml. Verified against the running app in both
+ * locales: the tab bar reads "Pending"/"Confirmed"/… in English, while every
+ * status badge in the table still reads "En attente"/"Confirmée"/… regardless
+ * of locale. The row-status assertions below therefore match the French badge
+ * text — that mismatch is pre-existing and out of this ticket's scope.
+ */
+const PENDING_STATUS_TEXT = /en attente/i;
+
+/**
+ * The order list's own table, scoped away from the per-row nested items table
+ * (bundle Table.html.twig renders the RepeaterField "items" column as its own
+ * inline `<table>` per row — a plain `table tbody tr` selector would otherwise
+ * also match every product/quantity/unit-price row inside it). Order rows
+ * carry `id="row-{id}"`; the nested tables' rows do not.
+ */
+function orderRows(page: Page) {
+    return page.locator('table').filter({ has: page.locator('tbody tr[id^="row-"]') })
+        .locator('tbody tr[id^="row-"]');
+}
+
+/** Position of the Status column, resolved from the header so assertions survive column reordering. */
+async function orderStatusColumnIndex(page: Page): Promise<number> {
+    const headers = page.locator('table').filter({ has: page.locator('tbody tr[id^="row-"]') })
+        .locator('thead th');
+    const count = await headers.count();
+    for (let i = 0; i < count; i++) {
+        if (/^status$/i.test((await headers.nth(i).innerText()).trim())) {
+            return i;
+        }
+    }
+
+    return -1;
+}
 
 test.describe('Order resource', () => {
     test('list renders', async ({ page }) => {
@@ -223,5 +263,71 @@ test.describe('Order resource', () => {
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         // ModalAction "cancelOrder" is configured per row
         await expect(page.getByRole('button', { name: /cancel/i }).first()).toBeVisible();
+    });
+
+    // --- Table tabs (BKL-236) ---
+
+    test('GET /admin/order/?tab=pending returns 200 and lists only Pending orders', async ({ page }) => {
+        // BEFORE: the unfiltered list must contain at least one non-Pending row,
+        // otherwise "every row is Pending" below would hold trivially and prove nothing.
+        await page.goto('/admin/order/');
+        const statusColumn = await orderStatusColumnIndex(page);
+        expect(statusColumn, 'status column is missing from the order list').toBeGreaterThanOrEqual(0);
+
+        await expect(async () => {
+            const rows = orderRows(page);
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            const statuses = await Promise.all(
+                Array.from({ length: count }, (_, i) => rows.nth(i).locator('td').nth(statusColumn).innerText()),
+            );
+            expect(
+                statuses.some((status) => !PENDING_STATUS_TEXT.test(status)),
+                'unfiltered list has no non-Pending row: the pending-only assertion below would be vacuous',
+            ).toBe(true);
+        }).toPass({ timeout: 8000 });
+
+        // AFTER: apply the pending scope directly through the URL, as the ticket specifies.
+        const response = await page.goto('/admin/order/?tab=pending');
+        expect(response?.status()).toBe(200);
+
+        await expect(async () => {
+            const rows = orderRows(page);
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) {
+                await expect(rows.nth(i).locator('td').nth(statusColumn)).toContainText(PENDING_STATUS_TEXT);
+            }
+        }).toPass({ timeout: 8000 });
+    });
+
+    test('all six status tabs render with English labels and the Pending badge matches the pending scope\'s own total', async ({ page }) => {
+        await page.goto('/admin/order/');
+
+        // One tab per OrderStatus case plus "all" — table_tab.all / order.tab_scope.*
+        await expect(page.locator('#tab-all')).toHaveText('All');
+        await expect(page.locator('#tab-confirmed')).toHaveText('Confirmed');
+        await expect(page.locator('#tab-shipped')).toHaveText('Shipped');
+        await expect(page.locator('#tab-delivered')).toHaveText('Delivered');
+        await expect(page.locator('#tab-cancelled')).toHaveText('Cancelled');
+
+        // Pending carries a count badge (withBadge()) — its own text is "Pending" plus
+        // the badge span, so read the badge span itself rather than the whole button.
+        const pendingTab = page.locator('#tab-pending');
+        await expect(pendingTab).toContainText('Pending');
+        const badgeSpan = pendingTab.locator('span').last();
+        await expect(badgeSpan).toBeVisible();
+        const badgeCount = Number((await badgeSpan.innerText()).trim());
+        expect(Number.isNaN(badgeCount), `pending badge is not numeric: "${await badgeSpan.innerText()}"`).toBe(false);
+
+        // Compare against the pending scope's own reported total ("N entries/entry total"),
+        // not a fixture-derived constant: other specs create, cancel or ship orders
+        // around this one.
+        await page.goto('/admin/order/?tab=pending');
+        const totalLocator = page.getByText(/\d+\s+entr(?:y|ies) total/i);
+        await expect(totalLocator).toBeVisible();
+        const totalMatch = (await totalLocator.innerText()).match(/(\d+)/);
+        expect(totalMatch, 'pending scope total text has no number').not.toBeNull();
+        expect(Number(totalMatch![1])).toBe(badgeCount);
     });
 });
