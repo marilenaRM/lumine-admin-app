@@ -16,4 +16,3 @@ when@dev:
 when@test:
     lumine_admin:
         showcase_features: true
-        locales: ['en', 'fr', 'ar']
