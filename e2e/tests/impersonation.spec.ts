@@ -17,7 +17,6 @@ test.describe('Impersonation (switch_user)', () => {
             // admin cookie would be redirected away from /login and this fill
             // would fail.
             await signIn(page, 'admin@example.com', 'admin');
-            await page.goto('/admin');
             const sidebar = page.locator('#lumine-sidebar');
 
             const switchInput = sidebar.getByRole('textbox', { name: 'Switch user' });
@@ -49,6 +48,50 @@ test.describe('Impersonation (switch_user)', () => {
             // RESTORED
             await expect(adminIdentity).toBeVisible();
             await expect(hrIdentity).toHaveCount(0);
+            await expect(exitLink).toHaveCount(0);
+            await expect(banner).toHaveCount(0);
+            await expect(switchInput).toBeVisible();
+        } finally {
+            await ctx.close();
+        }
+    });
+
+    test('an admin without ROLE_SUPER_ADMIN can impersonate a super-admin (demo arbitration)', async ({ browser }) => {
+        const ctx = await browser.newContext({ storageState: undefined });
+        try {
+            const page = await ctx.newPage();
+            await signIn(page, 'hr@example.com', 'hr');
+            const sidebar = page.locator('#lumine-sidebar');
+
+            const switchInput = sidebar.getByRole('textbox', { name: 'Switch user' });
+            const switchButton = sidebar.getByRole('button', { name: 'Switch', exact: true });
+            const banner = sidebar.getByText('Impersonating', { exact: true });
+            const exitLink = sidebar.getByRole('link', { name: 'Exit impersonation' });
+            const hrIdentity = sidebar.getByText('hr@example.com', { exact: true });
+            const adminIdentity = sidebar.getByText('admin@example.com', { exact: true });
+
+            // BEFORE — no impersonation active
+            await expect(switchInput).toBeVisible();
+            await expect(banner).toHaveCount(0);
+            await expect(exitLink).toHaveCount(0);
+            await expect(hrIdentity).toBeVisible();
+            await expect(adminIdentity).toHaveCount(0);
+
+            await switchInput.fill('admin@example.com');
+            await switchButton.click();
+
+            // SWITCHED
+            await expect(exitLink).toBeVisible();
+            await expect(banner).toBeVisible();
+            await expect(switchInput).toHaveCount(0);
+            await expect(adminIdentity).toBeVisible();
+            await expect(hrIdentity).toHaveCount(0);
+
+            await exitLink.click();
+
+            // RESTORED
+            await expect(hrIdentity).toBeVisible();
+            await expect(adminIdentity).toHaveCount(0);
             await expect(exitLink).toHaveCount(0);
             await expect(banner).toHaveCount(0);
             await expect(switchInput).toBeVisible();
