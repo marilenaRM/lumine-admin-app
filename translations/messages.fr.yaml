@@ -307,8 +307,8 @@ page.comparison.row.theme.aspect: Thème
 page.comparison.row.theme.lumine: "Dark mode (persistance localStorage), support RTL (logical properties Tailwind, locales RTL configurables), a11y travaillée (ARIA, inert, prefers-reduced-motion)"
 page.comparison.row.theme.easyadmin: "Dark mode natif, RTL natif, personnalisation via variables CSS"
 page.comparison.row.locales.aspect: Langues UI
-page.comparison.row.locales.lumine: "8 locales fournies (en, fr, de, es, it, pt, nl, pl), test de parité des clés"
-page.comparison.row.locales.easyadmin: "~20+ locales fournies par la communauté"
+page.comparison.row.locales.lumine: "Moins de locales, dont l'arabe (écrit de droite à gauche) ; un test maintient chaque catalogue en parité de clés avec l'anglais"
+page.comparison.row.locales.easyadmin: "Davantage de locales, fournies par la communauté"
 page.comparison.row.maturity.aspect: Maturité
 page.comparison.row.maturity.lumine: "Bundle récent, démo exhaustive, mais communauté naissante"
 page.comparison.row.maturity.easyadmin: "Référence de facto depuis 2015, dizaines de milliers de projets, doc symfony.com, releases sécurité régulières"
@@ -316,7 +316,7 @@ page.comparison.row.tooling.aspect: Outillage
 page.comparison.row.tooling.lumine: "WebTestCase + suite fonctionnelle/unitaire, Vitest pour les contrôleurs Stimulus"
 page.comparison.row.tooling.easyadmin: "Utilitaires de test dédiés + assertions fournies par le bundle"
 page.comparison.when.easyadmin.title: "Quand choisir EasyAdminBundle ?"
-page.comparison.when.easyadmin.body: "Quand vous avez besoin d'une maturité éprouvée, d'un large écosystème et d'une communauté active, d'une large couverture des versions PHP/Symfony, ou d'un support prêt à l'emploi pour 20+ locales UI et le RTL natif."
+page.comparison.when.easyadmin.body: "Quand vous avez besoin d'une maturité éprouvée, d'un large écosystème et d'une communauté active, d'une large couverture des versions PHP/Symfony, ou d'un plus grand choix de locales UI prêtes à l'emploi."
 page.comparison.when.lumine.title: "Quand choisir LumineAdminBundle ?"
 page.comparison.when.lumine.body: "Quand vous voulez une UX moderne basée sur Tailwind, une couche données ORM-agnostique, des wizards multi-étapes, un relation manager complet, des widgets de dashboard natifs, l'import/export intégré, le soft delete et la recherche globale prêts à l'emploi."
 nav.link.documentation: Documentation
