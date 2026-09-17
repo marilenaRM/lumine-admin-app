@@ -50,14 +50,19 @@ final class LeaveRequestResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            RelationField::forEntity('employee', Employee::class, 'lastName'),
+            RelationField::forEntity('employee', Employee::class, 'lastName')
+                ->setLabel('leave_request.field.employee'),
             DateField::make('startDate')
+                ->setLabel('leave_request.field.start_date')
                 ->setSortable(),
             DateField::make('endDate')
+                ->setLabel('leave_request.field.end_date')
                 ->setSortable(),
             TextareaField::make('reason')
+                ->setLabel('leave_request.field.reason')
                 ->hideOnIndex(),
             EnumField::forEnum('status', LeaveStatus::class)
+                ->setLabel('leave_request.field.status')
                 ->colors([
                     'pending'  => 'yellow',
                     'approved' => 'green',
@@ -96,6 +101,7 @@ final class LeaveRequestResource extends AbstractResource
     {
         return FilterCollection::make([
             SelectFilter::make('status')
+                ->setLabel('leave_request.filter.status')
                 ->options(LeaveStatus::class),
         ]);
     }

@@ -29,6 +29,7 @@ product.field.category: Category
 product.field.tags: Tags
 product.field.created_at: Created at
 product.field.discount_percent: 'Discount %'
+product.field.media_files: 'Media files'
 product.section.pricing: Pricing
 product.section.pricing_description: Catalog price and availability used by sales teams.
 product.section.classification: Classification
@@ -66,6 +67,7 @@ order.action_group.more: More actions
 order.field.customer: Customer
 order.field.total: Total
 order.field.status: Status
+order.field.items: Items
 order.filter.customer_name: Customer name
 order.group.order_date: Order date
 order.group.status: Status
@@ -349,6 +351,7 @@ user.tab.security: Security
 user.field.id: ID
 user.field.avatar: Avatar
 user.field.name: Name
+user.field.email: Email
 user.field.is_active: Active
 user.field.website: Website
 user.field.phone: Phone
@@ -373,6 +376,12 @@ login.password_label: Password
 login.submit: Sign in
 login.demo_credentials: 'Demo credentials: '
 
+# Department
+department.field.code: Code
+department.field.name: Name
+department.field.description: Description
+department.filter.name: Name
+
 # Employee
 employee.section.contact_description: Identity and email address used to reach the employee.
 employee.section.employment_description: Department, hire date, salary and current status.
@@ -382,9 +391,14 @@ employee.tab_scope.active: Active
 employee.tab_scope.inactive: Inactive
 employee.field.first_name: 'First name'
 employee.field.last_name: 'Last name'
+employee.field.email: Email
 employee.field.department: Department
 employee.field.hire_date: 'Hire date'
+employee.field.salary: Salary
 employee.field.workday_start_time: 'Workday start time'
+employee.field.is_active: 'Is active'
+employee.filter.is_active: 'Is active'
+employee.filter.department: Department
 
 # Leave Request
 leave_request.action.approve: Approve
@@ -395,7 +409,9 @@ leave_request.tab_scope.rejected: Rejected
 leave_request.field.employee: Employee
 leave_request.field.start_date: 'Start date'
 leave_request.field.end_date: 'End date'
+leave_request.field.reason: Reason
 leave_request.field.status: Status
+leave_request.filter.status: Status
 
 # Showcased features (BKL-242)
 showcase.varied_fields: 'Varied field types'

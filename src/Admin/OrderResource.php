@@ -81,8 +81,10 @@ final class OrderResource extends AbstractResource
             Wizard::make()
                 ->step('order.step.customer', [
                     RelationField::forEntity('customer', User::class, 'name')
+                        ->setLabel('order.field.customer')
                         ->groupable(),
                     EnumField::forEnum('status', OrderStatus::class)
+                        ->setLabel('order.field.status')
                         ->colors([
                             'pending'   => 'yellow',
                             'confirmed' => 'blue',
@@ -108,6 +110,7 @@ final class OrderResource extends AbstractResource
                 ])
                 ->step('order.step.items', [
                     RepeaterField::forType('items', OrderItemType::class)
+                        ->setLabel('order.field.items')
                         ->allowAdd()
                         ->allowDelete()
                         ->withReorder()

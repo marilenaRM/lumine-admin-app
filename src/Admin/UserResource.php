@@ -75,6 +75,7 @@ final class UserResource extends AbstractResource
                         ->setSortable()
                         ->setSearchable(),
                     EmailField::make('email')
+                        ->setLabel('user.field.email')
                         ->setSortable()
                         ->setSearchable()
                         ->copyable(),

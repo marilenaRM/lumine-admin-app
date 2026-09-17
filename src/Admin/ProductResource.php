@@ -143,6 +143,7 @@ final class ProductResource extends AbstractResource
                 ->setSortable()
                 ->hideOnForm(),
             MediaField::make('mediaFiles')
+                ->setLabel('product.field.media_files')
                 ->withUploadDir('uploads/products')
                 ->withAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->withMaxFiles(5)

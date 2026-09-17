@@ -58,30 +58,37 @@ final class EmployeeResource extends AbstractResource
             Tabs::make()
                 ->tab('employee.tab.contact', [
                     TextField::make('firstName')
+                        ->setLabel('employee.field.first_name')
                         ->setSortable()
                         ->setSearchable()
                         ->required(),
                     TextField::make('lastName')
+                        ->setLabel('employee.field.last_name')
                         ->setSortable()
                         ->setSearchable()
                         ->required(),
                     EmailField::make('email')
+                        ->setLabel('employee.field.email')
                         ->copyable()
                         ->required(),
                 ])
                 ->tab('employee.tab.employment', [
-                    RelationField::forEntity('department', Department::class, 'name'),
+                    RelationField::forEntity('department', Department::class, 'name')
+                        ->setLabel('employee.field.department'),
                     DateField::make('hireDate')
+                        ->setLabel('employee.field.hire_date')
                         ->setSortable()
                         ->required()
                         ->setPermission(new Expression("is_granted('ROLE_HR') or is_granted('ROLE_ADMIN')")),
                     MoneyField::make('salary')
+                        ->setLabel('employee.field.salary')
                         ->required()
                         ->summarize('sum')
                         ->setPermission('ROLE_HR'),
                     TimeField::make('workdayStartTime')
                         ->setLabel('employee.field.workday_start_time'),
                     BooleanField::make('isActive')
+                        ->setLabel('employee.field.is_active')
                         ->withSwitch(),
                 ]),
         ]);
@@ -100,8 +107,8 @@ final class EmployeeResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            BooleanFilter::make('isActive'),
-            EntityFilter::make('department'),
+            BooleanFilter::make('isActive')->setLabel('employee.filter.is_active'),
+            EntityFilter::make('department')->setLabel('employee.filter.department'),
         ]);
     }
 
