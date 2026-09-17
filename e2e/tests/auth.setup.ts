@@ -1,17 +1,10 @@
-import { test as setup, expect, type Page } from '@playwright/test';
+import { test as setup } from '@playwright/test';
 import { adminAuthStateFile, hrAuthStateFile } from '../paths';
-
-async function signIn(page: Page, email: string, password: string, authFile: string): Promise<void> {
-    await page.goto('/login');
-    await page.locator('input[name="_email"]').fill(email);
-    await page.locator('input[name="_password"]').fill(password);
-    await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/admin/);
-    await page.context().storageState({ path: authFile });
-}
+import { signIn } from '../signIn';
 
 setup('authenticate', async ({ page }) => {
-    await signIn(page, 'admin@example.com', 'admin', adminAuthStateFile);
+    await signIn(page, 'admin@example.com', 'admin');
+    await page.context().storageState({ path: adminAuthStateFile });
 });
 
 /**
@@ -26,5 +19,6 @@ setup('authenticate', async ({ page }) => {
  * authenticate as it.
  */
 setup('authenticate hr', async ({ page }) => {
-    await signIn(page, 'hr@example.com', 'hr', hrAuthStateFile);
+    await signIn(page, 'hr@example.com', 'hr');
+    await page.context().storageState({ path: hrAuthStateFile });
 });

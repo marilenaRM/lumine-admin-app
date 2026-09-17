@@ -21,7 +21,9 @@ test.describe('Department resource', () => {
         await page.goto('/admin/department');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
 
-        const nameFilter = page.locator('input[name*="[name]"], input[placeholder*="name"], input[placeholder*="Name"]').first();
+        const nameFilter = page.locator('[data-lumine-filter-bar]')
+            .locator('input[name*="[name]"], input[placeholder*="name"], input[placeholder*="Name"]')
+            .first();
         await expect(nameFilter).toBeVisible();
 
         const liveUpdate = page.waitForResponse(

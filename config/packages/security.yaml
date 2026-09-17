@@ -3,6 +3,16 @@ security:
         strategy: priority
         allow_if_all_abstain: false
 
+    # BKL-308 — DEMO SHOWCASE SHORTCUT, NOT AN INTEGRATION RECOMMENDATION.
+    # Granting ROLE_ALLOWED_TO_SWITCH to ROLE_ADMIN lets every administrator
+    # impersonate any user, a ROLE_SUPER_ADMIN included: a privilege escalation
+    # accepted by the maintainer for this demo only. A real application should
+    # grant it to a narrower role, as the bundle's docs/configuration.md does
+    # with ROLE_SUPER_ADMIN. This single entry feeds both the sidebar
+    # switch-user widget and the firewall's switch_user authorization check.
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_ALLOWED_TO_SWITCH]
+
     password_hashers:
         App\Entity\User:
             algorithm: auto
@@ -31,6 +41,8 @@ security:
             logout:
                 path: app_logout
                 target: app_login
+            # BKL-308 — demo showcase shortcut, see the role_hierarchy note above.
+            switch_user: true
 
     access_control:
         - { path: ^/login, roles: PUBLIC_ACCESS }
