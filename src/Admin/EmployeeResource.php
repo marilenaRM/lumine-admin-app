@@ -71,7 +71,7 @@ final class EmployeeResource extends AbstractResource
                         ->setLabel('employee.field.email')
                         ->copyable()
                         ->required(),
-                ])
+                ], description: 'employee.section.contact_description')
                 ->tab('employee.tab.employment', [
                     RelationField::forEntity('department', Department::class, 'name')
                         ->setLabel('employee.field.department'),
@@ -90,7 +90,7 @@ final class EmployeeResource extends AbstractResource
                     BooleanField::make('isActive')
                         ->setLabel('employee.field.is_active')
                         ->withSwitch(),
-                ]),
+                ], description: 'employee.section.employment_description'),
         ]);
     }
 
