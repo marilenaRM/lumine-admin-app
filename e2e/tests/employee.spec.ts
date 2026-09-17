@@ -56,6 +56,24 @@ async function switchTableTab(page: Page, name: string): Promise<void> {
     await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
+/**
+ * Opens the create form and fills every required field except the ROLE_HR-gated
+ * salary, all scoped to `main`, leaving the Employment tab open.
+ */
+async function openCreateFormWithRequiredFields(page: Page, firstName: string, lastName: string, email: string): Promise<void> {
+    const main = page.locator('main');
+
+    await page.goto('/admin/employee/new');
+
+    await main.locator('input[name*="[firstName]"]').fill(firstName);
+    await main.locator('input[name*="[lastName]"]').fill(lastName);
+    await main.locator('input[name*="[email]"]').fill(email);
+
+    await main.getByRole('tab', { name: /employment/i }).click();
+    await main.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
+    await main.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+}
+
 test.describe('Employee resource', () => {
     test('list renders with filters', async ({ page }) => {
         await page.goto('/admin/employee');
@@ -221,15 +239,7 @@ test.describe('Employee resource', () => {
         const lastName = `Unpaid${ts}`;
         const main = page.locator('main');
 
-        await page.goto('/admin/employee/new');
-
-        await main.locator('input[name*="[firstName]"]').fill('Unpaid');
-        await main.locator('input[name*="[lastName]"]').fill(lastName);
-        await main.locator('input[name*="[email]"]').fill(`unpaid.${ts}@example.com`);
-
-        await main.getByRole('tab', { name: /employment/i }).click();
-        await main.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
-        await main.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+        await openCreateFormWithRequiredFields(page, 'Unpaid', lastName, `unpaid.${ts}@example.com`);
 
         // Pins the persona: admin@example.com lacks ROLE_HR, so its form has no
         // salary input and the record can only keep the entity's '0.00'
@@ -451,15 +461,7 @@ test.describe('Employee resource — writes as HR', () => {
         const ts = Date.now();
         const main = page.locator('main');
 
-        await page.goto('/admin/employee/new');
-
-        await main.locator('input[name*="[firstName]"]').fill('Zero');
-        await main.locator('input[name*="[lastName]"]').fill(`Zerosalary${ts}`);
-        await main.locator('input[name*="[email]"]').fill(`zerosalary.${ts}@example.com`);
-
-        await main.getByRole('tab', { name: /employment/i }).click();
-        await main.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
-        await main.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+        await openCreateFormWithRequiredFields(page, 'Zero', `Zerosalary${ts}`, `zerosalary.${ts}@example.com`);
 
         const salaryInput = main.locator('input[name*="[salary]"]');
         await expect(salaryInput).toBeVisible();
