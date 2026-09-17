@@ -11,6 +11,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'employee')]
 class Employee
 {
+    /**
+     * Validation group holding the salary constraints. Only a user shown the
+     * salary input can satisfy them, so EmployeeResource::configureFormOptions()
+     * activates the group for that user alone (BKL-317).
+     */
+    public const string SALARY_VALIDATION_GROUP = 'salary';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -36,8 +43,8 @@ class Employee
     private \DateTimeImmutable $hireDate;
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
-    #[Assert\NotBlank]
-    #[Assert\GreaterThan(0)]
+    #[Assert\NotBlank(groups: [self::SALARY_VALIDATION_GROUP])]
+    #[Assert\GreaterThan(0, groups: [self::SALARY_VALIDATION_GROUP])]
     private string $salary = '0.00';
 
     /**

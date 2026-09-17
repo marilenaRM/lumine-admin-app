@@ -62,8 +62,12 @@ test.describe('Employee resource', () => {
         await expect(page.locator('table tbody tr').first()).toBeVisible();
     });
 
-    test('create form renders tabs', async ({ page }) => {
-        await page.goto('/admin/employee/new');
+    test('create form answers 200 and renders tabs', async ({ page }) => {
+        // Load-bearing: Symfony's debug exception page renders role="tab"
+        // controls of its own, so the tab assertion alone also passed on the
+        // 500 this page answered to admin@example.com before BKL-317.
+        const response = await page.goto('/admin/employee/new');
+        expect(response?.status()).toBe(200);
         await expect(page.getByRole('tab').first()).toBeVisible();
     });
 
@@ -212,6 +216,58 @@ test.describe('Employee resource', () => {
         await expect(page.locator('input[name*="[email]"][required]')).toBeVisible();
     });
 
+    test('admin without ROLE_HR creates an employee stored with the 0.00 salary default', async ({ page, browser }) => {
+        const ts = Date.now();
+        const lastName = `Unpaid${ts}`;
+        const main = page.locator('main');
+
+        await page.goto('/admin/employee/new');
+
+        await main.locator('input[name*="[firstName]"]').fill('Unpaid');
+        await main.locator('input[name*="[lastName]"]').fill(lastName);
+        await main.locator('input[name*="[email]"]').fill(`unpaid.${ts}@example.com`);
+
+        await main.getByRole('tab', { name: /employment/i }).click();
+        await main.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
+        await main.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+
+        // Pins the persona: admin@example.com lacks ROLE_HR, so its form has no
+        // salary input and the record can only keep the entity's '0.00'
+        // default. This is false under hr@example.com, whose form carries it.
+        await expect(main.locator('input[name*="[salary]"]')).toHaveCount(0);
+
+        await main.getByRole('button', { name: /create/i }).first().click();
+        await expect(main.getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+
+        await page.goto('/admin/employee');
+        await expect(main.locator('table tbody tr').first()).toBeVisible();
+        await searchEmployeeList(page, lastName);
+        const row = main.locator('table tbody tr').filter({ hasText: lastName });
+        await expect(row).toHaveCount(1);
+        const editHref = await row.getByRole('link', { name: /^edit$/i }).first().getAttribute('href') ?? '';
+        expect(editHref).toMatch(/\/admin\/employee\/[^/]+\/edit/);
+
+        // This very record, not a fixture: a fixture's stored salary already
+        // satisfies GreaterThan(0), so its edit page answered 200 before
+        // BKL-317 too. Only a record holding the 0.00 default made the guard throw.
+        const editResponse = await page.goto(editHref);
+        expect(editResponse?.status()).toBe(200);
+
+        // Admin never sees the salary, so the stored value is read back as the
+        // persona granted the field.
+        const hrContext = await browser.newContext({ storageState: hrAuthStateFile });
+        try {
+            const hrPage = await hrContext.newPage();
+            await hrPage.goto(editHref);
+            // Load-bearing: HR's create form also shows '0.00' (the entity
+            // default), so the page is pinned to this record first.
+            await expect(hrPage.locator('main input[name*="[lastName]"]')).toHaveValue(lastName);
+            await expect(hrPage.locator('main input[name*="[salary]"]')).toHaveValue('0.00');
+        } finally {
+            await hrContext.close();
+        }
+    });
+
     // --- Show ---
 
     test('show page renders employee infolist with contact fields', async ({ page }) => {
@@ -329,19 +385,22 @@ async function createEmployeeWithWorkdayStart(
 }
 
 /**
- * BKL-291 — creating an Employee requires ROLE_HR.
+ * BKL-291, BKL-317 — the specs that fill in an Employee's salary.
  *
  * EmployeeResource declares `MoneyField::make('salary')->setPermission('ROLE_HR')`
  * while Employee::$salary carries NotBlank + GreaterThan(0) over a '0.00'
- * default. A user without ROLE_HR is served a form with the salary input
- * stripped out, so the default survives, GreaterThan(0) fails, and the form
- * comes back with "This value should be greater than 0." and no field able to
- * fix it — creation is a dead end rather than a permission refusal.
+ * default. BKL-291 found that a user without ROLE_HR, served a form with the
+ * salary input stripped out, could never satisfy them. Since BKL-317 both
+ * constraints sit in Employee::SALARY_VALIDATION_GROUP, which
+ * EmployeeResource::configureFormOptions() activates only for a user granted
+ * the field: admin@example.com creates an Employee stored with the '0.00'
+ * default (pinned by the admin-side create spec above), and a user shown the
+ * input must still give it a positive value.
  *
- * The specs that write an Employee therefore authenticate as hr@example.com,
- * the persona the field permission exists to demonstrate (BKL-259). The
- * read-only specs above stay on admin@example.com, so no test runs twice and
- * the suite keeps covering the plain-ROLE_ADMIN view of the resource.
+ * The specs that fill in the salary therefore authenticate as hr@example.com,
+ * the persona the field permission exists to demonstrate (BKL-259). The specs
+ * above stay on admin@example.com, so no test runs twice and the suite keeps
+ * covering the plain-ROLE_ADMIN view of the resource.
  *
  * Routing is per-describe via `test.use({ storageState })` rather than a third
  * Playwright project: the personas differ for a subset of one file's tests,
@@ -386,6 +445,39 @@ test.describe('Employee resource — writes as HR', () => {
 
         // After create, the new employee must appear (show page or list redirect)
         await expect(page.locator('main').getByText(lastName).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    test('create with a zero salary is refused on the salary field', async ({ page }) => {
+        const ts = Date.now();
+        const main = page.locator('main');
+
+        await page.goto('/admin/employee/new');
+
+        await main.locator('input[name*="[firstName]"]').fill('Zero');
+        await main.locator('input[name*="[lastName]"]').fill(`Zerosalary${ts}`);
+        await main.locator('input[name*="[email]"]').fill(`zerosalary.${ts}@example.com`);
+
+        await main.getByRole('tab', { name: /employment/i }).click();
+        await main.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
+        await main.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+
+        const salaryInput = main.locator('input[name*="[salary]"]');
+        await expect(salaryInput).toBeVisible();
+        await salaryInput.fill('0');
+
+        // Scoped to the salary row's own error list, never a page-wide text
+        // match: the BKL-306 guard quotes this same sentence in the message of
+        // the 500 it throws.
+        const salaryErrors = main.locator('[data-reactive-wrapper]')
+            .filter({ has: page.locator('input[name*="[salary]"]') })
+            .locator('[data-form-error]');
+        // Load-bearing: the fresh form carries no error, so the message
+        // asserted below can only come from this submission.
+        await expect(salaryErrors).toHaveCount(0);
+
+        await main.getByRole('button', { name: /create/i }).first().click();
+
+        await expect(salaryErrors).toHaveText('This value should be greater than 0.');
     });
 
     test('delete employee removes it from the list', async ({ page }) => {
