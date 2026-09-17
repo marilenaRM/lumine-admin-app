@@ -74,6 +74,35 @@ async function openCreateFormWithRequiredFields(page: Page, firstName: string, l
     await main.locator('input[name*="[hireDate]"]').fill('2024-01-15');
 }
 
+/**
+ * Asserts each Employee tab prints its description inside its own panel, the
+ * Employment one staying hidden until its tab is chosen. Shared by the create
+ * form and the show page, which render the same Tabs.
+ */
+async function expectEachTabDescriptionInItsPanel(page: Page): Promise<void> {
+    const contactDescription = 'Identity and email address used to reach the employee.';
+    const employmentDescription = 'Department, hire date, salary and current status.';
+    const main = page.locator('main');
+
+    // lumine-tabs is lazy: until it connects, every panel is visible and every tab
+    // reads aria-selected="false". Contact details turning selected marks the connection.
+    const contactTab = main.getByRole('tab', { name: 'Contact details' });
+    const employmentTab = main.getByRole('tab', { name: 'Employment' });
+    await expect(contactTab).toHaveAttribute('aria-selected', 'true');
+    await expect(
+        main.getByRole('tabpanel', { name: 'Contact details' }).getByText(contactDescription, { exact: true }),
+    ).toBeVisible();
+    // Load-bearing: the Employment description must be off screen until its tab is chosen.
+    await expect(main.getByText(employmentDescription, { exact: true })).toBeHidden();
+
+    await employmentTab.click();
+    await expect(employmentTab).toHaveAttribute('aria-selected', 'true');
+
+    await expect(
+        main.getByRole('tabpanel', { name: 'Employment' }).getByText(employmentDescription, { exact: true }),
+    ).toBeVisible();
+}
+
 test.describe('Employee resource', () => {
     test('list renders with filters', async ({ page }) => {
         await page.goto('/admin/employee');
@@ -300,33 +329,11 @@ test.describe('Employee resource', () => {
     });
 
     test('create form shows the description of each tab inside its panel', async ({ page }) => {
-        const contactDescription = 'Identity and email address used to reach the employee.';
-        const employmentDescription = 'Department, hire date, salary and current status.';
-        const main = page.locator('main');
         await page.goto('/admin/employee/new');
-
-        // lumine-tabs is lazy: until it connects, every panel is visible and every tab
-        // reads aria-selected="false". Contact details turning selected marks the connection.
-        const contactTab = main.getByRole('tab', { name: 'Contact details' });
-        const employmentTab = main.getByRole('tab', { name: 'Employment' });
-        await expect(contactTab).toHaveAttribute('aria-selected', 'true');
-        await expect(
-            main.getByRole('tabpanel', { name: 'Contact details' }).getByText(contactDescription, { exact: true }),
-        ).toBeVisible();
-        // Load-bearing: the Employment description must be off screen until its tab is chosen.
-        await expect(main.getByText(employmentDescription, { exact: true })).toBeHidden();
-
-        await employmentTab.click();
-        await expect(employmentTab).toHaveAttribute('aria-selected', 'true');
-
-        await expect(
-            main.getByRole('tabpanel', { name: 'Employment' }).getByText(employmentDescription, { exact: true }),
-        ).toBeVisible();
+        await expectEachTabDescriptionInItsPanel(page);
     });
 
     test('show page shows the description of each tab inside its panel', async ({ page }) => {
-        const contactDescription = 'Identity and email address used to reach the employee.';
-        const employmentDescription = 'Department, hire date, salary and current status.';
         const main = page.locator('main');
 
         // EmployeeResource has no configureInfolist(), so its show page renders the
@@ -338,22 +345,7 @@ test.describe('Employee resource', () => {
         await row.getByRole('link', { name: 'View', exact: true }).first().click();
         await page.waitForURL(/\/admin\/employee\/[^/]+$/);
 
-        // Same lazy lumine-tabs connection signal as on the form.
-        const contactTab = main.getByRole('tab', { name: 'Contact details' });
-        const employmentTab = main.getByRole('tab', { name: 'Employment' });
-        await expect(contactTab).toHaveAttribute('aria-selected', 'true');
-        await expect(
-            main.getByRole('tabpanel', { name: 'Contact details' }).getByText(contactDescription, { exact: true }),
-        ).toBeVisible();
-        // Load-bearing: the Employment description must be off screen until its tab is chosen.
-        await expect(main.getByText(employmentDescription, { exact: true })).toBeHidden();
-
-        await employmentTab.click();
-        await expect(employmentTab).toHaveAttribute('aria-selected', 'true');
-
-        await expect(
-            main.getByRole('tabpanel', { name: 'Employment' }).getByText(employmentDescription, { exact: true }),
-        ).toBeVisible();
+        await expectEachTabDescriptionInItsPanel(page);
     });
 
     // --- Show ---
@@ -363,8 +355,11 @@ test.describe('Employee resource', () => {
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
         await page.waitForURL(/\/admin\/employee\//);
-        // Contact details tab is active by default — shows firstName, lastName, email
-        await expect(page.locator('main').getByText(/first.?name|last.?name|email/i).first()).toBeVisible();
+        // Contact details tab is active by default — its panel shows the First name, Last name and Email labels
+        const contactPanel = page.locator('main').getByRole('tabpanel', { name: 'Contact details' });
+        await expect(contactPanel.getByText('First name', { exact: true })).toBeVisible();
+        await expect(contactPanel.getByText('Last name', { exact: true })).toBeVisible();
+        await expect(contactPanel.getByText('Email', { exact: true })).toBeVisible();
     });
 
     test('show page displays the department relation in Employment tab', async ({ page }) => {
