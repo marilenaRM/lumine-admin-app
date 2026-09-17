@@ -61,25 +61,25 @@ test.describe('Category resource', () => {
         await page.goto('/admin/category');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
 
-        // Navigate to the fixture category that carries products (Informatique)
-        const informatique = page.locator('table tbody tr').filter({ hasText: /informatique/i }).first();
-        if (await informatique.isVisible()) {
-            await informatique.getByRole('link', { name: /view/i }).first().click();
-        } else {
-            // Fall back to the first row
-            await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
-        }
+        // Navigate to the fixture category that carries products (Informatique):
+        // AppFixtures gives it five products. The list is sorted id DESC, 15 per page,
+        // and every run on the same fixture load adds categories, so narrow it first;
+        // the single remaining row is the search's arrival signal.
+        await page.locator('main input[data-model$="|q"]').fill('Informatique');
+        await expect(page.locator('table tbody tr')).toHaveCount(1);
+        const informatique = page.locator('table tbody tr').filter({ hasText: /informatique/i });
+        await expect(informatique).toBeVisible();
+        await informatique.getByRole('link', { name: /view/i }).first().click();
         await page.waitForURL(/\/admin\/category\//);
 
         // OneToManyField renders as <dt>Products</dt> in the infolist
         await expect(page.locator('dt').filter({ hasText: /products/i }).first()).toBeVisible();
 
-        // When the category has products, a nested table with name and price columns is displayed
+        // The category has products, so a nested table with name and price columns is displayed
         const productTable = page.locator('dd table').first();
-        if (await productTable.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await expect(productTable.locator('th').filter({ hasText: /name/i }).first()).toBeVisible();
-            await expect(productTable.locator('th').filter({ hasText: /price/i }).first()).toBeVisible();
-        }
+        await expect(productTable).toBeVisible();
+        await expect(productTable.locator('th').filter({ hasText: /name/i }).first()).toBeVisible();
+        await expect(productTable.locator('th').filter({ hasText: /price/i }).first()).toBeVisible();
     });
 
     test('show page has Edit action link', async ({ page }) => {

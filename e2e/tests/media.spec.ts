@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { deleteFromEditPage } from '../deleteFromEditPage';
 
 // Minimal 1×1 PNG (67 bytes) used for image upload tests
 const PNG_1x1 = Buffer.from(
@@ -31,15 +32,11 @@ test.describe('Media resource', () => {
         await expect(page.locator('table tbody tr').first()).toBeVisible();
     });
 
-    test('list thumbnail column renders an img or placeholder', async ({ page }) => {
+    test('list shows the image column header', async ({ page }) => {
         await page.goto('/admin/media');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        // ImageField renders a thumbnail <img> or an empty cell — the column itself must exist
-        const imageHeader = page.locator('table thead').getByText(/image|photo|thumbnail/i).first();
-        const imgInRow = page.locator('table tbody tr').first().locator('img').first();
-        await expect(imageHeader.or(imgInRow)).toBeVisible({ timeout: 5000 }).catch(() => {
-            // Column may be hidden on index by default — acceptable
-        });
+        // ImageField is not hideOnIndex: the list always has its "Image" column
+        await expect(page.locator('table thead').getByText('Image', { exact: true })).toBeVisible();
     });
 
     test('header shows New button', async ({ page }) => {
@@ -52,11 +49,11 @@ test.describe('Media resource', () => {
     test('type enum badge is colored', async ({ page }) => {
         await page.goto('/admin/media');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        // EnumField renders a badge element (span with color class) for the type column
-        const badge = page.locator('table tbody tr').first().locator('[class*="blue"],[class*="yellow"],[class*="purple"],[class*="badge"],[class*="pill"],[class*="tag"]').first();
-        await expect(badge).toBeVisible({ timeout: 5000 }).catch(() => {
-            // Badge may use data-* attributes instead of class names — tolerate
-        });
+        // type is never null and every MediaType case maps to a colour, so the badge
+        // carries one of these classes rather than the grey fallback bg-ink-100
+        const badge = page.locator('table tbody tr').first()
+            .locator('span.bg-blue-100, span.bg-yellow-100, span.bg-purple-100');
+        await expect(badge).toBeVisible();
     });
 
     // --- Create (image upload) ---
@@ -161,21 +158,8 @@ test.describe('Media resource', () => {
         await row.getByRole('link', { name: /edit/i }).first().click();
         await page.waitForLoadState('networkidle');
 
-        // Delete
-        const deleteBtn = page
-            .getByRole('button', { name: /delete/i })
-            .or(page.getByRole('link', { name: /delete/i }))
-            .first();
-        await expect(deleteBtn).toBeVisible();
-        await deleteBtn.click();
-
-        // Confirm dialog if present
-        const confirmBtn = page.getByRole('button', { name: /confirm|yes|delete/i }).first();
-        if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await confirmBtn.click();
-        }
-
-        await page.waitForLoadState('networkidle');
+        // Deleting redirects to the list, which no longer shows the record
+        await deleteFromEditPage(page, '/admin/media');
         await expect(page.getByText(uniqueName)).toHaveCount(0);
     });
 
@@ -213,13 +197,10 @@ test.describe('Media resource', () => {
         // Click BulkDeleteAction — the button label is the translation key "bulk.delete_selection"
         const bulkDeleteBtn = page.getByRole('button', { name: /bulk\.delete_selection|delete.?selection/i }).first();
         await expect(bulkDeleteBtn).toBeVisible({ timeout: 5000 });
+        // BulkDeleteAction declares no confirmation prompt: its button submits the
+        // bulk form directly (a prompting action renders type="button" and a modal)
+        await expect(bulkDeleteBtn).toHaveAttribute('type', 'submit');
         await bulkDeleteBtn.click();
-
-        // Confirm if modal appears
-        const confirmBtn = page.getByRole('button', { name: /confirm|yes|ok/i }).first();
-        if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await confirmBtn.click();
-        }
 
         await page.waitForLoadState('networkidle');
 

@@ -1,4 +1,40 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * Clicks a table tab and waits for the new scope to land.
+ *
+ * switchTab() is a LiveAction, so the rows only change after a server
+ * round-trip. aria-selected is rewritten by that same re-render (no tab is
+ * selected on first load), which makes it an arrival signal rather than a
+ * delay. Same helper as employee.spec.ts.
+ */
+async function switchTableTab(page: Page, name: string): Promise<void> {
+    const tab = page.locator(`#tab-${name}`);
+    await expect(tab).toBeVisible();
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
+
+/**
+ * Creates a leave request through the real create form and returns its id.
+ *
+ * The full run loads the fixtures once, so "the first pending row" may already
+ * have been settled by an earlier test: the specs that change a status work on
+ * a record of their own. "Save and continue editing" lands on the edit page,
+ * whose URL carries the new id (plain "Create" redirects to the list).
+ */
+async function createLeaveRequest(page: Page, status: 'pending' | 'approved'): Promise<string> {
+    await page.goto('/admin/leave-request/new');
+    await page.locator('select[name="form[employee]"]').selectOption({ index: 1 });
+    await page.locator('input[name="form[startDate]"]').fill('2031-03-02');
+    await page.locator('input[name="form[endDate]"]').fill('2031-03-06');
+    await page.locator('textarea[name="form[reason]"]').fill(`E2E ${status} ${Date.now()}`);
+    await page.locator('select[name="form[status]"]').selectOption(status);
+    await page.getByRole('button', { name: 'Save and continue editing' }).click();
+    await page.waitForURL(/\/admin\/leave-request\/\d+\/edit/);
+
+    return page.url().match(/\/admin\/leave-request\/(\d+)\/edit/)![1];
+}
 
 test.describe('LeaveRequest resource', () => {
     // --- List ---
@@ -215,19 +251,28 @@ test.describe('LeaveRequest resource', () => {
     });
 
     test('edit form save redirects back', async ({ page }) => {
+        // A record of its own, ending 06/03/2031: the fixture rows stay untouched
+        const id = await createLeaveRequest(page, 'pending');
         await page.goto('/admin/leave-request');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        await page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first().click();
-        // Change endDate to a future date
+        const row = page.locator(`#row-${id}`);
+        await expect(row).toBeVisible();
+        await row.getByRole('link', { name: /^edit$/i }).click();
+        // Type only once lumine-dirty-form has snapshotted the form, or the edit is
+        // baked into its baseline and Save stays disabled (see category.spec.ts).
+        await expect(
+            page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
+        ).toBeAttached();
+        // Move endDate a week later, still after the 02/03/2031 start date
         const endDateInput = page.locator('input[name*="endDate"]').first();
-        if (await endDateInput.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await endDateInput.fill('2030-12-31');
-        }
-        const saveBtn = page.getByRole('button', { name: /save|update/i }).first();
-        if (await saveBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await saveBtn.click();
-            await expect(page.locator('main').getByText(/employee|start|end|status|reason/i).first()).toBeVisible({ timeout: 8000 });
-        }
+        await expect(endDateInput).toBeVisible();
+        await endDateInput.fill('2031-03-13');
+        const saveBtn = page.getByRole('button', { name: /^save$/i });
+        await expect(saveBtn).toBeVisible();
+        await saveBtn.click();
+        // The edit URL ends with its _redirect=/admin/leave-request query, so compare
+        // pathnames; back on the list, the record shows the new end date.
+        await expect(page).toHaveURL((url) => url.pathname === '/admin/leave-request');
+        await expect(row).toContainText('13/03/2031');
     });
 
     // --- Delete ---
@@ -246,16 +291,16 @@ test.describe('LeaveRequest resource', () => {
     test('delete action shows confirmation modal', async ({ page }) => {
         await page.goto('/admin/leave-request');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
+        // DeleteAction carries no role requirement here: every row renders it
         const deleteBtn = page.locator('table tbody tr').first()
             .getByRole('button', { name: /delete|remove/i }).first();
-        if (await deleteBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await deleteBtn.click();
-            // Delete confirmation modal with "Confirm deletion" heading
-            await expect(page.getByText('Confirm deletion')).toBeVisible({ timeout: 5000 });
-            // "Delete" button inside the open modal (scoped to avoid matching row delete buttons)
-            const modal = page.locator('dialog[open], [role="dialog"]').last();
-            await expect(modal.getByRole('button', { name: 'Delete' })).toBeVisible();
-        }
+        await expect(deleteBtn).toBeVisible();
+        await deleteBtn.click();
+        // Delete confirmation modal with "Confirm deletion" heading
+        await expect(page.getByText('Confirm deletion')).toBeVisible({ timeout: 5000 });
+        // "Delete" button inside the open modal (scoped to avoid matching row delete buttons)
+        const modal = page.locator('dialog[open], [role="dialog"]').last();
+        await expect(modal.getByRole('button', { name: 'Delete' })).toBeVisible();
     });
 
     // --- Modal Actions: Approve / Reject ---
@@ -263,32 +308,31 @@ test.describe('LeaveRequest resource', () => {
     test('Approve modal action button is visible on list rows', async ({ page }) => {
         await page.goto('/admin/leave-request');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        // ModalAction "approve" — visible when status != Approved
-        // Navigate to Pending tab to ensure non-approved records are shown
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        if (await pendingTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await pendingTab.click();
-        }
-        await expect(page.getByRole('button', { name: /approve/i }).first()).toBeVisible();
+        // ModalAction "approve" — visible when status != Approved.
+        // The Pending tab lists only non-approved records, so every row carries it
+        // (the All tab also lists approved rows, which do not).
+        await switchTableTab(page, 'pending');
+        const rows = page.locator('table tbody tr');
+        await expect(rows.first()).toBeVisible();
+        const rowCount = await rows.count();
+        await expect(rows.filter({ has: page.getByRole('button', { name: /^approve$/i }) })).toHaveCount(rowCount);
     });
 
     test('Reject modal action button is visible on list rows', async ({ page }) => {
         await page.goto('/admin/leave-request');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        if (await pendingTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await pendingTab.click();
-        }
-        await expect(page.getByRole('button', { name: /reject/i }).first()).toBeVisible();
+        // Same contract for "reject" (hidden only when status == Rejected)
+        await switchTableTab(page, 'pending');
+        const rows = page.locator('table tbody tr');
+        await expect(rows.first()).toBeVisible();
+        const rowCount = await rows.count();
+        await expect(rows.filter({ has: page.getByRole('button', { name: /^reject$/i }) })).toHaveCount(rowCount);
     });
 
     test('Approve modal opens dialog on click', async ({ page }) => {
         await page.goto('/admin/leave-request');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        if (await pendingTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await pendingTab.click();
-        }
+        await switchTableTab(page, 'pending');
         const approveBtn = page.getByRole('button', { name: /approve/i }).first();
         await expect(approveBtn).toBeVisible();
         await approveBtn.click();
@@ -298,10 +342,7 @@ test.describe('LeaveRequest resource', () => {
     test('Reject modal opens dialog on click', async ({ page }) => {
         await page.goto('/admin/leave-request');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        if (await pendingTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await pendingTab.click();
-        }
+        await switchTableTab(page, 'pending');
         const rejectBtn = page.getByRole('button', { name: /reject/i }).first();
         await expect(rejectBtn).toBeVisible();
         await rejectBtn.click();
@@ -309,62 +350,50 @@ test.describe('LeaveRequest resource', () => {
     });
 
     test('Approve action confirmed changes record status to approved', async ({ page }) => {
-        // Navigate to pending tab to find a non-approved record
+        const id = await createLeaveRequest(page, 'pending');
+        // The list is sorted id DESC: the new record sits on the first page
         await page.goto('/admin/leave-request');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        if (await pendingTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await pendingTab.click();
-        }
-        const approveBtn = page.getByRole('button', { name: /approve/i }).first();
-        if (!(await approveBtn.isVisible({ timeout: 3000 }).catch(() => false))) {
-            test.skip();
-            return;
-        }
+        const row = page.locator(`#row-${id}`);
+        await expect(row).toContainText(/pending/i);
+        const approveBtn = row.getByRole('button', { name: /^approve$/i });
+        await expect(approveBtn).toBeVisible();
         await approveBtn.click();
         // Modal confirm button is "Submit"
         await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible({ timeout: 5000 });
         await page.getByRole('button', { name: 'Submit' }).click();
-        // After confirmation the page reloads — table should still be visible
-        await expect(page.locator('table')).toBeVisible({ timeout: 8000 });
+        // After confirmation the list reloads with the record approved, and
+        // visibleWhen has dropped its Approve button
+        await expect(row).toContainText(/approved/i, { timeout: 8000 });
+        await expect(approveBtn).toHaveCount(0);
     });
 
     test('Reject action confirmed changes record status to rejected', async ({ page }) => {
+        const id = await createLeaveRequest(page, 'pending');
         await page.goto('/admin/leave-request');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        if (await pendingTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await pendingTab.click();
-        }
-        const rejectBtn = page.getByRole('button', { name: /reject/i }).first();
-        if (!(await rejectBtn.isVisible({ timeout: 3000 }).catch(() => false))) {
-            test.skip();
-            return;
-        }
+        const row = page.locator(`#row-${id}`);
+        await expect(row).toContainText(/pending/i);
+        const rejectBtn = row.getByRole('button', { name: /^reject$/i });
+        await expect(rejectBtn).toBeVisible();
         await rejectBtn.click();
         // Modal confirm button is "Submit"
         await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible({ timeout: 5000 });
         await page.getByRole('button', { name: 'Submit' }).click();
-        // After confirmation the page reloads — table should still be visible
-        await expect(page.locator('table')).toBeVisible({ timeout: 8000 });
+        // After confirmation the list reloads with the record rejected, and
+        // visibleWhen has dropped its Reject button
+        await expect(row).toContainText(/rejected/i, { timeout: 8000 });
+        await expect(rejectBtn).toHaveCount(0);
     });
 
     test('Approve button is hidden on already-approved records (Approved tab)', async ({ page }) => {
+        // An approved record of its own, so the tab cannot be empty — an empty tab
+        // would make the absence check below pass for nothing
+        const id = await createLeaveRequest(page, 'approved');
         await page.goto('/admin/leave-request');
-        const approvedTab = page.getByRole('tab', { name: /approved/i });
-        if (!(await approvedTab.isVisible({ timeout: 2000 }).catch(() => false))) {
-            test.skip();
-            return;
-        }
-        await approvedTab.click();
-        // visibleWhen hides Approve button when status == Approved
-        const rows = page.locator('table tbody tr');
-        const count = await rows.count();
-        if (count === 0) {
-            test.skip();
-            return;
-        }
-        // No "Approve" button should appear in any row of the approved tab
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await switchTableTab(page, 'approved');
+        await expect(page.locator(`#row-${id}`)).toBeVisible();
+        // visibleWhen hides Approve button when status == Approved:
+        // no "Approve" button should appear in any row of the approved tab
         await expect(page.getByRole('button', { name: /^approve$/i })).toHaveCount(0);
     });
 });

@@ -192,11 +192,10 @@ test.describe('Article resource', () => {
         await editLink.first().click();
         await page.waitForURL(/\/admin\/article\/[^/]+\/edit/);
 
-        // Ensure the Content tab is active (or click it)
+        // ArticleResource puts the title in its Content form tab: make it the active one
         const contentTab = page.getByRole('tab', { name: /content/i });
-        if (await contentTab.isVisible()) {
-            await contentTab.click();
-        }
+        await expect(contentTab).toBeVisible();
+        await contentTab.click();
 
         const titleInput = page.locator('input[name*="[title]"]');
         await expect(titleInput).toBeVisible({ timeout: 5000 });
@@ -215,9 +214,8 @@ test.describe('Article resource', () => {
         const title = `E2E Delete ${Date.now()}`;
         await page.goto('/admin/article/new');
         const contentTab = page.getByRole('tab', { name: /content/i });
-        if (await contentTab.isVisible()) {
-            await contentTab.click();
-        }
+        await expect(contentTab).toBeVisible();
+        await contentTab.click();
         await page.locator('input[name*="[title]"]').fill(title);
         await page.getByRole('button', { name: 'Create', exact: true }).click();
         // After create, navigate to list

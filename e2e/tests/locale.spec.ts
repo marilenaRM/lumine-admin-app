@@ -2,15 +2,18 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Locale switcher', () => {
     test.afterEach(async ({ page }) => {
-        // Reset to English after each test
+        // Reset to English after each test: the locale lives in the server-side
+        // session, which every test shares through the stored auth cookie. Each test
+        // ends on an admin page, whose layout always renders the switcher (en + fr).
         const switcher = page.locator('#lumine-locale-switcher');
-        if (await switcher.isVisible()) {
-            const current = await switcher.inputValue();
-            if (current !== 'en') {
-                await switcher.selectOption('en');
-                await page.waitForURL(/admin/);
-            }
+        await expect(switcher).toBeVisible();
+        if ((await switcher.inputValue()) !== 'en') {
+            await switcher.selectOption('en');
         }
+        // Only a page rendered in English labels the option "English" ("Anglais" in
+        // French): this waits for the switch to land, whereas the select's own value
+        // changes before the form is even submitted.
+        await expect(switcher.locator('option[value="en"]')).toContainText('English');
     });
 
     test('locale switcher is visible in the header', async ({ page }) => {

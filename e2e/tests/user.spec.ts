@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { deleteFromEditPage } from '../deleteFromEditPage';
 
 test.describe('User resource', () => {
     test('list renders with users', async ({ page }) => {
@@ -183,18 +184,9 @@ test.describe('User resource', () => {
         await row.getByRole('link', { name: /edit/i }).first().click();
         await page.waitForLoadState('networkidle');
 
-        // Delete button must be visible (ROLE_SUPER_ADMIN is required)
-        const deleteBtn = page.getByRole('button', { name: /delete/i }).or(page.getByRole('link', { name: /delete/i })).first();
-        await expect(deleteBtn).toBeVisible();
-        await deleteBtn.click();
-
-        // Confirm deletion dialog if present
-        const confirmBtn = page.getByRole('button', { name: /confirm|yes|delete/i }).first();
-        if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await confirmBtn.click();
-        }
-
-        await page.waitForLoadState('networkidle');
+        // The Delete button must be visible (ROLE_SUPER_ADMIN is required). Deleting
+        // redirects to the list; the edit page named the user in its heading
+        await deleteFromEditPage(page, '/admin/user');
         // Entry must no longer appear in the list
         await expect(page.getByText(name)).toHaveCount(0);
     });
