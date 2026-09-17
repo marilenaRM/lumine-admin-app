@@ -161,15 +161,12 @@ test.describe('Product resource', () => {
         await page.goto('/admin/product');
         // Start waiting for the download before clicking
         const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-        // ExportAction renders a dropdown or direct button; click the export trigger
-        const exportBtn = page.getByText(/export/i).first();
-        await exportBtn.click();
-        // If a dropdown appeared (csv/xlsx choice), click CSV
-        const csvOption = page.getByText(/csv/i).first();
-        if (await csvOption.isVisible({ timeout: 2000 })) {
-            await csvOption.click();
-        }
+        // ExportAction (csv + xlsx) renders one direct link per format, no dropdown.
+        // A page-wide /export/i text query first matches the "XLSX export" showcase badge.
+        const exportCsv = page.getByRole('link', { name: 'Export CSV', exact: true });
+        await expect(exportCsv).toBeVisible();
+        await exportCsv.click();
         const download = await downloadPromise;
-        expect(download.suggestedFilename()).toMatch(/\.(csv|xlsx)$/i);
+        expect(download.suggestedFilename()).toMatch(/\.csv$/i);
     });
 });

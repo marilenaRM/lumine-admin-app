@@ -161,21 +161,20 @@ test.describe('Media resource', () => {
         await row.getByRole('link', { name: /edit/i }).first().click();
         await page.waitForLoadState('networkidle');
 
-        // Delete
-        const deleteBtn = page
-            .getByRole('button', { name: /delete/i })
-            .or(page.getByRole('link', { name: /delete/i }))
-            .first();
+        // Delete — through the edit page's own delete form: a page-wide /delete/i
+        // query first matches the sidebar's "Notes (deletedAt fallback)" link
+        const deleteBtn = page.locator('#delete-form-edit').getByRole('button', { name: /delete/i });
         await expect(deleteBtn).toBeVisible();
         await deleteBtn.click();
 
-        // Confirm dialog if present
-        const confirmBtn = page.getByRole('button', { name: /confirm|yes|delete/i }).first();
-        if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await confirmBtn.click();
-        }
+        // DeleteAction always asks for confirmation (ConfirmDeleteModal)
+        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
+        await expect(dialog).toBeVisible({ timeout: 5000 });
+        await dialog.getByRole('button', { name: /delete/i }).click();
 
-        await page.waitForLoadState('networkidle');
+        // Deleting redirects to the list, which no longer shows the record
+        await expect(page).toHaveURL((url) => url.pathname === '/admin/media');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
         await expect(page.getByText(uniqueName)).toHaveCount(0);
     });
 
@@ -213,13 +212,10 @@ test.describe('Media resource', () => {
         // Click BulkDeleteAction — the button label is the translation key "bulk.delete_selection"
         const bulkDeleteBtn = page.getByRole('button', { name: /bulk\.delete_selection|delete.?selection/i }).first();
         await expect(bulkDeleteBtn).toBeVisible({ timeout: 5000 });
+        // BulkDeleteAction declares no confirmation prompt: its button submits the
+        // bulk form directly (a prompting action renders type="button" and a modal)
+        await expect(bulkDeleteBtn).toHaveAttribute('type', 'submit');
         await bulkDeleteBtn.click();
-
-        // Confirm if modal appears
-        const confirmBtn = page.getByRole('button', { name: /confirm|yes|ok/i }).first();
-        if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await confirmBtn.click();
-        }
 
         await page.waitForLoadState('networkidle');
 

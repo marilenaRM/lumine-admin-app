@@ -13,16 +13,10 @@ test.describe('Quote resource — reactive form', () => {
 
     test('list shows table with billing type column when data exists', async ({ page }) => {
         await page.goto('/admin/quote');
-        // The table may be empty if no fixtures — check for either table or empty state
-        const table = page.locator('table');
-        const emptyState = page.locator('text=/no result|no quote|empty/i');
-        const hasTable = await table.isVisible({ timeout: 3000 }).catch(() => false);
-        if (hasTable) {
-            await expect(page.locator('table thead').getByText(/billing type/i).first()).toBeVisible();
-        } else {
-            // Empty state is acceptable — resource is registered and renders
-            await expect(page.locator('main')).toBeVisible();
-        }
+        // AppFixtures persists two quotes and no spec deletes one, so the list renders
+        // its table (an empty list renders a message instead, with no <table>)
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await expect(page.locator('table thead').getByText(/billing type/i).first()).toBeVisible();
     });
 
     // --- Create form structure ---
@@ -152,49 +146,34 @@ test.describe('Quote resource — reactive form', () => {
         await expect(page.locator('main').getByText(/hourly|billing|quote/i).first()).toBeVisible({ timeout: 8000 });
     });
 
-    // --- Show page / infolist (requires prior create to have run) ---
+    // --- Show page / infolist (fixture quotes: AppFixtures persists two, no spec deletes one) ---
 
     test('show page renders amount and billing type entries', async ({ page }) => {
         await page.goto('/admin/quote');
         const firstRow = page.locator('table tbody tr').first();
-        const hasRows = await firstRow.isVisible({ timeout: 5000 }).catch(() => false);
+        await expect(firstRow).toBeVisible();
 
-        if (!hasRows) {
-            // Create a quote first so the list has data
-            await page.goto('/admin/quote/new');
-            await page.locator('select[name$="[billingType]"]').selectOption('salary');
-            await page.locator('input[name$="[monthlySalary]"]').fill('2000');
-            await page.locator('input[name$="[daysRequested]"]').fill('10');
-            await page.locator('input[name$="[daysRequested]"]').dispatchEvent('input');
-            await expect(page.locator('input[name$="[amount]"]')).toHaveValue('1000', { timeout: 5000 });
-            await page.getByRole('button', { name: 'Create', exact: true }).click();
-            await page.goto('/admin/quote');
-        }
-
-        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
-        await expect(page.locator('main').getByText(/amount/i).first()).toBeVisible();
-        await expect(page.locator('main').getByText(/billing type/i).first()).toBeVisible();
+        await firstRow.getByRole('link', { name: /view/i }).first().click();
+        // The list's column headers read "Amount" and "Billing type" too: assert on
+        // the infolist terms, which only the show page renders
+        await expect(page.locator('main dt').getByText('Amount', { exact: true })).toBeVisible();
+        await expect(page.locator('main dt').getByText('Billing type', { exact: true })).toBeVisible();
     });
 
     test('show page has Edit action', async ({ page }) => {
         await page.goto('/admin/quote');
         const firstRow = page.locator('table tbody tr').first();
-        const hasRows = await firstRow.isVisible({ timeout: 5000 }).catch(() => false);
+        await expect(firstRow).toBeVisible();
+        const viewLink = firstRow.getByRole('link', { name: /view/i }).first();
+        const showUrl = await viewLink.getAttribute('href');
+        expect(showUrl).toMatch(/^\/admin\/quote\/\d+$/);
 
-        if (!hasRows) {
-            await page.goto('/admin/quote/new');
-            await page.locator('select[name$="[billingType]"]').selectOption('hourly');
-            await page.locator('input[name$="[dailyRate]"]').fill('200');
-            await page.locator('input[name$="[daysRequested]"]').fill('2');
-            await page.locator('input[name$="[taxRate]"]').fill('20');
-            await page.getByRole('button', { name: 'Create', exact: true }).click();
-            await page.goto('/admin/quote');
-        }
-
-        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
-        await expect(
-            page.getByRole('link', { name: /edit/i }).or(page.getByRole('button', { name: /edit/i })).first()
-        ).toBeVisible();
+        await viewLink.click();
+        // The show page's Edit action redirects back to the record, whereas the
+        // list's row Edit links redirect to the list
+        const editAction = page.locator('main').getByRole('link', { name: /^edit$/i })
+            .and(page.locator(`[href="${showUrl}/edit?_redirect=${showUrl}"]`));
+        await expect(editAction).toBeVisible();
     });
 
     // --- Switching billingType resets hidden field ---

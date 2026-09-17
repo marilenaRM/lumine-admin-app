@@ -172,13 +172,9 @@ test.describe('Tag resource', () => {
         await expect(exportBtn).toBeVisible();
         await exportBtn.click();
 
-        // If a dropdown appeared (csv/xlsx choice), click CSV
-        const csvOption = page.getByText(/csv/i).first();
-        if (await csvOption.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await csvOption.click();
-        }
-
+        // TagResource keeps ExportAction's default csv-only format: the header link
+        // downloads directly, there is no format menu to pick from
         const download = await downloadPromise;
-        expect(download.suggestedFilename()).toMatch(/\.(csv|xlsx)$/i);
+        expect(download.suggestedFilename()).toMatch(/\.csv$/i);
     });
 });

@@ -183,18 +183,21 @@ test.describe('User resource', () => {
         await row.getByRole('link', { name: /edit/i }).first().click();
         await page.waitForLoadState('networkidle');
 
-        // Delete button must be visible (ROLE_SUPER_ADMIN is required)
-        const deleteBtn = page.getByRole('button', { name: /delete/i }).or(page.getByRole('link', { name: /delete/i })).first();
+        // Delete button must be visible (ROLE_SUPER_ADMIN is required). Scoped to the
+        // edit page's delete form: a page-wide /delete/i query first matches the
+        // sidebar's "Notes (deletedAt fallback)" link.
+        const deleteBtn = page.locator('#delete-form-edit').getByRole('button', { name: /delete/i });
         await expect(deleteBtn).toBeVisible();
         await deleteBtn.click();
 
-        // Confirm deletion dialog if present
-        const confirmBtn = page.getByRole('button', { name: /confirm|yes|delete/i }).first();
-        if (await confirmBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await confirmBtn.click();
-        }
+        // DeleteAction always asks for confirmation (ConfirmDeleteModal)
+        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
+        await expect(dialog).toBeVisible({ timeout: 5000 });
+        await dialog.getByRole('button', { name: /delete/i }).click();
 
-        await page.waitForLoadState('networkidle');
+        // Deleting redirects to the list; the edit page named the user in its heading
+        await expect(page).toHaveURL((url) => url.pathname === '/admin/user');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
         // Entry must no longer appear in the list
         await expect(page.getByText(name)).toHaveCount(0);
     });

@@ -1,4 +1,47 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+type NavigationLog = () => Promise<string[]>;
+
+/**
+ * Records the paths of the cross-document navigations the page attempts from
+ * now on, and cancels them so the page stays put; the returned function drains
+ * the record.
+ *
+ * lumine-row-link navigates with `window.location.href = url`, which fires the
+ * Navigation API's `navigate` event synchronously, inside the click that caused
+ * it: once the click has resolved, the record is complete, so proving that a
+ * click did not navigate needs no delay. Turbo Drive link visits are
+ * same-document (fetch + pushState) and go through.
+ */
+async function recordDocumentNavigations(page: Page): Promise<NavigationLog> {
+    await page.evaluate(() => {
+        const attempts: string[] = [];
+        (window as Window & { documentNavigations?: string[] }).documentNavigations = attempts;
+        navigation.addEventListener('navigate', (event) => {
+            if (!event.destination.sameDocument) {
+                attempts.push(new URL(event.destination.url).pathname);
+                event.preventDefault();
+            }
+        });
+    });
+
+    return () => page.evaluate(
+        () => (window as Window & { documentNavigations?: string[] }).documentNavigations!.splice(0),
+    );
+}
+
+/**
+ * Clicks a plain data cell until lumine-row-link answers with a navigation to
+ * the row's Show page. The controller is fetched lazily: a click landing before
+ * it connects does nothing, which would also make "no navigation" meaningless.
+ */
+async function expectRowLinkConnected(row: Locator, showUrl: string, takeNavigations: NavigationLog): Promise<void> {
+    const cell = row.locator('td:not(:has(a, button, input, select, textarea, label))').first();
+    await expect(async () => {
+        await cell.click();
+        expect(await takeNavigations()).toEqual([showUrl]);
+    }).toPass({ timeout: 10_000 });
+}
 
 test.describe('Row link — lumine-row-link controller', () => {
     // --- Navigation via row click ---
@@ -52,19 +95,21 @@ test.describe('Row link — lumine-row-link controller', () => {
         const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
         expect(showUrl).toBeTruthy();
 
-        // The action column contains links/buttons (Edit, Show, etc.) — clicking them must NOT navigate to showUrl
-        const actionLink = firstRow.locator('td').last().getByRole('link').first();
-        if (await actionLink.isVisible()) {
-            const href = await actionLink.getAttribute('href');
-            await actionLink.click();
-            // If the action link has its own href it should navigate there, not to showUrl
-            // We verify we did NOT land on showUrl (unless href == showUrl which is the Show link itself)
-            if (href && href !== showUrl) {
-                await page.waitForURL(href);
-                // Compare paths: the host is whatever stack this checkout is running on.
-                expect(new URL(page.url()).pathname).not.toBe(showUrl);
-            }
-        }
+        // The action column contains links/buttons (View, Edit, etc.) — clicking them must NOT
+        // trigger the row's navigation to showUrl. Its first link is View, whose href *is*
+        // showUrl and so cannot tell the two apart: use Edit.
+        const actionLink = firstRow.locator('td').last().getByRole('link', { name: /^edit$/i });
+        await expect(actionLink).toBeVisible();
+
+        const takeNavigations = await recordDocumentNavigations(page);
+        await expectRowLinkConnected(firstRow, showUrl!, takeNavigations);
+
+        await actionLink.click();
+        // The link reaches its own page (a Turbo visit)…
+        await expect(page).toHaveURL(/\/admin\/product\/\d+\/edit/);
+        await expect(page.locator('form[data-lumine-dirty-form-ready]')).toBeAttached();
+        // …and the row did not try to open showUrl on the way
+        expect(await takeNavigations()).toEqual([]);
     });
 
     // --- Guard: click on a checkbox must not trigger navigation ---
@@ -74,16 +119,20 @@ test.describe('Row link — lumine-row-link controller', () => {
         const firstRow = page.locator('table tbody tr[data-controller~="lumine-row-link"]').first();
         await expect(firstRow).toBeVisible();
         const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
+        expect(showUrl).toBeTruthy();
 
+        // ProductResource declares bulk actions, so every row renders a selection checkbox
         const checkbox = firstRow.locator('input[type="checkbox"]').first();
-        if (await checkbox.isVisible()) {
-            const currentUrl = page.url();
-            await checkbox.check();
-            // Give time to detect accidental navigation
-            await page.waitForTimeout(300);
-            expect(page.url()).toBe(currentUrl);
-            expect(page.url()).not.toContain(showUrl!);
-        }
+        await expect(checkbox).toBeVisible();
+
+        const takeNavigations = await recordDocumentNavigations(page);
+        await expectRowLinkConnected(firstRow, showUrl!, takeNavigations);
+
+        const currentUrl = page.url();
+        await checkbox.check();
+        await expect(checkbox).toBeChecked();
+        expect(await takeNavigations()).toEqual([]);
+        expect(page.url()).toBe(currentUrl);
     });
 
     // --- Keyboard navigation: Tab + Enter ---
