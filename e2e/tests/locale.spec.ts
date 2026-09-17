@@ -93,4 +93,31 @@ test.describe('Locale switcher', () => {
         // The select option label should show "English" (or "Anglais" in FR, but we're back to EN)
         await expect(page.locator('#lumine-locale-switcher option[value="en"]')).toContainText(/English/i);
     });
+
+    test('FR locale translates the resource labels that used to be hard-coded English', async ({ page }) => {
+        await page.goto('/admin');
+
+        await page.locator('#lumine-locale-switcher').selectOption('fr');
+        await expect(page.locator('#lumine-locale-switcher')).toHaveValue('fr');
+        // The select's value flips before the form is submitted; only the page
+        // rendered in French labels the EN option "Anglais".
+        await expect(page.locator('#lumine-locale-switcher option[value="en"]')).toContainText('Anglais');
+
+        await page.goto('/admin/weatherforecast');
+        const weatherHead = page.locator('main table thead');
+        await expect(weatherHead).toContainText('Ville');
+        await expect(weatherHead).toContainText('Vent km/h');
+
+        await page.goto('/admin/quote/new');
+        await expect(page.locator('main form')).toContainText('Type de facturation');
+
+        await page.goto('/admin/article');
+        await expect(page.getByRole('button', { name: "Plus d'actions" }).first()).toBeVisible();
+
+        await page.goto('/admin/tag');
+        await expect(page.locator('a[href^="/admin/tag/export"]')).toHaveText('Exporter les tags');
+
+        await page.goto('/admin/user');
+        await expect(page.locator('a[href="/admin/user/import"]')).toHaveText('Importer des utilisateurs (CSV)');
+    });
 });
