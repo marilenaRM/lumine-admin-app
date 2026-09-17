@@ -49,30 +49,30 @@ final class WeatherResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::make('city')
-                ->setLabel('City')
+                ->setLabel('weather.field.city')
                 ->setSortable()
                 ->setSearchable(),
             TextField::make('country')
-                ->setLabel('Country')
+                ->setLabel('weather.field.country')
                 ->setSortable()
                 ->setSearchable(),
             DateField::make('date')
-                ->setLabel('Date')
+                ->setLabel('weather.field.date')
                 ->setSortable(),
             NumberField::make('minTemp')
-                ->setLabel('Min °C')
+                ->setLabel('weather.field.min_temp')
                 ->setSortable(),
             NumberField::make('maxTemp')
-                ->setLabel('Max °C')
+                ->setLabel('weather.field.max_temp')
                 ->setSortable(),
             EnumField::forEnum('condition', WeatherCondition::class)
-                ->setLabel('Condition')
+                ->setLabel('weather.field.condition')
                 ->setSortable(),
             NumberField::make('humidity')
-                ->setLabel('Humidity %')
+                ->setLabel('weather.field.humidity')
                 ->setSortable(),
             NumberField::make('windSpeed')
-                ->setLabel('Wind km/h')
+                ->setLabel('weather.field.wind_speed')
                 ->setSortable(),
         ]);
     }
@@ -104,10 +104,10 @@ final class WeatherResource extends AbstractResource
     {
         return FilterCollection::make([
             SelectFilter::make('condition')
-                ->setLabel('Condition')
+                ->setLabel('weather.filter.condition')
                 ->options(WeatherCondition::class),
             TextFilter::make('city')
-                ->setLabel('City'),
+                ->setLabel('weather.filter.city'),
         ]);
     }
 

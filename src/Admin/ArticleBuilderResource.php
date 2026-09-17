@@ -34,12 +34,12 @@ final class ArticleBuilderResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::make('title')->setLabel('Title'),
+            TextField::make('title')->setLabel('article.field.title'),
             BuilderField::make('content')
                 ->addBlock(
                     BuilderBlockDefinition::make('text', 'Text block', TextBlockType::class)
                 )
-                ->setLabel('Content')
+                ->setLabel('article.field.content')
                 ->hideOnIndex(),
         ]);
     }

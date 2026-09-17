@@ -52,6 +52,7 @@ category.field.products: Products
 
 # Tag
 tag.field.name: Name
+tag.action.export: Export tags
 
 # Order
 order.step.customer: Customer
@@ -128,6 +129,9 @@ article.filter.status: Status
 article.filter.published_between: Published between
 article.action.publish: Publish
 article.action.view_symfony_blog: View Symfony Blog
+article.action.duplicate: Duplicate
+article.action.preview: Preview
+article.action_group.more: More
 article.callout.content_guidelines_title: Content Guidelines
 article.callout.content_guidelines: Write clear, structured content. Use headings, short paragraphs, and relevant examples.
 article.callout.archive_warning_title: Archiving Notice
@@ -195,6 +199,27 @@ product.widget.total: Total products
 product.widget.in_stock: Products in stock
 product.widget.average_price: Average price
 product.widget.filtered_description: Reflects the active search and filters
+
+# Weather
+weather.field.city: City
+weather.field.country: Country
+weather.field.date: Date
+weather.field.min_temp: 'Min °C'
+weather.field.max_temp: 'Max °C'
+weather.field.condition: Condition
+weather.field.humidity: 'Humidity %'
+weather.field.wind_speed: 'Wind km/h'
+weather.filter.condition: Condition
+weather.filter.city: City
+
+# Quote
+quote.field.billing_type: Billing type
+quote.field.monthly_salary: Monthly salary
+quote.field.daily_rate: Daily rate
+quote.field.days_requested: Days requested
+quote.field.tax_rate: 'Tax rate (%)'
+quote.field.amount: Amount
+quote.field.total_amount: Total amount
 
 # Navigation
 nav.group.catalog: Catalog
@@ -319,6 +344,7 @@ page.comparison.when.easyadmin.body: When you need proven maturity, a large ecos
 page.comparison.when.lumine.title: When to choose LumineAdminBundle?
 page.comparison.when.lumine.body: When you want a modern Tailwind-based UX, an ORM-agnostic data layer, multi-step wizards, a full relation manager, native dashboard widgets, built-in import/export, soft delete, and global search out of the box.
 nav.link.documentation: Documentation
+nav.link.ecommerce_dashboard: E-commerce dashboard
 
 # Settings
 settings.field.id: ID
@@ -357,6 +383,7 @@ user.field.website: Website
 user.field.phone: Phone
 user.field.created_at: Created at
 user.field.password: Password
+user.action.import: 'Import users (CSV)'
 user.import.error.required_columns: 'Columns "name" and "email" are required.'
 user.import.error.invalid_email: 'Invalid email address: "%email%".'
 

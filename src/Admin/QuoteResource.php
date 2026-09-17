@@ -44,29 +44,29 @@ final class QuoteResource extends AbstractResource
     {
         return FieldCollection::make([
             ChoiceField::make('billingType')
-                ->setLabel('Billing type')
+                ->setLabel('quote.field.billing_type')
                 ->setChoices(['Salary' => 'salary', 'Hourly' => 'hourly']),
 
             NumberField::make('monthlySalary')
-                ->setLabel('Monthly salary')
+                ->setLabel('quote.field.monthly_salary')
                 ->withVisibleWhen('billingType', 'eq', 'salary')
                 ->withRequiredWhen('billingType', 'eq', 'salary'),
 
             NumberField::make('dailyRate')
-                ->setLabel('Daily rate')
+                ->setLabel('quote.field.daily_rate')
                 ->withVisibleWhen('billingType', 'eq', 'hourly')
                 ->withRequiredWhen('billingType', 'eq', 'hourly'),
 
             NumberField::make('daysRequested')
-                ->setLabel('Days requested'),
+                ->setLabel('quote.field.days_requested'),
 
             NumberField::make('taxRate')
-                ->setLabel('Tax rate (%)')
+                ->setLabel('quote.field.tax_rate')
                 ->withRequiredWhen('billingType', 'eq', 'hourly')
                 ->withDisabledWhen('billingType', 'eq', 'salary'),
 
             NumberField::make('amount')
-                ->setLabel('Amount')
+                ->setLabel('quote.field.amount')
                 ->withComputedFrom(
                     ['billingType', 'dailyRate', 'monthlySalary', 'daysRequested'],
                     static function (array $v): float {
@@ -78,7 +78,7 @@ final class QuoteResource extends AbstractResource
                 ),
 
             NumberField::make('totalAmount')
-                ->setLabel('Total amount')
+                ->setLabel('quote.field.total_amount')
                 ->withComputedFrom(
                     ['billingType', 'dailyRate', 'monthlySalary', 'daysRequested', 'taxRate'],
                     static function (array $v): float {

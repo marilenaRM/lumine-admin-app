@@ -323,12 +323,12 @@ final class ArticleResource extends AbstractResource
     {
         return ActionGroupCollection::make([
             ActionGroup::make('more')
-                ->setLabel('More')
+                ->setLabel('article.action_group.more')
                 ->setIcon('ellipsis-horizontal')
                 ->setColor('gray')
                 ->setOrder(10)
-                ->add(RowAction::make('duplicate')->setLabel('Duplicate')->setIcon('document-duplicate')->setRoute('admin_resource_list', fn ($e) => ['resourceSlug' => 'article'])->disabledWhen(fn (Article $article): bool => ArticleStatus::Archived === $article->getStatus()))
-                ->add(RowAction::make('preview')->setLabel('Preview')->setIcon('eye')->setRoute('admin_resource_show', fn ($e) => ['resourceSlug' => 'article', 'id' => $e->getId()])->visibleWhen(fn (Article $article): bool => ArticleStatus::Archived !== $article->getStatus())),
+                ->add(RowAction::make('duplicate')->setLabel('article.action.duplicate')->setIcon('document-duplicate')->setRoute('admin_resource_list', fn ($e) => ['resourceSlug' => 'article'])->disabledWhen(fn (Article $article): bool => ArticleStatus::Archived === $article->getStatus()))
+                ->add(RowAction::make('preview')->setLabel('article.action.preview')->setIcon('eye')->setRoute('admin_resource_show', fn ($e) => ['resourceSlug' => 'article', 'id' => $e->getId()])->visibleWhen(fn (Article $article): bool => ArticleStatus::Archived !== $article->getStatus())),
         ]);
     }
 

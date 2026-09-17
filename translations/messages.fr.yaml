@@ -52,6 +52,7 @@ category.field.products: Produits
 
 # Tag
 tag.field.name: Nom
+tag.action.export: Exporter les tags
 
 # Order
 order.step.customer: Client
@@ -131,6 +132,9 @@ article.filter.status: Statut
 article.filter.published_between: Publié entre
 article.action.publish: Publier
 article.action.view_symfony_blog: Voir le blog Symfony
+article.action.duplicate: Dupliquer
+article.action.preview: Aperçu
+article.action_group.more: "Plus d'actions"
 article.callout.content_guidelines_title: Consignes rédactionnelles
 article.callout.content_guidelines: Rédigez un contenu clair et structuré. Utilisez des titres, des paragraphes courts et des exemples pertinents.
 article.callout.archive_warning_title: Avis d'archivage
@@ -196,6 +200,27 @@ product.widget.average_price: Prix moyen
 product.widget.filtered_description: Reflète la recherche et les filtres actifs
 
 table_tab.all: Tous
+
+# Weather
+weather.field.city: Ville
+weather.field.country: Pays
+weather.field.date: Date
+weather.field.min_temp: 'Min °C'
+weather.field.max_temp: 'Max °C'
+weather.field.condition: Conditions
+weather.field.humidity: 'Humidité %'
+weather.field.wind_speed: 'Vent km/h'
+weather.filter.condition: Conditions
+weather.filter.city: Ville
+
+# Quote
+quote.field.billing_type: Type de facturation
+quote.field.monthly_salary: Salaire mensuel
+quote.field.daily_rate: Taux journalier
+quote.field.days_requested: Jours demandés
+quote.field.tax_rate: 'Taux de TVA (%)'
+quote.field.amount: Montant
+quote.field.total_amount: Montant total
 
 # Navigation
 nav.group.catalog: Catalogue
@@ -320,6 +345,7 @@ page.comparison.when.easyadmin.body: "Quand vous avez besoin d'une maturité ép
 page.comparison.when.lumine.title: "Quand choisir LumineAdminBundle ?"
 page.comparison.when.lumine.body: "Quand vous voulez une UX moderne basée sur Tailwind, une couche données ORM-agnostique, des wizards multi-étapes, un relation manager complet, des widgets de dashboard natifs, l'import/export intégré, le soft delete et la recherche globale prêts à l'emploi."
 nav.link.documentation: Documentation
+nav.link.ecommerce_dashboard: Tableau de bord e-commerce
 
 # Settings
 settings.field.id: ID
@@ -358,6 +384,7 @@ user.field.website: Site web
 user.field.phone: Téléphone
 user.field.created_at: Créé le
 user.field.password: Mot de passe
+user.action.import: 'Importer des utilisateurs (CSV)'
 user.import.error.required_columns: 'Les colonnes « name » et « email » sont obligatoires.'
 user.import.error.invalid_email: 'Adresse e-mail invalide : « %email% ».'
 
