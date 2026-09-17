@@ -306,8 +306,8 @@ page.comparison.row.theme.aspect: Theme
 page.comparison.row.theme.lumine: 'Dark mode (localStorage persistence), RTL support (Tailwind logical properties, configurable RTL locales), accessibility work (ARIA, inert, prefers-reduced-motion)'
 page.comparison.row.theme.easyadmin: 'Native dark mode, native RTL, customization via CSS variables'
 page.comparison.row.locales.aspect: UI languages
-page.comparison.row.locales.lumine: '8 locales provided (en, fr, de, es, it, pt, nl, pl), key-parity tested'
-page.comparison.row.locales.easyadmin: '~20+ locales provided by the community'
+page.comparison.row.locales.lumine: 'Fewer locales, Arabic (right-to-left) included; a test keeps every catalogue at key parity with English'
+page.comparison.row.locales.easyadmin: 'More locales, provided by the community'
 page.comparison.row.maturity.aspect: Maturity
 page.comparison.row.maturity.lumine: 'Recent bundle, exhaustive demo, but an emerging community'
 page.comparison.row.maturity.easyadmin: 'De facto reference since 2015, tens of thousands of projects, symfony.com documentation, regular security releases'
@@ -315,7 +315,7 @@ page.comparison.row.tooling.aspect: Tooling
 page.comparison.row.tooling.lumine: 'WebTestCase + functional/unit suite, Vitest for Stimulus controllers'
 page.comparison.row.tooling.easyadmin: 'Dedicated test utilities + assertions provided by the bundle'
 page.comparison.when.easyadmin.title: When to choose EasyAdminBundle?
-page.comparison.when.easyadmin.body: When you need proven maturity, a large ecosystem and community, broad PHP/Symfony version coverage, or out-of-the-box support for 20+ UI locales and native RTL.
+page.comparison.when.easyadmin.body: When you need proven maturity, a large ecosystem and community, broad PHP/Symfony version coverage, or a wider choice of ready-made UI locales.
 page.comparison.when.lumine.title: When to choose LumineAdminBundle?
 page.comparison.when.lumine.body: When you want a modern Tailwind-based UX, an ORM-agnostic data layer, multi-step wizards, a full relation manager, native dashboard widgets, built-in import/export, soft delete, and global search out of the box.
 nav.link.documentation: Documentation
