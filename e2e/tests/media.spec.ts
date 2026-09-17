@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { deleteFromEditPage } from '../deleteFromEditPage';
 
 // Minimal 1×1 PNG (67 bytes) used for image upload tests
 const PNG_1x1 = Buffer.from(
@@ -31,15 +32,11 @@ test.describe('Media resource', () => {
         await expect(page.locator('table tbody tr').first()).toBeVisible();
     });
 
-    test('list thumbnail column renders an img or placeholder', async ({ page }) => {
+    test('list shows the image column header', async ({ page }) => {
         await page.goto('/admin/media');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        // ImageField renders a thumbnail <img> or an empty cell — the column itself must exist
-        const imageHeader = page.locator('table thead').getByText(/image|photo|thumbnail/i).first();
-        const imgInRow = page.locator('table tbody tr').first().locator('img').first();
-        await expect(imageHeader.or(imgInRow)).toBeVisible({ timeout: 5000 }).catch(() => {
-            // Column may be hidden on index by default — acceptable
-        });
+        // ImageField is not hideOnIndex: the list always has its "Image" column
+        await expect(page.locator('table thead').getByText('Image', { exact: true })).toBeVisible();
     });
 
     test('header shows New button', async ({ page }) => {
@@ -52,11 +49,11 @@ test.describe('Media resource', () => {
     test('type enum badge is colored', async ({ page }) => {
         await page.goto('/admin/media');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        // EnumField renders a badge element (span with color class) for the type column
-        const badge = page.locator('table tbody tr').first().locator('[class*="blue"],[class*="yellow"],[class*="purple"],[class*="badge"],[class*="pill"],[class*="tag"]').first();
-        await expect(badge).toBeVisible({ timeout: 5000 }).catch(() => {
-            // Badge may use data-* attributes instead of class names — tolerate
-        });
+        // type is never null and every MediaType case maps to a colour, so the badge
+        // carries one of these classes rather than the grey fallback bg-ink-100
+        const badge = page.locator('table tbody tr').first()
+            .locator('span.bg-blue-100, span.bg-yellow-100, span.bg-purple-100');
+        await expect(badge).toBeVisible();
     });
 
     // --- Create (image upload) ---
@@ -161,20 +158,8 @@ test.describe('Media resource', () => {
         await row.getByRole('link', { name: /edit/i }).first().click();
         await page.waitForLoadState('networkidle');
 
-        // Delete — through the edit page's own delete form: a page-wide /delete/i
-        // query first matches the sidebar's "Notes (deletedAt fallback)" link
-        const deleteBtn = page.locator('#delete-form-edit').getByRole('button', { name: /delete/i });
-        await expect(deleteBtn).toBeVisible();
-        await deleteBtn.click();
-
-        // DeleteAction always asks for confirmation (ConfirmDeleteModal)
-        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
-        await expect(dialog).toBeVisible({ timeout: 5000 });
-        await dialog.getByRole('button', { name: /delete/i }).click();
-
         // Deleting redirects to the list, which no longer shows the record
-        await expect(page).toHaveURL((url) => url.pathname === '/admin/media');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await deleteFromEditPage(page, '/admin/media');
         await expect(page.getByText(uniqueName)).toHaveCount(0);
     });
 

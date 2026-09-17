@@ -61,10 +61,13 @@ test.describe('Category resource', () => {
         await page.goto('/admin/category');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
 
-        // Navigate to the fixture category that carries products (Informatique).
-        // AppFixtures gives it five products, and no earlier spec renames or deletes
-        // a category, so it is listed on the first page.
-        const informatique = page.locator('table tbody tr').filter({ hasText: /informatique/i }).first();
+        // Navigate to the fixture category that carries products (Informatique):
+        // AppFixtures gives it five products. The list is sorted id DESC, 15 per page,
+        // and every run on the same fixture load adds categories, so narrow it first;
+        // the single remaining row is the search's arrival signal.
+        await page.locator('main input[data-model$="|q"]').fill('Informatique');
+        await expect(page.locator('table tbody tr')).toHaveCount(1);
+        const informatique = page.locator('table tbody tr').filter({ hasText: /informatique/i });
         await expect(informatique).toBeVisible();
         await informatique.getByRole('link', { name: /view/i }).first().click();
         await page.waitForURL(/\/admin\/category\//);

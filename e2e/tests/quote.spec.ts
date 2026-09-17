@@ -11,7 +11,7 @@ test.describe('Quote resource — reactive form', () => {
         await expect(page.getByText(/quote/i).first()).toBeVisible();
     });
 
-    test('list shows table with billing type column when data exists', async ({ page }) => {
+    test('list shows table with billing type column', async ({ page }) => {
         await page.goto('/admin/quote');
         // AppFixtures persists two quotes and no spec deletes one, so the list renders
         // its table (an empty list renders a message instead, with no <table>)

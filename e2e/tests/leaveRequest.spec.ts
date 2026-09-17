@@ -251,28 +251,28 @@ test.describe('LeaveRequest resource', () => {
     });
 
     test('edit form save redirects back', async ({ page }) => {
+        // A record of its own, ending 06/03/2031: the fixture rows stay untouched
+        const id = await createLeaveRequest(page, 'pending');
         await page.goto('/admin/leave-request');
-        const firstRow = page.locator('table tbody tr').first();
-        await expect(firstRow).toBeVisible();
-        const rowId = await firstRow.getAttribute('id');
-        expect(rowId).toMatch(/^row-\d+$/);
-        await firstRow.getByRole('link', { name: /edit/i }).first().click();
+        const row = page.locator(`#row-${id}`);
+        await expect(row).toBeVisible();
+        await row.getByRole('link', { name: /^edit$/i }).click();
         // Type only once lumine-dirty-form has snapshotted the form, or the edit is
         // baked into its baseline and Save stays disabled (see category.spec.ts).
         await expect(
             page.locator('form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]'),
         ).toBeAttached();
-        // Change endDate to a future date
+        // Move endDate a week later, still after the 02/03/2031 start date
         const endDateInput = page.locator('input[name*="endDate"]').first();
         await expect(endDateInput).toBeVisible();
-        await endDateInput.fill('2030-12-31');
+        await endDateInput.fill('2031-03-13');
         const saveBtn = page.getByRole('button', { name: /^save$/i });
         await expect(saveBtn).toBeVisible();
         await saveBtn.click();
         // The edit URL ends with its _redirect=/admin/leave-request query, so compare
-        // pathnames; back on the list, only the saved record shows the new end date.
+        // pathnames; back on the list, the record shows the new end date.
         await expect(page).toHaveURL((url) => url.pathname === '/admin/leave-request');
-        await expect(page.locator(`#${rowId}`)).toContainText('31/12/2030');
+        await expect(row).toContainText('13/03/2031');
     });
 
     // --- Delete ---
