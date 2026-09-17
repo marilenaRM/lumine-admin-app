@@ -175,7 +175,7 @@ final class ArticleResource extends AbstractResource
                         ->setLabel('article.field.related_topics')
                         ->withHelp('Broader subject areas this article relates to.')
                         ->hideOnIndex(),
-                ]),
+                ], description: 'article.tab.metadata_description', columns: 2),
         ]);
     }
 

@@ -89,6 +89,7 @@ order_item.field.unit_price: Unit price
 article.tab.content: Content
 article.tab.publication: Publication
 article.tab.metadata: Metadata
+article.tab.metadata_description: URL, keywords and related topics that help readers find this article.
 article.detail.overview: Article overview
 article.detail.overview_description: Read-only content configured independently from the article form.
 article.detail.structured_data: Structured data

@@ -89,6 +89,7 @@ order_item.field.unit_price: Prix unitaire
 article.tab.content: Contenu
 article.tab.publication: Publication
 article.tab.metadata: Métadonnées
+article.tab.metadata_description: URL, mots-clés et sujets associés qui aident les lecteurs à trouver cet article.
 article.detail.overview: Vue d'ensemble de l'article
 article.detail.overview_description: Contenu en lecture seule configuré indépendamment du formulaire de l'article.
 article.detail.structured_data: Données structurées
