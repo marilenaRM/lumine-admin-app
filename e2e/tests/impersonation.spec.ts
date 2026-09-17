@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { signIn } from '../signIn';
 
 /**
  * Isolated from the shared admin session on purpose: switch_user rewrites the
@@ -6,14 +7,6 @@ import { test, expect, type Page } from '@playwright/test';
  * replays the same admin storage state (e2e/tests/auth.setup.ts), i.e. the
  * same session. This file signs in through its own browser contexts instead.
  */
-
-async function signIn(page: Page, email: string, password: string): Promise<void> {
-    await page.goto('/login');
-    await page.locator('input[name="_email"]').fill(email);
-    await page.locator('input[name="_password"]').fill(password);
-    await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/admin/);
-}
 
 test.describe('Impersonation (switch_user)', () => {
     test('admin switches to the HR persona, sees the active-impersonation banner and exits through its link', async ({ browser }) => {
