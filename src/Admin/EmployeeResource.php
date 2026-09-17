@@ -94,6 +94,20 @@ final class EmployeeResource extends AbstractResource
         ]);
     }
 
+    public function configureFormOptions(string $operation): array
+    {
+        // $operation is ignored: modal_create/modal_edit go through the same guard; only salary's permission matters.
+        $fields = $this->configureFields();
+        $validateSalary = $this->security === null
+            || $fields->isFieldPermissionGranted($fields->get('salary'), $this->security);
+
+        return [
+            'validation_groups' => $validateSalary
+                ? ['Default', Employee::SALARY_VALIDATION_GROUP]
+                : ['Default'],
+        ];
+    }
+
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([

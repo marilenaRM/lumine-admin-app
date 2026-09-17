@@ -8,15 +8,15 @@ setup('authenticate', async ({ page }) => {
 });
 
 /**
- * BKL-291 — second persona, required to create an Employee.
+ * BKL-291 — second persona, the one that can fill in an Employee's salary.
  *
- * EmployeeResource gates `salary` behind ROLE_HR while Employee requires it
- * (NotBlank + GreaterThan(0) over a '0.00' default). admin@example.com holds
+ * EmployeeResource gates `salary` behind ROLE_HR. admin@example.com holds
  * ROLE_ADMIN/ROLE_SUPER_ADMIN but not ROLE_HR and security.yaml declares no
- * role_hierarchy granting it, so that persona is served a form with no salary
- * input and can never satisfy the constraint. hr@example.com is the persona
- * the field permission was written for (BKL-259), so Employee write operations
- * authenticate as it.
+ * role_hierarchy granting it, so that persona is served an Employee form with
+ * no salary input. Since BKL-317 the salary constraints only apply to a user
+ * granted the field, so admin still creates an Employee, stored with the
+ * '0.00' default. The specs that fill in or validate a salary authenticate as
+ * hr@example.com, the persona the field permission was written for (BKL-259).
  */
 setup('authenticate hr', async ({ page }) => {
     await signIn(page, 'hr@example.com', 'hr');
