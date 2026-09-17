@@ -374,15 +374,7 @@ async function createEmployeeWithWorkdayStart(
     email: string,
     workdayStart: string,
 ): Promise<void> {
-    await page.goto('/admin/employee/new');
-
-    await page.locator('input[name*="[firstName]"]').fill('Time');
-    await page.locator('input[name*="[lastName]"]').fill(lastName);
-    await page.locator('input[name*="[email]"]').fill(email);
-
-    await page.getByRole('tab', { name: /employment/i }).click();
-    await page.locator('select[name*="[department]"]').selectOption({ label: 'Engineering' });
-    await page.locator('input[name*="[hireDate]"]').fill('2024-01-15');
+    await openCreateFormWithRequiredFields(page, 'Time', lastName, email);
     await page.locator('input[name*="[salary]"]').fill('50000');
 
     // TimeField maps to TimeType with widget: single_text — an HTML5 time input.
