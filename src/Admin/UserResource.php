@@ -117,7 +117,7 @@ final class UserResource extends AbstractResource
             DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
             ImportAction::make()
                 ->withPlacement(ActionPlacement::Header)
-                ->withLabel('Import users (CSV)')
+                ->withLabel('user.action.import')
                 ->withColumns(['name', 'email', 'roles'])
                 ->withHandler(function (array $row, \LumineAdmin\DataProvider\DataProviderInterface $provider): string|TranslatableMessage|null {
                     if (empty($row['name']) || empty($row['email'])) {

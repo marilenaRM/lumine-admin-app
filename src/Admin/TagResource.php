@@ -55,7 +55,7 @@ final class TagResource extends AbstractResource
             CreateAction::make(),
             ExportAction::make()
                 ->withPlacement(ActionPlacement::Header)
-                ->withLabel('Export tags')
+                ->withLabel('tag.action.export')
                 ->withColor('primary'),
             EditAction::make(),
             DeleteAction::make(),
