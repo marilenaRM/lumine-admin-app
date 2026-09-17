@@ -150,19 +150,40 @@ test.describe('Employee resource', () => {
 
     test('clicking Active tab filters to active employees only', async ({ page }) => {
         await page.goto('/admin/employee');
-        await page.locator('#tab-active').click();
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        // Antoine Girard (inactive) must not appear in the Active tab
-        // (fixtures: 2 inactive employees — Antoine Girard, Pierre Leclerc)
-        const inactiveRow = page.locator('table tbody tr').filter({ hasText: /antoine.*girard|girard.*antoine/i });
-        await expect(inactiveRow).toHaveCount(0);
+
+        // Scope to Antoine Girard, inactive in fixtures, so the spec no longer
+        // depends on his row still being on page one of the id DESC list.
+        await searchEmployeeList(page, 'Girard');
+
+        const girardRow = page.locator('table tbody tr').filter({ hasText: /antoine.*girard|girard.*antoine/i });
+        await expect(girardRow).toHaveCount(1);
+
+        // Load-bearing: the count of 0 below also holds for a row that was never
+        // in the table, so it only proves the Active scope hid Girard because
+        // the count of 1 above proved him present first.
+        await switchTableTab(page, 'active');
+        await expect(girardRow).toHaveCount(0);
     });
 
     test('clicking Inactive tab shows inactive employees', async ({ page }) => {
         await page.goto('/admin/employee');
-        await page.locator('#tab-inactive').click();
-        // Antoine Girard and Pierre Leclerc are inactive in fixtures
-        await expect(page.locator('table').getByText(/girard|leclerc/i).first()).toBeVisible({ timeout: 8000 });
+        const rows = page.locator('table tbody tr');
+
+        // Sophie Lambert, active in fixtures, is on the All tab and must leave on
+        // Inactive. The search keeps her row on screen whatever the list size.
+        await searchEmployeeList(page, 'Lambert');
+        const lambertRow = rows.filter({ hasText: /sophie.*lambert|lambert.*sophie/i });
+        await expect(lambertRow).toHaveCount(1);
+
+        await switchTableTab(page, 'inactive');
+        await expect(lambertRow).toHaveCount(0);
+
+        // Load-bearing: the table is empty here, so this count of 1 can only come
+        // from the Inactive scope returning Antoine Girard. Naming rows, rather than
+        // requiring every row to be Girard or Leclerc, keeps the spec green when
+        // another employee is inactive.
+        await searchEmployeeList(page, 'Girard');
+        await expect(rows.filter({ hasText: /antoine.*girard|girard.*antoine/i })).toHaveCount(1);
     });
 
     test('switching from Active to All tab restores full list', async ({ page }) => {
