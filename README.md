@@ -7,40 +7,186 @@ data, and carries the Playwright end-to-end suite.
 
 ## Requirements
 
-This application consumes the bundle through a **Composer path repository**, so
-clone both repositories side by side:
+- Docker with the Compose plugin (`docker compose`)
+- `make`
+- Node.js and npm, for the end-to-end tests only
+- Host ports `8081` (web) and `5432` (PostgreSQL) available; if they are taken,
+  see [Changing the ports](#changing-the-ports)
+
+You do not need PHP, Composer or PostgreSQL on your machine: everything runs in
+the containers.
+
+## Install
+
+This application consumes the bundle through a **Composer path repository**:
+Composer installs it from a local directory instead of Packagist. Clone both
+repositories side by side before running `make install` for the first time:
+
+```bash
+mkdir lumine && cd lumine
+git clone https://github.com/marilenaRM/lumine-admin-bundle.git
+git clone https://github.com/marilenaRM/lumine-admin-app.git
+cd lumine-admin-app
+make install
+```
 
 ```
-parent/
-├── lumine-admin-bundle/   # the bundle
+lumine/
+├── lumine-admin-bundle/   # the bundle; keep this exact directory name
 └── lumine-admin-app/      # this repository
 ```
 
-## Run it (Docker)
+`composer.json` and `compose.yaml` both point at `../lumine-admin-bundle`, so
+the directory name matters.
 
-```bash
-make install   # build + up + composer + schema + fixtures + Tailwind
-```
+`make install` builds the images from scratch, starts the containers, installs
+the Composer dependencies, creates the schema, loads the demo data and builds
+the Tailwind CSS. The whole sequence takes several minutes.
 
-Then open **http://localhost:8081** and sign in with `admin@example.com` / `admin`.
+## Sign in
+
+Open **http://localhost:8081** (or the `HTTP_PORT` you chose).
+
+| Account             | Password | Use it for                                   |
+|---------------------|----------|----------------------------------------------|
+| `admin@example.com` | `admin`  | Everything, except the HR-only fields        |
+| `hr@example.com`    | `hr`     | The only account that sees Employee salaries |
+
+The other demo users (`alice@example.com`, `bob@example.com`…) are plain
+`ROLE_USER` accounts and cannot open `/admin`. To see the application as one of
+them, sign in as admin and use the switch-user widget in the sidebar.
+
+Three dashboards are available: e-commerce at `/admin` (the default), HR at
+`/admin/dashboard/hr` and weather at `/admin/dashboard/weather`. The weather
+data comes from Open-Meteo when it is reachable, from a built-in generator
+otherwise.
+
+## Day-to-day commands
+
+| Command               | What it does                                                   |
+|-----------------------|----------------------------------------------------------------|
+| `make up`             | Start the containers                                           |
+| `make down`           | Stop and remove the containers (the database volume is kept)   |
+| `make fixtures`       | Drop the database and reload the demo data                     |
+| `make tailwind-watch` | Rebuild the CSS on every template change (leave it running)    |
+| `make cc`             | Clear the Symfony cache                                        |
+| `make sh`             | Open a shell in the PHP container                              |
+| `make logs`           | Follow the container logs                                      |
+| `make help`           | List every target                                              |
+
+Do not use `make install` to restart the application: it rebuilds the images
+without cache and reloads the demo data, erasing whatever you created.
+
+Run a console or Composer command in the container with
+`make php CMD="php bin/console debug:router"` or `make composer CMD="show"`.
+
+### Working on the bundle through the demo
+
+Composer symlinks `../lumine-admin-bundle` into `vendor/`, so a change in the
+bundle shows up here immediately, without `composer update`. Run
+`make composer CMD="update marilenarm/lumine-admin-bundle"` only when the
+bundle's own `composer.json` changes.
+
+This application compiles the CSS by scanning its own templates and the
+bundle's, so a Tailwind class you add to a template, on either side, only takes
+effect after `make tailwind` (or while `make tailwind-watch` runs).
+
+## Where things are
+
+| Path                                             | Content                                                        |
+|--------------------------------------------------|----------------------------------------------------------------|
+| `src/Admin/`                                     | Dashboards, resources (`*Resource.php`), widgets, custom pages |
+| `src/Entity/`                                    | Doctrine entities of the demo domain                           |
+| `src/DataFixtures/AppFixtures.php`               | The demo data and the accounts above                           |
+| `config/packages/lumine_admin.yaml`              | Bundle configuration                                           |
+| `templates/`                                     | Application templates (login, custom admin pages, widgets)     |
+| `e2e/`                                           | Playwright suite                                               |
+| [`docs/demo-coverage.md`](docs/demo-coverage.md) | Which bundle capability is demonstrated where                  |
+
+The PHPUnit suite lives in the bundle: this repository has no PHP tests, only
+the Playwright suite below.
 
 ## End-to-end tests (Playwright)
 
 ```bash
 npm install
-npx playwright install
-npm run test:e2e     # the application must be running (make up)
+npx playwright install chromium   # the suite only runs Chromium
+make up                           # the application must be running
+make fixtures                     # the specs expect freshly loaded demo data
+npm run test:e2e                  # or: make e2e
 ```
 
-The suite does not assume a port. It targets `E2E_BASE_URL` when that variable
-is set, otherwise it asks *this* checkout's own compose project which host port
-nginx got — so a secondary clone or git worktree drives its own application
-rather than whichever stack happens to hold `8081`. When neither source answers,
-the run aborts instead of falling back to a default: an end-to-end suite
-silently exercising the wrong application hides real regressions.
+The specs create, edit and delete records, so reload the demo data with
+`make fixtures` before each run. On Linux, if Chromium fails to start because
+of missing system libraries, run `npx playwright install --with-deps chromium`
+(it asks for `sudo`).
 
-Several stacks can coexist; give each checkout its own ports:
+| Need                               | Command                                            |
+|------------------------------------|----------------------------------------------------|
+| Run a single spec file             | `npm run test:e2e -- employee`                     |
+| Watch the browser                  | `npm run test:e2e:headed`                          |
+| Step through tests                 | `npm run test:e2e:ui`                              |
+| Read a failure (error, screenshot) | `npx playwright show-report e2e/playwright-report` |
+
+Each run starts by printing the application it tests:
+`[e2e] target http://localhost:8081 (resolved from …)`. That address comes from
+`E2E_BASE_URL` when you set it, otherwise from the port this checkout's own
+stack published. When neither is available, the run stops with
+`Cannot identify the application under test`: start the stack with `make up`.
+There is no default port on purpose: a second clone or git worktree would
+otherwise test another checkout's application without noticing.
+
+## Changing the ports
+
+If `8081` or `5432` is already taken, by a local PostgreSQL or by a second clone
+of this repository, export other ports in the shell you run `make` from:
 
 ```bash
-HTTP_PORT=8082 POSTGRES_PORT=5433 make install
+export HTTP_PORT=8082 POSTGRES_PORT=5433
+make install
 ```
+
+Keep them exported for every later `make` command, otherwise the next `make up`
+moves the application back to `8081`. The end-to-end suite finds the new port
+by itself.
+
+## Troubleshooting
+
+**`port is already allocated` or `address already in use`**: another process
+holds `8081` or `5432`. See [Changing the ports](#changing-the-ports).
+
+**`make install` fails and `ls ../lumine-admin-bundle` shows an empty
+directory**: the bundle was not cloned before the first `make install`. Docker
+then created that directory itself, as root, to mount it, and `git clone`
+cannot write into it. Remove it and start again:
+
+```bash
+rmdir ../lumine-admin-bundle
+git clone https://github.com/marilenaRM/lumine-admin-bundle.git ../lumine-admin-bundle
+make install
+```
+
+**`Permission denied` when deleting `var/`, `vendor/` or `public/uploads/`**:
+on Linux the containers run as root, so the files they write belong to root.
+Delete them from inside the container (`make sh`), or with `sudo`.
+
+**A page renders without styles, or a new class has no effect**: run
+`make tailwind`.
+
+**A change does not show up**: clear the cache with `make cc`.
+
+## Contributing
+
+- Both repositories share one backlog, `BACKLOG.md`, kept in the bundle
+  repository. The `Portée :` (scope) field of each item says which repository
+  the code belongs in.
+- Work on a branch and write [Conventional Commits](https://www.conventionalcommits.org/)
+  that name the backlog item, for example
+  `feat(demo): Employee tabs show a description on the form and the show page (BKL-318)`.
+- This repository has no CI, so run the end-to-end suite on your own stack
+  before opening a pull request.
+- When your change adds or moves the demo of a bundle capability, update
+  [`docs/demo-coverage.md`](docs/demo-coverage.md).
+- Coding standards, translations and the bundle's own tests are described in
+  the bundle's
+  [CONTRIBUTING.md](https://github.com/marilenaRM/lumine-admin-bundle/blob/main/CONTRIBUTING.md).
