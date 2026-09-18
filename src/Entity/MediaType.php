@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-enum MediaType: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum MediaType: string implements TranslatableInterface
 {
     case Image    = 'image';
     case Document = 'document';
     case Video    = 'video';
 
-    public function label(): string
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        return match($this) {
-            self::Image    => 'Image',
-            self::Document => 'Document',
-            self::Video    => 'Vidéo',
-        };
+        return $translator->trans('media.type.' . $this->value, [], null, $locale);
     }
 }

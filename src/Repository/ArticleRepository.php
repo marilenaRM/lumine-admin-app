@@ -49,7 +49,10 @@ class ArticleRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<string, int> e.g. ['Brouillon' => 40, 'Publié' => 40, 'Archivé' => 20]
+     * Returns the article count per status, keyed by the ArticleStatus backing
+     * value; translating the keys is left to the caller.
+     *
+     * @return array<string, int> e.g. ['draft' => 40, 'published' => 40, 'archived' => 20]
      */
     public function countByStatus(): array
     {
@@ -61,7 +64,7 @@ class ArticleRepository extends ServiceEntityRepository
 
         $counts = [];
         foreach ($results as $row) {
-            $counts[$row['status']->label()] = (int) $row['total'];
+            $counts[$row['status']->value] = (int) $row['total'];
         }
 
         return $counts;

@@ -81,6 +81,11 @@ order.tab_scope.confirmed: Confirmed
 order.tab_scope.shipped: Shipped
 order.tab_scope.delivered: Delivered
 order.tab_scope.cancelled: Cancelled
+order.status.pending: Pending
+order.status.confirmed: Confirmed
+order.status.shipped: Shipped
+order.status.delivered: Delivered
+order.status.cancelled: Cancelled
 
 # Order item (relation manager)
 order_item.field.image: Image
@@ -139,6 +144,9 @@ article.callout.archive_warning: Archived articles are hidden from the public li
 article.tab_scope.draft: Draft
 article.tab_scope.published: Published
 article.tab_scope.archived: Archived
+article.status.draft: Draft
+article.status.published: Published
+article.status.archived: Archived
 table_tab.all: All
 
 # Comment
@@ -367,6 +375,9 @@ media.field.image: Image
 media.field.document: Document
 media.field.created_at: Created at
 media.action.delete_files: Delete files
+media.type.image: Image
+media.type.document: Document
+media.type.video: Video
 
 # User
 user.tab.profile: Profile
@@ -433,6 +444,9 @@ leave_request.action.reject: Reject
 leave_request.tab_scope.pending: Pending
 leave_request.tab_scope.approved: Approved
 leave_request.tab_scope.rejected: Rejected
+leave_request.status.pending: Pending
+leave_request.status.approved: Approved
+leave_request.status.rejected: Rejected
 leave_request.field.employee: Employee
 leave_request.field.start_date: 'Start date'
 leave_request.field.end_date: 'End date'

@@ -81,6 +81,11 @@ order.tab_scope.confirmed: Confirmées
 order.tab_scope.shipped: Expédiées
 order.tab_scope.delivered: Livrées
 order.tab_scope.cancelled: Annulées
+order.status.pending: En attente
+order.status.confirmed: Confirmée
+order.status.shipped: Expédiée
+order.status.delivered: Livrée
+order.status.cancelled: Annulée
 
 # Order item (relation manager)
 order_item.field.image: Image
@@ -124,6 +129,9 @@ article.channel.social_media: Réseaux sociaux
 article.tab_scope.published: Publiés
 article.tab_scope.draft: Brouillons
 article.tab_scope.archived: Archivés
+article.status.draft: Brouillon
+article.status.published: Publié
+article.status.archived: Archivé
 article.filter.title: Titre
 article.filter.featured: À la une
 article.filter.featured_yes: En vedette
@@ -368,6 +376,9 @@ media.field.image: Image
 media.field.document: Document
 media.field.created_at: Créé le
 media.action.delete_files: Supprimer les fichiers
+media.type.image: Image
+media.type.document: Document
+media.type.video: Vidéo
 
 # User
 user.tab.profile: Profil
@@ -434,6 +445,9 @@ leave_request.action.reject: Rejeter
 leave_request.tab_scope.pending: En attente
 leave_request.tab_scope.approved: Approuvées
 leave_request.tab_scope.rejected: Rejetées
+leave_request.status.pending: En attente
+leave_request.status.approved: Approuvée
+leave_request.status.rejected: Rejetée
 leave_request.field.employee: Employé
 leave_request.field.start_date: Début
 leave_request.field.end_date: Fin
