@@ -161,6 +161,14 @@ test.describe('Tag resource', () => {
         // (rowTargetConnected), a verified "controller connected" signal.
         await expect(src).toHaveAttribute('draggable', 'true', { timeout: 5000 });
 
+        // With enough rows above the fixtures, dst sits below the fold: dragTo()
+        // would scroll it into view *after* already pressing down on src, and
+        // that mid-drag scroll silently moves src out from under the pointer,
+        // dragging whatever row slides into its place instead (verified via
+        // bounding-box logging). Scrolling dst into view first — src and dst
+        // are always one row apart — keeps both rows still for the whole drag.
+        await dst.scrollIntoViewIfNeeded();
+
         const persist = page.waitForResponse(
             (response) => response.request().method() === 'POST' && response.url().includes('/admin/tag/reorder'),
             { timeout: 10_000 },
