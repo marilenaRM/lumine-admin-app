@@ -31,7 +31,7 @@ install: build up vendor-install ## build → up → composer → schema → fix
 	$(PHP) php bin/console tailwind:build
 	@echo ""
 	@echo "\033[32m✓ Démo LumineAdminBundle prête !\033[0m"
-	@echo "\033[36m→ http://localhost:8081/login\033[0m"
+	@echo "\033[36m→ http://localhost:$${HTTP_PORT:-8081}/login\033[0m"
 	@echo "\033[36m→ admin@example.com / admin\033[0m"
 
 vendor-install: ## Installe les dépendances Composer
