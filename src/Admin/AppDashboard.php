@@ -27,10 +27,13 @@ use App\Admin\DepartmentResource;
 use App\Admin\EmployeeResource;
 use App\Admin\LeaveRequestResource;
 use LumineAdmin\Attribute\AsDashboard;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsDashboard(slug: 'ecommerce', label: 'dashboard.ecommerce.label', icon: 'heroicons:shopping-cart', default: true)]
 final class AppDashboard extends AbstractDashboard
 {
+    public function __construct(private readonly TranslatorInterface $translator) {}
+
     public function getTitle(): string
     {
         return 'dashboard_page.ecommerce.title';
@@ -137,7 +140,13 @@ final class AppDashboard extends AbstractDashboard
                 ->withData(fn($em) => $em->getRepository(Article::class)->countByMonth(12))
                 ->withColors(['#6366f1']),
             PieChart::make('dashboard.chart.articles_by_status')
-                ->withData(fn($em) => $em->getRepository(Article::class)->countByStatus())
+                ->withData(function ($em): array {
+                    $counts = [];
+                    foreach ($em->getRepository(Article::class)->countByStatus() as $value => $total) {
+                        $counts[ArticleStatus::from($value)->trans($this->translator)] = $total;
+                    }
+                    return $counts;
+                })
                 ->withColors(['#94a3b8', '#6366f1', '#64748b']),
             PieChart::make('dashboard.chart.products_in_stock')
                 ->withData(fn($em) => [
@@ -146,13 +155,14 @@ final class AppDashboard extends AbstractDashboard
                 ])
                 ->withColors(['#10b981', '#f43f5e']),
             BarChart::make('dashboard.chart.orders_by_status')
-                ->withData(fn($em) => [
-                    OrderStatus::Pending->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Pending]),
-                    OrderStatus::Confirmed->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Confirmed]),
-                    OrderStatus::Shipped->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Shipped]),
-                    OrderStatus::Delivered->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Delivered]),
-                    OrderStatus::Cancelled->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Cancelled]),
-                ])
+                ->withData(function ($em): array {
+                    // Declaration order (Pending → Cancelled): the colours below are positional.
+                    $counts = [];
+                    foreach (OrderStatus::cases() as $status) {
+                        $counts[$status->trans($this->translator)] = $em->getRepository(Order::class)->count(['status' => $status]);
+                    }
+                    return $counts;
+                })
                 ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#f43f5e']),
             PieChart::make('dashboard.chart.user_roles')
                 ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27])

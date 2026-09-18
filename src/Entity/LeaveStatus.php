@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-enum LeaveStatus: string
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+enum LeaveStatus: string implements TranslatableInterface
 {
     case Pending = 'pending';
     case Approved = 'approved';
     case Rejected = 'rejected';
 
-    public function label(): string
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        return match($this) {
-            self::Pending => 'Pending',
-            self::Approved => 'Approved',
-            self::Rejected => 'Rejected',
-        };
+        return $translator->trans('leave_request.status.' . $this->value, [], null, $locale);
     }
 }

@@ -3,16 +3,15 @@ import { test, expect, type Page } from '@playwright/test';
 /**
  * BKL-236 — table tab status scopes.
  *
- * `OrderStatus::label()` (src/Entity/OrderStatus.php) returns hard-coded French
- * strings and is never routed through the translator, unlike the tab labels
- * themselves (`table_tab.all`, `order.tab_scope.*`), which do come from
- * translations/messages.{en,fr}.yaml. Verified against the running app in both
- * locales: the tab bar reads "Pending"/"Confirmed"/… in English, while every
- * status badge in the table still reads "En attente"/"Confirmée"/… regardless
- * of locale. The row-status assertions below therefore match the French badge
- * text — that mismatch is pre-existing and out of this ticket's scope.
+ * The status badge is translated like the tab labels (`table_tab.all`,
+ * `order.tab_scope.*`): OrderStatus implements TranslatableInterface and its
+ * `order.status.*` keys live in translations/messages.{en,fr}.yaml (BKL-319).
+ * The suite runs in English, so a pending row's Status cell reads "Pending";
+ * the pattern is anchored so the cell must equal that label, not merely
+ * contain it. It allows surrounding whitespace because toContainText() matches
+ * a RegExp against the cell's raw text, indentation included.
  */
-const PENDING_STATUS_TEXT = /en attente/i;
+const PENDING_STATUS_TEXT = /^\s*pending\s*$/i;
 
 /**
  * The order list's own table, scoped away from the per-row nested items table
