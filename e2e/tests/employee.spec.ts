@@ -333,6 +333,8 @@ test.describe('Employee resource', () => {
         await expectEachTabDescriptionInItsPanel(page);
     });
 
+    // --- Show ---
+
     test('show page shows the description of each tab inside its panel', async ({ page }) => {
         const main = page.locator('main');
 
@@ -350,8 +352,6 @@ test.describe('Employee resource', () => {
 
         await expectEachTabDescriptionInItsPanel(page);
     });
-
-    // --- Show ---
 
     test('show page renders the contact fields in the Contact details panel', async ({ page }) => {
         await page.goto('/admin/employee');
