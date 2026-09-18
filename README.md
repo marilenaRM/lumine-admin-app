@@ -104,7 +104,8 @@ effect after `make tailwind` (or while `make tailwind-watch` runs).
 | [`docs/demo-coverage.md`](docs/demo-coverage.md) | Which bundle capability is demonstrated where                  |
 
 The PHPUnit suite lives in the bundle: this repository has no PHP tests, only
-the Playwright suite below.
+the Playwright suite below. Should PHP tests appear, the `test` environment
+already targets its own `app_test` database, which `make test-db` creates.
 
 ## End-to-end tests (Playwright)
 

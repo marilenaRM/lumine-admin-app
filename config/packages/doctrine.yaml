@@ -15,3 +15,11 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+
+when@test:
+    doctrine:
+        dbal:
+            # compose.yaml injects DATABASE_URL as a real environment variable,
+            # which wins over .env.test: the suffix keeps the test environment
+            # off the demo database. TEST_TOKEN is set by ParaTest.
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'

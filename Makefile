@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build up down restart install vendor-install cc fixtures schema schema-update sh logs php composer tailwind tailwind-watch e2e
+.PHONY: help build up down restart install vendor-install cc fixtures schema schema-update test-db sh logs php composer tailwind tailwind-watch e2e
 
 COMPOSE = docker compose
 PHP     = $(COMPOSE) exec -T php
@@ -49,6 +49,10 @@ fixtures: ## Recharge les fixtures (recrée la base)
 	$(PHP) php bin/console doctrine:database:create
 	$(PHP) php bin/console doctrine:schema:update --force
 	$(PHP) php bin/console doctrine:fixtures:load --no-interaction
+
+test-db: ## Crée la base de test (app_test) et synchronise son schéma
+	$(PHP) php bin/console doctrine:database:create --env=test --if-not-exists
+	$(PHP) php bin/console doctrine:schema:update --env=test --force
 
 ##
 ## Symfony
