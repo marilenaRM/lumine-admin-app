@@ -412,7 +412,7 @@ department.filter.name: Nom
 
 # Employee
 employee.section.contact_description: Identité et adresse e-mail permettant de joindre l'employé.
-employee.section.employment_description: Département, date d'embauche, salaire et statut actuel.
+employee.section.employment_description: Département, date d'embauche, heure de prise de poste et statut actuel.
 employee.tab.contact: Coordonnées
 employee.tab.employment: Emploi
 employee.tab_scope.active: Actifs
