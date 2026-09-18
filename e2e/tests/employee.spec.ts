@@ -81,7 +81,7 @@ async function openCreateFormWithRequiredFields(page: Page, firstName: string, l
  */
 async function expectEachTabDescriptionInItsPanel(page: Page): Promise<void> {
     const contactDescription = 'Identity and email address used to reach the employee.';
-    const employmentDescription = 'Department, hire date, salary and current status.';
+    const employmentDescription = 'Department, hire date, workday start time and current status.';
     const main = page.locator('main');
 
     // lumine-tabs is lazy: until it connects, every panel is visible and every tab
@@ -340,9 +340,12 @@ test.describe('Employee resource', () => {
         // field-based tabs, the only show-page branch that prints a tab description.
         await page.goto('/admin/employee');
         await searchEmployeeList(page, 'Girard');
-        const row = main.locator('table tbody tr').filter({ hasText: 'Girard' });
-        await expect(row).toHaveCount(1);
-        await row.getByRole('link', { name: 'View', exact: true }).first().click();
+        // The whole table, not the Girard row: the unfiltered list already holds that
+        // row, so only a one-row table proves the search has landed.
+        const rows = main.locator('table tbody tr');
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText('Girard');
+        await rows.getByRole('link', { name: 'View', exact: true }).first().click();
         await page.waitForURL(/\/admin\/employee\/[^/]+$/);
 
         await expectEachTabDescriptionInItsPanel(page);
@@ -350,12 +353,12 @@ test.describe('Employee resource', () => {
 
     // --- Show ---
 
-    test('show page renders employee infolist with contact fields', async ({ page }) => {
+    test('show page renders the contact fields in the Contact details panel', async ({ page }) => {
         await page.goto('/admin/employee');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
         await page.waitForURL(/\/admin\/employee\//);
-        // Contact details tab is active by default — its panel shows the First name, Last name and Email labels
+        // Contact details is the default tab, so its panel is read without a click.
         const contactPanel = page.locator('main').getByRole('tabpanel', { name: 'Contact details' });
         await expect(contactPanel.getByText('First name', { exact: true })).toBeVisible();
         await expect(contactPanel.getByText('Last name', { exact: true })).toBeVisible();

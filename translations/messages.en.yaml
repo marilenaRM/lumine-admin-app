@@ -411,7 +411,7 @@ department.filter.name: Name
 
 # Employee
 employee.section.contact_description: Identity and email address used to reach the employee.
-employee.section.employment_description: Department, hire date, salary and current status.
+employee.section.employment_description: Department, hire date, workday start time and current status.
 employee.tab.contact: Contact details
 employee.tab.employment: Employment
 employee.tab_scope.active: Active
