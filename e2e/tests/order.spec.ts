@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * BKL-236 — table tab status scopes.
@@ -25,18 +25,25 @@ function orderRows(page: Page) {
         .locator('tbody tr[id^="row-"]');
 }
 
-/** Position of the Status column, resolved from the header so assertions survive column reordering. */
-async function orderStatusColumnIndex(page: Page): Promise<number> {
+/** Position of a column, resolved from its header so assertions survive column reordering. */
+async function orderColumnIndex(page: Page, header: RegExp): Promise<number> {
     const headers = page.locator('table').filter({ has: page.locator('tbody tr[id^="row-"]') })
         .locator('thead > tr > th');
     const count = await headers.count();
     for (let i = 0; i < count; i++) {
-        if (/^status$/i.test((await headers.nth(i).innerText()).trim())) {
+        if (header.test((await headers.nth(i).innerText()).trim())) {
             return i;
         }
     }
 
     return -1;
+}
+
+/** Text of one column's cell in each of the given rows. */
+async function columnTexts(rows: Locator, column: number): Promise<string[]> {
+    const count = await rows.count();
+
+    return Promise.all(Array.from({ length: count }, (_, i) => rows.nth(i).locator(':scope > td').nth(column).innerText()));
 }
 
 test.describe('Order resource', () => {
@@ -106,35 +113,45 @@ test.describe('Order resource', () => {
 
     // --- Filters ---
 
+    // OrderResource keeps the default filter layout: the filter bar is always
+    // expanded, with no toggle to open first. Filters carry no name attribute —
+    // they are bound by data-model, the Live Component's contract.
+
     test('filter panel renders customer name text input', async ({ page }) => {
         await page.goto('/admin/order');
-        // Open filter panel if collapsed
-        const filterToggle = page.getByRole('button', { name: /filter/i }).first();
-        if (await filterToggle.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await filterToggle.click();
-        }
-        // TextFilter on customer.name — look for a visible text input in a filter form
-        const filterInput = page.locator('input[name*="customerName"], input[name*="customer_name"]').first();
-        const filterLabel = page.locator('label', { hasText: /customer/i }).first();
-        const anyFilterInput = page.locator('[data-controller*="filter"] input[type="text"], [class*="filter"] input[type="text"]').first();
-        await expect(filterInput.or(filterLabel).or(anyFilterInput)).toBeVisible();
+        const filterInput = page.locator('main input[data-model$="filters.customerName"]');
+        await expect(filterInput).toBeVisible();
+        await expect(filterInput).toHaveAttribute('type', 'text');
+        // The label is a sibling without a for attribute, so getByLabel() cannot reach it.
+        await expect(filterInput.locator('xpath=../label')).toHaveText('Customer name');
     });
 
     test('customer name filter narrows results', async ({ page }) => {
         await page.goto('/admin/order');
-        // Open filter panel if collapsed
-        const filterToggle = page.getByRole('button', { name: /filter/i }).first();
-        if (await filterToggle.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await filterToggle.click();
-        }
-        const input = page.locator('input[name*="customerName"], input[name*="customer_name"]').first();
-        if (await input.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await input.fill('zzznomatch_e2e');
-            await page.keyboard.press('Enter');
-            const noResults = page.getByText(/no result|empty|nothing/i).first();
-            const rows = page.locator('table tbody tr');
-            await expect(noResults.or(rows.first())).toBeVisible({ timeout: 8000 });
-        }
+        const rows = orderRows(page);
+        await expect(rows.first()).toBeVisible();
+        const rowCountBefore = await rows.count();
+
+        const customerColumn = await orderColumnIndex(page, /^customer$/i);
+        expect(customerColumn, 'customer column is missing from the order list').toBeGreaterThanOrEqual(0);
+
+        // AppFixtures spreads the orders over four customers in turn, so the
+        // unfiltered first page mixes them. The Live Component answers before it
+        // morphs the DOM: the rows themselves are the arrival signal.
+        const filterInput = page.locator('main input[data-model$="filters.customerName"]');
+        await filterInput.fill('Carol Smith');
+        await expect(async () => {
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            expect(count).toBeLessThan(rowCountBefore);
+            const customers = await columnTexts(rows, customerColumn);
+            expect(customers.map((customer) => customer.trim())).toEqual(Array(count).fill('Carol Smith'));
+        }).toPass({ timeout: 8000 });
+
+        // No customer matches: Table.html.twig drops the table and renders its empty state.
+        await filterInput.fill('zzznomatch_e2e');
+        await expect(rows).toHaveCount(0);
+        await expect(page.locator('main').getByText('No entries yet')).toBeVisible();
     });
 
     // --- List columns ---
@@ -232,18 +249,40 @@ test.describe('Order resource', () => {
 
     test('edit wizard save returns to show or list page', async ({ page }) => {
         await page.goto('/admin/order');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
-        await page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first().click();
-        // Navigate through all wizard steps and save
-        while (await page.getByRole('button', { name: /next/i }).isVisible({ timeout: 2000 }).catch(() => false)) {
-            await page.getByRole('button', { name: /next/i }).click();
-        }
-        const saveBtn = page.getByRole('button', { name: /save|update/i }).first();
-        if (await saveBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-            await saveBtn.click();
-            // After save, redirected to show or list
-            await expect(page.locator('main').getByText(/order|customer|status/i).first()).toBeVisible({ timeout: 8000 });
-        }
+        const firstRow = orderRows(page).first();
+        await expect(firstRow).toBeVisible();
+        await firstRow.getByRole('link', { name: 'Edit', exact: true }).click();
+        await expect(page).toHaveURL(/\/admin\/order\/\d+\/edit/);
+
+        // OrderResource's three-step Wizard. Its controller is fetched lazily and only
+        // it sets aria-current, so reading the current step also proves it connected.
+        const wizard = page.locator('main [data-controller~="lumine-wizard"]');
+        await expect(wizard.locator('[data-lumine-wizard-target="button"]')).toHaveText([/customer/i, /information/i, /items/i]);
+        const currentStep = wizard.locator('[aria-current="step"]');
+        const next = wizard.getByRole('button', { name: 'Next', exact: true });
+        await expect(currentStep).toContainText('Customer');
+        await next.click();
+        await expect(currentStep).toContainText('Information');
+        await next.click();
+        await expect(currentStep).toContainText('Items');
+        await expect(next).toBeHidden();
+
+        // Save is only enabled on a dirty form (BKL-293's guard). Rewriting the unit
+        // price with a third decimal dirties it, and NumberType's scale of 2 stores
+        // the same value, so the fixture row keeps its data.
+        const unitPrice = wizard.locator('input[name="form[items][0][unitPrice]"]');
+        const rewrittenPrice = Number(await unitPrice.inputValue()).toFixed(3);
+        await unitPrice.fill(rewrittenPrice);
+        await expect(unitPrice).toHaveValue(rewrittenPrice);
+
+        const save = page.locator('main').getByRole('button', { name: 'Save', exact: true });
+        await expect(save).toBeVisible();
+        await save.click();
+
+        // The pathname, not the whole URL: the Edit link carries
+        // ?_redirect=/admin/order, so the edit page's own URL ends in "/admin/order".
+        await expect(page).toHaveURL((url) => /^\/admin\/order(\/\d+)?$/.test(url.pathname));
+        await expect(page.getByRole('alert').filter({ hasText: '"Orders" updated successfully.' })).toBeVisible();
     });
 
     // --- Table group switching ---
@@ -270,16 +309,14 @@ test.describe('Order resource', () => {
         // BEFORE: the unfiltered list must contain at least one non-Pending row,
         // otherwise "every row is Pending" below would hold trivially and prove nothing.
         await page.goto('/admin/order');
-        const statusColumn = await orderStatusColumnIndex(page);
+        const statusColumn = await orderColumnIndex(page, /^status$/i);
         expect(statusColumn, 'status column is missing from the order list').toBeGreaterThanOrEqual(0);
 
         await expect(async () => {
             const rows = orderRows(page);
             const count = await rows.count();
             expect(count).toBeGreaterThan(0);
-            const statuses = await Promise.all(
-                Array.from({ length: count }, (_, i) => rows.nth(i).locator(':scope > td').nth(statusColumn).innerText()),
-            );
+            const statuses = await columnTexts(rows, statusColumn);
             expect(
                 statuses.some((status) => !PENDING_STATUS_TEXT.test(status)),
                 'unfiltered list has no non-Pending row: the pending-only assertion below would be vacuous',
