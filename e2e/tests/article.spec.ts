@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickCreateAndWait } from '../clickCreateAndWait';
 
 test.describe('Article resource', () => {
     test('list renders with table tabs (All / Draft / Published / Archived)', async ({ page }) => {
@@ -196,10 +197,7 @@ test.describe('Article resource', () => {
         await expect(createContentTab).toBeVisible();
         await createContentTab.click();
         await page.locator('input[name*="[title]"]').fill(sourceTitle);
-        await Promise.all([
-            page.waitForURL((url) => !url.pathname.endsWith('/new')),
-            page.getByRole('button', { name: 'Create', exact: true }).click(),
-        ]);
+        await clickCreateAndWait(page);
 
         await page.goto('/admin/article');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
@@ -235,13 +233,7 @@ test.describe('Article resource', () => {
         await expect(contentTab).toBeVisible();
         await contentTab.click();
         await page.locator('input[name*="[title]"]').fill(title);
-        // The Create click and the navigation away from /new race (BKL-327): a
-        // goto fired before the request settles can land on the list before the
-        // record exists there.
-        await Promise.all([
-            page.waitForURL((url) => !url.pathname.endsWith('/new')),
-            page.getByRole('button', { name: 'Create', exact: true }).click(),
-        ]);
+        await clickCreateAndWait(page);
         // After create, navigate to list
         await page.goto('/admin/article');
         // Wait for list to load and find the created article row
