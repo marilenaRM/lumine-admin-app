@@ -77,17 +77,17 @@ test.describe('Access Control — LockedProduct', () => {
     });
 
     test('product-locked edit page is accessible for ROLE_SUPER_ADMIN and has no Delete or Show button', async ({ page }) => {
-        // Get a product ID from the regular product list (both share the Product entity)
+        // Get a product ID from the regular product list (both share the Product entity).
+        // The fixtures always seed products, so a missing edit link here is a real
+        // defect, not a legitimate absence — assert instead of skipping (BKL-327).
         await page.goto('/admin/product');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
         const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first();
+        await expect(editLink).toBeVisible();
         const href = await editLink.getAttribute('href') ?? '';
         const match = href.match(/\/product\/(\d+)\/edit/);
-        if (!match) {
-            test.skip(true, 'No product found to test edit with LockedProductResource');
-            return;
-        }
-        const id = match[1];
+        expect(match).not.toBeNull();
+        const id = match![1];
 
         await page.goto(`/admin/product-locked/${id}/edit`);
         // Edit is allowed for ROLE_SUPER_ADMIN by ProductAdminVoter

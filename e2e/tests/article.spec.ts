@@ -186,10 +186,28 @@ test.describe('Article resource', () => {
     // --- Edit ---
 
     test('edit article updates title reflected in list', async ({ page }) => {
+        // A dedicated article rather than "the first row": articleBuilder.spec.ts
+        // runs right after on the same fixture load, and editing a row neither
+        // test created would leave the other reading a title it did not expect
+        // (BKL-327).
+        const sourceTitle = `E2E Edit Source ${Date.now()}`;
+        await page.goto('/admin/article/new');
+        const createContentTab = page.getByRole('tab', { name: /content/i });
+        await expect(createContentTab).toBeVisible();
+        await createContentTab.click();
+        await page.locator('input[name*="[title]"]').fill(sourceTitle);
+        await Promise.all([
+            page.waitForURL((url) => !url.pathname.endsWith('/new')),
+            page.getByRole('button', { name: 'Create', exact: true }).click(),
+        ]);
+
         await page.goto('/admin/article');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
-        const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /^edit$/i });
-        await editLink.first().click();
+        const articleRow = page.locator('table tbody tr').filter({ hasText: sourceTitle }).first();
+        await expect(articleRow).toBeVisible({ timeout: 8000 });
+
+        const editLink = articleRow.getByRole('link', { name: /^edit$/i });
+        await editLink.click();
         await page.waitForURL(/\/admin\/article\/[^/]+\/edit/);
 
         // ArticleResource puts the title in its Content form tab: make it the active one
@@ -217,7 +235,13 @@ test.describe('Article resource', () => {
         await expect(contentTab).toBeVisible();
         await contentTab.click();
         await page.locator('input[name*="[title]"]').fill(title);
-        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        // The Create click and the navigation away from /new race (BKL-327): a
+        // goto fired before the request settles can land on the list before the
+        // record exists there.
+        await Promise.all([
+            page.waitForURL((url) => !url.pathname.endsWith('/new')),
+            page.getByRole('button', { name: 'Create', exact: true }).click(),
+        ]);
         // After create, navigate to list
         await page.goto('/admin/article');
         // Wait for list to load and find the created article row

@@ -125,7 +125,13 @@ test.describe('Category resource', () => {
 
         await page.goto('/admin/category/new');
         await page.locator('input[name*="[name]"]').fill(name);
-        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        // The Create click and the navigation away from /new race (BKL-327): a
+        // goto fired before the request settles can land on the list before the
+        // record exists there.
+        await Promise.all([
+            page.waitForURL((url) => !url.pathname.endsWith('/new')),
+            page.getByRole('button', { name: 'Create', exact: true }).click(),
+        ]);
 
         await page.goto('/admin/category');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
