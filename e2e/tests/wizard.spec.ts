@@ -37,6 +37,11 @@ test.describe('Wizard flow (OrderResource)', () => {
 
     test('step 2 shows both Back and Next buttons', async ({ page }) => {
         await page.goto('/admin/order/new');
+        // lumine-wizard is stimulusFetch: 'lazy': a click on Next before it connects fires no
+        // action (goNext is unbound yet) and the wizard silently stays on step 1. Its connect()
+        // runs #update() once, which hides prevBtn for step 0 — the only signal, from the
+        // controller's own code, that it is now listening.
+        await expect(page.locator('[data-lumine-wizard-target="prevBtn"]')).toBeHidden();
         await page.getByRole('button', { name: /next/i }).click();
         await expect(page.getByRole('button', { name: /back|previous/i })).toBeVisible({ timeout: 5000 });
         await expect(page.getByRole('button', { name: /next/i })).toBeVisible({ timeout: 5000 });
