@@ -30,15 +30,28 @@ async function recordDocumentNavigations(page: Page): Promise<NavigationLog> {
     );
 }
 
-/**
- * Clicks a plain data cell until lumine-row-link answers with a navigation to
- * the row's Show page. The controller is fetched lazily: a click landing before
- * it connects does nothing, which would also make "no navigation" meaningless.
- */
-async function expectRowLinkConnected(row: Locator, showUrl: string, takeNavigations: NavigationLog): Promise<void> {
+/** Clicks the row's plain data cell — the default action for {@link expectRowLinkConnected}. */
+async function clickPlainCell(row: Locator): Promise<void> {
     const cell = row.locator('td:not(:has(a, button, input, select, textarea, label))').first();
+    await cell.click();
+}
+
+/**
+ * Repeats `act` on the row until lumine-row-link answers with a navigation to
+ * the row's Show page. The controller is fetched lazily: a click or keypress
+ * landing before it connects does nothing, which would also make "no
+ * navigation" meaningless. Defaults to clicking a plain data cell; the
+ * keyboard navigation test (BKL-327) passes focus + Enter instead, since that
+ * is the action it needs to prove races the same way.
+ */
+async function expectRowLinkConnected(
+    row: Locator,
+    showUrl: string,
+    takeNavigations: NavigationLog,
+    act: (row: Locator) => Promise<void> = clickPlainCell,
+): Promise<void> {
     await expect(async () => {
-        await cell.click();
+        await act(row);
         expect(await takeNavigations()).toEqual([showUrl]);
     }).toPass({ timeout: 10_000 });
 }
@@ -53,11 +66,11 @@ test.describe('Row link — lumine-row-link controller', () => {
         const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
         expect(showUrl).toBeTruthy();
 
-        // Click on a plain data cell (not the checkbox cell or the action cell)
-        const cell = firstRow.locator('td:not(:has(a, button, input, select, textarea, label))').first();
-        await cell.click();
-        await page.waitForURL(showUrl!);
-        expect(page.url()).toContain(showUrl!);
+        // lumine-row-link is fetched lazily (BKL-327): a single click can land
+        // before it connects and do nothing, so retry through the connection
+        // instead of racing it.
+        const takeNavigations = await recordDocumentNavigations(page);
+        await expectRowLinkConnected(firstRow, showUrl!, takeNavigations);
     });
 
     test('clicking a data cell on /admin/article navigates to Show page', async ({ page }) => {
@@ -67,10 +80,8 @@ test.describe('Row link — lumine-row-link controller', () => {
         const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
         expect(showUrl).toBeTruthy();
 
-        const cell = firstRow.locator('td:not(:has(a, button, input, select, textarea, label))').first();
-        await cell.click();
-        await page.waitForURL(showUrl!);
-        expect(page.url()).toContain(showUrl!);
+        const takeNavigations = await recordDocumentNavigations(page);
+        await expectRowLinkConnected(firstRow, showUrl!, takeNavigations);
     });
 
     test('clicking a data cell on /admin/order navigates to Show page', async ({ page }) => {
@@ -80,10 +91,8 @@ test.describe('Row link — lumine-row-link controller', () => {
         const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
         expect(showUrl).toBeTruthy();
 
-        const cell = firstRow.locator('td:not(:has(a, button, input, select, textarea, label))').first();
-        await cell.click();
-        await page.waitForURL(showUrl!);
-        expect(page.url()).toContain(showUrl!);
+        const takeNavigations = await recordDocumentNavigations(page);
+        await expectRowLinkConnected(firstRow, showUrl!, takeNavigations);
     });
 
     // --- Guard: click on an action button must not trigger navigation ---
@@ -144,11 +153,13 @@ test.describe('Row link — lumine-row-link controller', () => {
         const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
         expect(showUrl).toBeTruthy();
 
-        // Focus the row directly and press Enter
-        await firstRow.focus();
-        await firstRow.press('Enter');
-        await page.waitForURL(showUrl!);
-        expect(page.url()).toContain(showUrl!);
+        // Same lazy-connect race as the click tests (BKL-327): retry focus + Enter
+        // until the controller answers instead of firing once.
+        const takeNavigations = await recordDocumentNavigations(page);
+        await expectRowLinkConnected(firstRow, showUrl!, takeNavigations, async (row) => {
+            await row.focus();
+            await row.press('Enter');
+        });
     });
 
     // --- Resource without Show: no lumine-row-link on rows ---

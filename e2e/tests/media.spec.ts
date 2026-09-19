@@ -204,6 +204,13 @@ test.describe('Media resource', () => {
 
         await page.waitForLoadState('networkidle');
 
+        // The controller redirects back to the resource list on both success and
+        // a recoverable bulk error; an unhandled failure leaves a different URL
+        // with no table at all (BKL-327) — an error page with the names simply
+        // absent must not pass this test.
+        await expect(page).toHaveURL((url) => url.pathname === '/admin/media');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
         for (const name of names) {
             await expect(page.getByText(name)).toHaveCount(0);
         }

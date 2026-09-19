@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { hrAuthStateFile } from '../paths';
+import { switchTableTab } from '../switchTableTab';
 
 /**
  * BKL-311 — `workdayStartTime` is the demo's only `TimeField`. The helpers below
@@ -40,20 +41,6 @@ async function searchEmployeeList(page: Page, term: string): Promise<void> {
     );
     await searchInput.fill(term);
     await liveUpdate;
-}
-
-/**
- * Clicks a table tab and waits for the new scope to land.
- *
- * switchTab() is a LiveAction, so the rows only change after a server
- * round-trip. aria-selected is rewritten by that same re-render, which makes it
- * an arrival signal rather than a delay — without it the next assertion can read
- * the previous tab's table and pass or fail on stale rows.
- */
-async function switchTableTab(page: Page, name: string): Promise<void> {
-    const tab = page.locator(`#tab-${name}`);
-    await tab.click();
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
 /**
