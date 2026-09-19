@@ -454,6 +454,7 @@ leave_request.field.end_date: Fin
 leave_request.field.reason: Motif
 leave_request.field.status: Statut
 leave_request.filter.status: Statut
+leave_request.notification.pending: 'La demande de congé #%id% de %employee% attend son approbation.'
 
 # Fonctionnalités démontrées (BKL-242)
 showcase.varied_fields: 'Types de champs variés'
