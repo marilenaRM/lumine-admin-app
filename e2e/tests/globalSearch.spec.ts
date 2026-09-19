@@ -39,19 +39,31 @@ test.describe('Global search', () => {
 
     test('shows Product result for "hub"', async ({ page }) => {
         await page.locator(SEARCH_INPUT).fill('hub');
-        await expect(page.getByText(/Hub USB-C/i).first()).toBeVisible({ timeout: DEBOUNCE_WAIT });
+        // Read from the results dropdown, not the whole page: the dashboard
+        // renders its own widgets outside it.
+        const dropdown = page.locator(RESULTS_DROPDOWN).first();
+        await expect(dropdown).toBeVisible({ timeout: DEBOUNCE_WAIT });
+        await expect(dropdown.getByText(/Hub USB-C/i).first()).toBeVisible({ timeout: DEBOUNCE_WAIT });
     });
 
     test('shows Article result for "hub"', async ({ page }) => {
         await page.locator(SEARCH_INPUT).fill('hub');
+        // Read from the results dropdown, not the whole page: the dashboard
+        // renders its own widgets outside it.
+        const dropdown = page.locator(RESULTS_DROPDOWN).first();
+        await expect(dropdown).toBeVisible({ timeout: DEBOUNCE_WAIT });
         // Article fixture title: "Nouveauté : Hub USB-C 10 ports disponible"
-        await expect(page.getByText(/Hub USB-C 10 ports/i).first()).toBeVisible({ timeout: DEBOUNCE_WAIT });
+        await expect(dropdown.getByText(/Hub USB-C 10 ports/i).first()).toBeVisible({ timeout: DEBOUNCE_WAIT });
     });
 
     test('shows User result for "alice"', async ({ page }) => {
         await page.locator(SEARCH_INPUT).fill('alice');
+        // Read from the results dropdown, not the whole page: the dashboard's
+        // recent-orders widget already shows "Alice Dupont" before any typing.
+        const dropdown = page.locator(RESULTS_DROPDOWN).first();
+        await expect(dropdown).toBeVisible({ timeout: DEBOUNCE_WAIT });
         // User fixture: Alice Dupont
-        await expect(page.getByText(/Alice Dupont/i).first()).toBeVisible({ timeout: DEBOUNCE_WAIT });
+        await expect(dropdown.getByText(/Alice Dupont/i).first()).toBeVisible({ timeout: DEBOUNCE_WAIT });
     });
 
     // --- Navigation ---
