@@ -62,11 +62,27 @@ test.describe('LeaveRequest resource', () => {
 
     test('Pending tab filters list to pending records', async ({ page }) => {
         await page.goto('/admin/leave-request');
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        await expect(pendingTab).toBeVisible();
-        await pendingTab.click();
-        // After switching tab, table still visible
-        await expect(page.locator('table')).toBeVisible();
+        const rows = page.locator('table tbody tr');
+
+        // Sophie Lambert's leave request is Approved in fixtures: it must leave
+        // the list on the Pending tab.
+        const lambertRow = rows.filter({ hasText: 'Lambert' });
+        await expect(lambertRow).toHaveCount(1);
+
+        await switchTableTab(page, 'pending');
+
+        // Load-bearing: the count of 0 below also holds for a row that was never
+        // in the table, so it only proves the Pending scope hid Lambert because
+        // the count of 1 above proved her present first.
+        await expect(lambertRow).toHaveCount(0);
+
+        await expect(async () => {
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) {
+                await expect(rows.nth(i)).toContainText(/pending/i);
+            }
+        }).toPass({ timeout: 8000 });
     });
 
     test('Pending tab has a badge with count', async ({ page }) => {
@@ -80,18 +96,50 @@ test.describe('LeaveRequest resource', () => {
 
     test('Approved tab filters list', async ({ page }) => {
         await page.goto('/admin/leave-request');
-        const approvedTab = page.getByRole('tab', { name: /approved/i });
-        await expect(approvedTab).toBeVisible();
-        await approvedTab.click();
-        await expect(page.locator('table')).toBeVisible();
+        const rows = page.locator('table tbody tr');
+
+        // Camille Moreau's leave request is Pending in fixtures: it must leave
+        // the list on the Approved tab.
+        const moreauRow = rows.filter({ hasText: 'Moreau' });
+        await expect(moreauRow).toHaveCount(1);
+
+        await switchTableTab(page, 'approved');
+
+        // Load-bearing: see the Pending tab test above for why this count of 0
+        // proves the scope hid Moreau rather than never having found her.
+        await expect(moreauRow).toHaveCount(0);
+
+        await expect(async () => {
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) {
+                await expect(rows.nth(i)).toContainText(/approved/i);
+            }
+        }).toPass({ timeout: 8000 });
     });
 
     test('Rejected tab filters list', async ({ page }) => {
         await page.goto('/admin/leave-request');
-        const rejectedTab = page.getByRole('tab', { name: /rejected/i });
-        await expect(rejectedTab).toBeVisible();
-        await rejectedTab.click();
-        await expect(page.locator('table')).toBeVisible();
+        const rows = page.locator('table tbody tr');
+
+        // Nicolas Blanc's leave request is Pending in fixtures: it must leave
+        // the list on the Rejected tab.
+        const blancRow = rows.filter({ hasText: 'Blanc' });
+        await expect(blancRow).toHaveCount(1);
+
+        await switchTableTab(page, 'rejected');
+
+        // Load-bearing: see the Pending tab test above for why this count of 0
+        // proves the scope hid Blanc rather than never having found him.
+        await expect(blancRow).toHaveCount(0);
+
+        await expect(async () => {
+            const count = await rows.count();
+            expect(count).toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) {
+                await expect(rows.nth(i)).toContainText(/rejected/i);
+            }
+        }).toPass({ timeout: 8000 });
     });
 
     // --- Filters ---
