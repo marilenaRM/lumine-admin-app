@@ -172,7 +172,12 @@ test.describe('Notifications — empty state', () => {
 });
 
 test.describe('Notifications — unread badge', () => {
+    // Needs an isolated session so the badge starts from a known state, for
+    // the reason given on 'Notifications — bell & panel structure'.
+    test.use({ storageState: { cookies: [], origins: [] } });
+
     test.beforeEach(async ({ page }) => {
+        await signIn(page, 'admin@example.com', 'admin');
         await page.goto('/admin');
     });
 
