@@ -138,6 +138,12 @@ test.describe('Note resource', () => {
         await expect(trashedRow).toBeVisible({ timeout: 8000 });
         await trashedRow.getByRole('button', { name: /restore/i }).click();
 
+        // Restore is a LiveAction: the row still carries the Restore button
+        // until the response morphs the DOM, whether or not the restore
+        // actually happened. "Show deleted" is inclusive of active rows too, so
+        // wait for the row to lose that button before leaving the view.
+        await expect(trashedRow.getByRole('button', { name: /restore/i })).toHaveCount(0, { timeout: 8000 });
+
         // After restore: uncheck "Show deleted" and note must be in main list
         await page.locator('[data-lumine-show-deleted] input[type="checkbox"]').uncheck();
         await expect(page.locator('table tbody tr').filter({ hasText: title }).first()).toBeVisible({ timeout: 8000 });
