@@ -25,7 +25,7 @@ use LumineAdmin\Resource\AbstractResource;
  * every form field value, conflicting with the existing Symfony Form component
  * flow and adding full page re-render overhead for each keystroke.
  */
-#[AsAdminResource(label: 'Quote', slug: 'quote', icon: 'document-text', order: 99)]
+#[AsAdminResource(label: 'resource.quote.label', slug: 'quote', icon: 'document-text', order: 99)]
 final class QuoteResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -45,7 +45,7 @@ final class QuoteResource extends AbstractResource
         return FieldCollection::make([
             ChoiceField::make('billingType')
                 ->setLabel('quote.field.billing_type')
-                ->setChoices(['Salary' => 'salary', 'Hourly' => 'hourly']),
+                ->setChoices(['quote.billing_type.salary' => 'salary', 'quote.billing_type.hourly' => 'hourly']),
 
             NumberField::make('monthlySalary')
                 ->setLabel('quote.field.monthly_salary')

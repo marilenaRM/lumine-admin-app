@@ -17,6 +17,9 @@ resource.note.label: 'Notes (deletedAt fallback)'
 resource.settings.label: Settings
 resource.media.label: Media
 resource.user.label: Users
+resource.article_builder.label: Builder Articles
+resource.quote.label: Quote
+resource.weather.label: Weather Forecasts
 
 # Product
 product.field.name: Name
@@ -161,6 +164,7 @@ note.field.content: Content
 # Dashboard
 dashboard.ecommerce.label: E-commerce
 dashboard.hr.label: 'Human Resources'
+dashboard.weather.label: Weather
 dashboard_page.ecommerce.title: E-commerce
 dashboard_page.ecommerce.subtitle: 'Sales, orders and product catalog tracking'
 dashboard_page.hr.title: 'Human Resources'
@@ -188,8 +192,13 @@ dashboard.widget.service_aware.subtext: Total of orders with "Delivered" status
 dashboard.chart.articles_by_month: Published articles by month
 dashboard.chart.articles_by_status: Articles by status
 dashboard.chart.products_in_stock: Products in stock
+dashboard.chart.products_in_stock.in_stock: In stock
+dashboard.chart.products_in_stock.out_of_stock: Out of stock
 dashboard.chart.orders_by_status: Orders by status
 dashboard.chart.user_roles: User Roles
+dashboard.chart.user_roles.admin: Admin
+dashboard.chart.user_roles.editor: Editor
+dashboard.chart.user_roles.viewer: Viewer
 dashboard.chart.weather_temperature_trend: 'Average max temperature by day'
 dashboard.chart.weather_temperature_by_city: 'Average max temperature by city'
 dashboard.chart.weather_conditions: 'Forecast conditions'
@@ -228,6 +237,8 @@ quote.field.days_requested: Days requested
 quote.field.tax_rate: 'Tax rate (%)'
 quote.field.amount: Amount
 quote.field.total_amount: Total amount
+quote.billing_type.salary: Salary
+quote.billing_type.hourly: Hourly
 
 # Navigation
 nav.group.catalog: Catalog
@@ -434,8 +445,8 @@ employee.field.department: Department
 employee.field.hire_date: 'Hire date'
 employee.field.salary: Salary
 employee.field.workday_start_time: 'Workday start time'
-employee.field.is_active: 'Is active'
-employee.filter.is_active: 'Is active'
+employee.field.is_active: Active
+employee.filter.is_active: Active
 employee.filter.department: Department
 
 # Leave Request

@@ -14,6 +14,10 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
  *
  * Lists sort id DESC, 15 per page, and other specs add rows: every list test
  * narrows the list (tab scope or live search) before reading a row.
+ *
+ * BKL-335: the stock and user-role pie charts hard-coded their slice labels
+ * ("En stock", "Admin"...) in both locales; AppDashboard now translates them like
+ * its status charts. English tells the stock chart apart, French the user-role one.
  */
 
 const ORDER_STATUSES_EN = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
@@ -59,6 +63,18 @@ async function expectEveryCellToRead(cells: Locator, label: string | RegExp): Pr
     for (const cell of all) {
         await expect(cell).toHaveText(label);
     }
+}
+
+/**
+ * Slice labels of the dashboard pie chart titled `title`: a pie chart carries no
+ * dataset label, so it is found by its widget title. Parsed rather than compared
+ * as a string: Twig's json_encode escapes non-ASCII characters.
+ */
+async function pieChartLabels(page: Page, title: string): Promise<string[]> {
+    const canvas = page.locator(`main p:text-is("${title}") + canvas`);
+    await expect(canvas).toBeAttached();
+
+    return JSON.parse((await canvas.getAttribute('data-chart-labels-value')) ?? 'null') as string[];
 }
 
 test.describe('Enum labels (BKL-319)', () => {
@@ -114,6 +130,13 @@ test.describe('Enum labels (BKL-319)', () => {
         // Sorted, because the chart keeps the query's order; an exact set also rules
         // out a French label next to the English ones.
         expect((JSON.parse(labels!) as string[]).sort()).toEqual(['Archived', 'Draft', 'Published']);
+    });
+
+    test('dashboard stock and user-role charts: slice labels are the English labels (BKL-335)', async ({ page }) => {
+        await page.goto('/admin');
+        // Before BKL-335 this chart read "En stock" / "Hors stock" in English too.
+        expect(await pieChartLabels(page, 'Products in stock')).toEqual(['In stock', 'Out of stock']);
+        expect(await pieChartLabels(page, 'User Roles')).toEqual(['Admin', 'Editor', 'Viewer']);
     });
 
     test('dashboard recent orders widget: status cells read English labels', async ({ page }) => {
@@ -204,6 +227,14 @@ test.describe('Enum labels (BKL-319)', () => {
                 await page.goto(`/admin/leave-request?tab=${tab}`);
                 await expectEveryCellToRead(await listColumnCells(page, /^statut\b/i), label);
             }
+        });
+
+        test('dashboard stock and user-role charts: slice labels are the French labels (BKL-335)', async ({ page }) => {
+            await switchToFrench(page);
+            await page.goto('/admin');
+            expect(await pieChartLabels(page, 'Produits en stock')).toEqual(['En stock', 'Hors stock']);
+            // Before BKL-335 this chart was titled "User Roles" and read "Admin", "Editor", "Viewer" in French too.
+            expect(await pieChartLabels(page, 'Rôles des utilisateurs')).toEqual(['Administrateur', 'Éditeur', 'Lecteur']);
         });
     });
 });

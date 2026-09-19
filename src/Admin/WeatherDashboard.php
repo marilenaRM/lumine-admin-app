@@ -13,7 +13,7 @@ use LumineAdmin\Navigation\NavigationDashboard;
 use LumineAdmin\Navigation\NavigationGroup;
 use LumineAdmin\Navigation\NavigationSeparator;
 
-#[AsDashboard(slug: 'weather', label: 'Weather', requiredRole: 'ROLE_ADMIN')]
+#[AsDashboard(slug: 'weather', label: 'dashboard.weather.label', requiredRole: 'ROLE_ADMIN')]
 final class WeatherDashboard extends AbstractDashboard
 {
     public function __construct(private readonly WeatherDataProvider $weatherDataProvider) {}

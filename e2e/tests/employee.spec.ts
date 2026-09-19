@@ -136,6 +136,13 @@ test.describe('Employee resource', () => {
         await expect(page.locator('table thead').getByText(/email/i).first()).toBeVisible();
     });
 
+    test('list heads the isActive column "Active", like the User resource (BKL-329)', async ({ page }) => {
+        await page.goto('/admin/employee');
+        // Exact header text, so the former "Is active" counts 0; a th, because the
+        // Active table tab carries the same word.
+        await expect(page.locator('main table thead th:text-is("Active")')).toHaveCount(1);
+    });
+
     test('list shows at least one employee row from fixtures', async ({ page }) => {
         await page.goto('/admin/employee');
         // Fixtures load employees; at least one row visible
@@ -244,8 +251,10 @@ test.describe('Employee resource', () => {
 
     test('filter panel renders isActive and department inputs', async ({ page }) => {
         await page.goto('/admin/employee');
-        // BooleanFilter for isActive — rendered as a combobox/select with "Any/Yes/No"
-        await expect(page.getByText(/is active/i).first()).toBeVisible();
+        // BKL-329: the isActive filter reads "Active", like the User resource. Its own
+        // label and the exact text: page-wide, "Active" also names a table tab and a
+        // column header, and the former "Is active" must not pass.
+        await expect(page.locator('main div:has(> select[data-model$="filters.isActive"]) > label')).toHaveText('Active');
         // EntityFilter for department — rendered as a combobox/select
         await expect(page.getByText(/department/i).first()).toBeVisible();
     });

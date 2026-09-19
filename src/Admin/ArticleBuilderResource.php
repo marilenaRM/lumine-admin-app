@@ -16,7 +16,7 @@ use LumineAdmin\Field\FieldCollection;
 use LumineAdmin\Field\TextField;
 use LumineAdmin\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Builder Articles', slug: 'article-builder')]
+#[AsAdminResource(label: 'resource.article_builder.label', slug: 'article-builder')]
 final class ArticleBuilderResource extends AbstractResource
 {
     public function getEntityClass(): string
