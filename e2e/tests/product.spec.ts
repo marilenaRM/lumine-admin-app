@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectEveryRowToMatch } from '../expectEveryRow';
 
 /** Position of the Price column, resolved from the header so the assertion survives column reordering. */
 async function priceColumnIndex(page: Page): Promise<number> {
@@ -119,10 +120,14 @@ test.describe('Product resource', () => {
         await page.goto('/admin/product');
         const rows = page.locator('table tbody tr');
 
-        // 10 of the 24 fixture products cost more than 100 (e.g. "Station
-        // d'accueil Thunderbolt" at 249.00, src/DataFixtures/AppFixtures.php)
-        // and it must leave the list once price_max = 100 is applied.
-        const expensiveRow = rows.filter({ hasText: "Station d'accueil Thunderbolt" });
+        // 10 of the 24 fixture products cost more than 100 (e.g. "Routeur
+        // Wi-Fi 6" at 129.90, src/DataFixtures/AppFixtures.php, id 21) and it
+        // must leave the list once price_max = 100 is applied. Picked over
+        // the pricier "Station d'accueil Thunderbolt" (id 12): with no sort
+        // applied the list is newest-first by id, so id 21 sits at rank 4 on
+        // the first page instead of rank 13, clear of the 15-row page size
+        // when an earlier spec creates a product.
+        const expensiveRow = rows.filter({ hasText: 'Routeur Wi-Fi 6' });
         await expect(expensiveRow).toHaveCount(1);
 
         // The filter panel body ships collapsed (class="hidden"); expand it first.
@@ -138,14 +143,10 @@ test.describe('Product resource', () => {
         await expect(expensiveRow).toHaveCount(0, { timeout: 8000 });
 
         const columnIndex = await priceColumnIndex(page);
-        await expect(async () => {
-            const count = await rows.count();
-            expect(count).toBeGreaterThan(0);
-            for (let i = 0; i < count; i++) {
-                const price = parsePriceCell(await rows.nth(i).locator('td').nth(columnIndex).innerText());
-                expect(price).toBeLessThanOrEqual(100);
-            }
-        }).toPass({ timeout: 8000 });
+        await expectEveryRowToMatch(rows, async (row) => {
+            const price = parsePriceCell(await row.locator('td').nth(columnIndex).innerText());
+            expect(price).toBeLessThanOrEqual(100);
+        });
     });
 
     // --- DateRange filter ---

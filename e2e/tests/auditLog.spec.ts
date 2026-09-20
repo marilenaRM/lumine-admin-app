@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectEveryRowToMatch } from '../expectEveryRow';
 
 test.describe('AuditLog resource', () => {
     // --- List ---
@@ -210,13 +211,7 @@ test.describe('AuditLog resource', () => {
 
         // The filter really applied: every remaining row matches the term on one
         // of the searchable, displayed columns (resource, entityClass, user).
-        await expect(async () => {
-            const rowCount = await rows.count();
-            expect(rowCount).toBeGreaterThan(0);
-            for (let i = 0; i < rowCount; i++) {
-                await expect(rows.nth(i)).toContainText('note', { ignoreCase: true });
-            }
-        }).toPass({ timeout: 8000 });
+        await expectEveryRowToMatch(rows, (row) => expect(row).toContainText('note', { ignoreCase: true }));
     });
 
     // --- Row link ---
