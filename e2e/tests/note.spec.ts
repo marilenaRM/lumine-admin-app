@@ -136,16 +136,16 @@ test.describe('Note resource', () => {
         await page.locator('[data-lumine-show-deleted] input[type="checkbox"]').check();
         const trashedRow = page.locator('table tbody tr').filter({ hasText: title }).first();
         await expect(trashedRow).toBeVisible({ timeout: 8000 });
+
+        // Restore is a plain <form method="post"> submit under Turbo Drive: it
+        // redirects to the main list (showDeleted unset) and flashes
+        // flash.restored there, so that flash is the signal a restore happened.
+        const restoredFlash = page.getByRole('alert').filter({ hasText: 'Entry restored successfully.' });
+        await expect(restoredFlash).toHaveCount(0);
         await trashedRow.getByRole('button', { name: /restore/i }).click();
+        await expect(restoredFlash).toBeVisible({ timeout: 8000 });
 
-        // Restore is a LiveAction: the row still carries the Restore button
-        // until the response morphs the DOM, whether or not the restore
-        // actually happened. "Show deleted" is inclusive of active rows too, so
-        // wait for the row to lose that button before leaving the view.
-        await expect(trashedRow.getByRole('button', { name: /restore/i })).toHaveCount(0, { timeout: 8000 });
-
-        // After restore: uncheck "Show deleted" and note must be in main list
-        await page.locator('[data-lumine-show-deleted] input[type="checkbox"]').uncheck();
+        // The redirect lands on the main list; note must be visible there
         await expect(page.locator('table tbody tr').filter({ hasText: title }).first()).toBeVisible({ timeout: 8000 });
     });
 });
