@@ -42,6 +42,23 @@ async function resolveSettings(page: Page): Promise<SettingsPaths> {
     return cachedPaths;
 }
 
+/**
+ * The edit URL carries `_redirect=<list>` in its own query string, and edit()
+ * redirects there on save. A bare waitForLoadState('networkidle') right after
+ * click() can resolve on the pre-submit document — already idle — before the
+ * POST has even started, letting a subsequent goto() race an update that has
+ * not landed yet. Waiting for the URL to actually reach the list is the real
+ * signal, and under throttling it also protects a restore save from racing
+ * the next test's goto(edit): a bare networkidle can return before the
+ * restore POST lands, so the next test's edit form still shows the old value.
+ */
+async function saveAndWaitForList(page: Page): Promise<void> {
+    await Promise.all([
+        page.waitForURL((url) => url.pathname === SETTINGS_LIST),
+        page.getByRole('button', { name: 'Save', exact: true }).click(),
+    ]);
+}
+
 test.describe('Settings resource — singleton', () => {
     // ─── List ────────────────────────────────────────────────────────────────
 
@@ -166,8 +183,7 @@ test.describe('Settings resource — singleton', () => {
             el.dispatchEvent(new Event('change', { bubbles: true }));
         }, '#c0392b');
 
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
-        await page.waitForLoadState('networkidle');
+        await saveAndWaitForList(page);
 
         // After save we land on the list; navigate to show to verify
         await page.goto(show);
@@ -183,8 +199,7 @@ test.describe('Settings resource — singleton', () => {
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
         });
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
-        await page.waitForLoadState('networkidle');
+        await saveAndWaitForList(page);
     });
 
     // ─── Edit — save RangeField ───────────────────────────────────────────────
@@ -203,8 +218,7 @@ test.describe('Settings resource — singleton', () => {
             el.dispatchEvent(new Event('change', { bubbles: true }));
         });
 
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
-        await page.waitForLoadState('networkidle');
+        await saveAndWaitForList(page);
 
         // Verify on show page
         await page.goto(show);
@@ -222,8 +236,7 @@ test.describe('Settings resource — singleton', () => {
             },
             originalValue,
         );
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
-        await page.waitForLoadState('networkidle');
+        await saveAndWaitForList(page);
     });
 
     // ─── Edit — save KeyValueField (JSON textarea) ────────────────────────────
@@ -239,8 +252,7 @@ test.describe('Settings resource — singleton', () => {
         const updated = { ...current, e2e_key: 'e2e_value' };
 
         await metaTextarea.fill(JSON.stringify(updated, null, 4));
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
-        await page.waitForLoadState('networkidle');
+        await saveAndWaitForList(page);
 
         // Verify on show page
         await page.goto(show);
@@ -253,8 +265,7 @@ test.describe('Settings resource — singleton', () => {
         const restore = page.locator('textarea[name="form[metadata]"]');
         delete current.e2e_key;
         await restore.fill(JSON.stringify(current, null, 4));
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
-        await page.waitForLoadState('networkidle');
+        await saveAndWaitForList(page);
     });
 
     // ─── No New route ─────────────────────────────────────────────────────────

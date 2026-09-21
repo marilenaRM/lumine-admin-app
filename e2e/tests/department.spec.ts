@@ -130,7 +130,13 @@ test.describe('Department resource', () => {
         await page.goto('/admin/department/new');
         await page.locator('input[name*="[code]"]').fill(code);
         await page.locator('input[name*="[name]"]').fill(name);
-        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        // Wait for the post-create redirect (show or list, depending on configuration)
+        // before navigating away: a bare goto() right after click() can beat the create
+        // form's own navigation to the list, landing before the row exists there.
+        await Promise.all([
+            page.waitForURL((url) => !url.pathname.endsWith('/new')),
+            page.getByRole('button', { name: 'Create', exact: true }).click(),
+        ]);
 
         await page.goto('/admin/department');
         await expect(page.locator('table tbody tr').first()).toBeVisible();
