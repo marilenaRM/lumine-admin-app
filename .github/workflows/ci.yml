@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lumine-admin-app
+    steps:
+      - name: Check out the demo application
+        uses: actions/checkout@v4
+        with:
+          path: lumine-admin-app
+
+      # The bundle repository is private: README.md, section "PHP tests and
+      # continuous integration", explains the deploy key this step needs.
+      - name: Check out the bundle next to it
+        uses: actions/checkout@v4
+        with:
+          repository: marilenaRM/lumine-admin-bundle
+          ssh-key: ${{ secrets.LUMINE_ADMIN_BUNDLE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: lumine-admin-bundle
+
+      - name: Build the PHP image
+        run: docker compose build php
+
+      - name: Install the Composer dependencies
+        env:
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+        run: docker compose run --rm --no-deps -e COMPOSER_AUTH php composer install --no-interaction --no-progress --no-scripts
+
+      - name: Run PHPUnit
+        run: docker compose run --rm --no-deps php vendor/bin/phpunit

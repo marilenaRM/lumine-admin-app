@@ -72,6 +72,7 @@ otherwise.
 | `make cc`             | Clear the Symfony cache                                        |
 | `make sh`             | Open a shell in the PHP container                              |
 | `make logs`           | Follow the container logs                                      |
+| `make test`           | Run the PHPUnit suite                                          |
 | `make help`           | List every target                                              |
 
 Do not use `make install` to restart the application: it rebuilds the images
@@ -103,9 +104,36 @@ effect after `make tailwind` (or while `make tailwind-watch` runs).
 | `e2e/`                                           | Playwright suite                                               |
 | [`docs/demo-coverage.md`](docs/demo-coverage.md) | Which bundle capability is demonstrated where                  |
 
-The PHPUnit suite lives in the bundle: this repository has no PHP tests, only
-the Playwright suite below. Should PHP tests appear, the `test` environment
-already targets its own `app_test` database, which `make test-db` creates.
+## PHP tests and continuous integration
+
+`tests/` holds this repository's PHPUnit suite. Today it checks one thing:
+`tests/Unit/Infra/DocumentedAdminClassesTest.php` fails when a class under
+`src/Admin/` is named nowhere in [`docs/demo-coverage.md`](docs/demo-coverage.md).
+It checks names only, not that a row is true.
+
+Run it with `make test`. The `test` environment targets its own `app_test`
+database, which `make test-db` creates.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs this suite, not the
+end-to-end suite, on every push to `main` and every pull request against
+`main`. It checks out the bundle's `main` branch next to this repository.
+Because the bundle repository is private, that checkout needs a read-only
+deploy key, set up once:
+
+1. Generate the key pair:
+   `ssh-keygen -t ed25519 -N '' -C lumine-admin-app-ci -f lumine-admin-app-ci`.
+2. In `lumine-admin-bundle`, open **Settings → Deploy keys → Add deploy key**,
+   paste the content of `lumine-admin-app-ci.pub` and leave **Allow write
+   access** unticked.
+3. In `lumine-admin-app`, open **Settings → Secrets and variables → Actions →
+   New repository secret**, name it `LUMINE_ADMIN_BUNDLE_DEPLOY_KEY` and paste
+   the content of `lumine-admin-app-ci` (the private key) as its value.
+4. Delete both files.
+
+Until that secret exists, the job fails at its bundle checkout step. Pull
+requests from forks never receive the secret, but anyone who can push a branch
+to this repository can change the workflow to read the key: it gives them read
+access to the bundle repository.
 
 ## End-to-end tests (Playwright)
 
@@ -184,10 +212,12 @@ Delete them from inside the container (`make sh`), or with `sudo`.
 - Work on a branch and write [Conventional Commits](https://www.conventionalcommits.org/)
   that name the backlog item, for example
   `feat(demo): Employee tabs show a description on the form and the show page (BKL-318)`.
-- This repository has no CI, so run the end-to-end suite on your own stack
-  before opening a pull request.
+- CI runs the PHPUnit suite only (see
+  [PHP tests and continuous integration](#php-tests-and-continuous-integration)),
+  so run the end-to-end suite on your own stack before opening a pull request.
 - When your change adds or moves the demo of a bundle capability, update
-  [`docs/demo-coverage.md`](docs/demo-coverage.md).
+  [`docs/demo-coverage.md`](docs/demo-coverage.md). `make test` fails when a
+  class under `src/Admin/` is named nowhere on it.
 - Coding standards, translations and the bundle's own tests are described in
   the bundle's
   [CONTRIBUTING.md](https://github.com/marilenaRM/lumine-admin-bundle/blob/main/CONTRIBUTING.md).
