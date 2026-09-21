@@ -247,6 +247,57 @@ test.describe('Order resource', () => {
         await expect(page.locator('[data-controller*="wizard"]').first()).toBeVisible();
     });
 
+    test('an untouched edit wizard keeps Save disabled across step changes', async ({ page }) => {
+        await page.goto('/admin/order');
+        const firstRow = orderRows(page).first();
+        await expect(firstRow).toBeVisible();
+        await firstRow.getByRole('link', { name: 'Edit', exact: true }).click();
+        await expect(page).toHaveURL(/\/admin\/order\/\d+\/edit/);
+
+        // Both guards have connected: each sets its ready marker at the end of
+        // connect(), and lumine-form-guard is fetched lazily.
+        const guardedForm = page.locator('main form[data-lumine-dirty-form-ready][data-lumine-form-guard-ready]');
+        await expect(guardedForm).toBeAttached();
+
+        const wizard = page.locator('main [data-controller~="lumine-wizard"]');
+        await expect(wizard.locator('[data-lumine-wizard-target="button"]')).toHaveText([/customer/i, /information/i, /items/i]);
+        const currentStep = wizard.locator('[aria-current="step"]');
+        const next = wizard.getByRole('button', { name: 'Next', exact: true });
+        const save = page.locator('main').getByRole('button', { name: 'Save', exact: true });
+        await expect(currentStep).toContainText('Customer');
+        // Nothing has been touched: lumine-dirty-form vetoes Save.
+        await expect(save).toBeDisabled();
+
+        // Count the snapshots Turbo takes from here on. A step change writes
+        // location.hash, and Turbo answers that history entry by caching the page
+        // while it stays on screen: the trigger of BKL-333. Counting it keeps this
+        // test from passing for the wrong reason if a step change stops doing so.
+        await page.evaluate(() => {
+            const counter = window as unknown as { lumineBeforeCacheCount: number };
+            counter.lumineBeforeCacheCount = 0;
+            document.addEventListener('turbo:before-cache', () => {
+                counter.lumineBeforeCacheCount++;
+            });
+        });
+        const beforeCacheCount = () =>
+            page.evaluate(() => (window as unknown as { lumineBeforeCacheCount: number }).lumineBeforeCacheCount);
+        const noCacheMessage = 'a step change no longer makes Turbo cache the page: this test no longer exercises BKL-333';
+
+        await next.click();
+        await expect(currentStep).toContainText('Information');
+        await expect(page).toHaveURL(/#lumine-wizard-.+-1$/);
+        await expect.poll(beforeCacheCount, { message: noCacheMessage }).toBe(1);
+        await expect(save).toBeDisabled();
+        await expect(save).toHaveAttribute('aria-disabled', 'true');
+        await expect(guardedForm).toBeAttached();
+
+        await next.click();
+        await expect(currentStep).toContainText('Items');
+        await expect.poll(beforeCacheCount, { message: noCacheMessage }).toBe(2);
+        await expect(save).toBeDisabled();
+        await expect(guardedForm).toBeAttached();
+    });
+
     test('edit wizard save returns to show or list page', async ({ page }) => {
         await page.goto('/admin/order');
         const firstRow = orderRows(page).first();
