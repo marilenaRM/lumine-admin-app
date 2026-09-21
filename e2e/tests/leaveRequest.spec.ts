@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { signIn } from '../signIn';
 
 /**
  * Clicks a table tab and waits for the new scope to land.
@@ -395,5 +396,38 @@ test.describe('LeaveRequest resource', () => {
         // visibleWhen hides Approve button when status == Approved:
         // no "Approve" button should appear in any row of the approved tab
         await expect(page.getByRole('button', { name: /^approve$/i })).toHaveCount(0);
+    });
+});
+
+test.describe('LeaveRequest — AfterCreate listener (BKL-310)', () => {
+    /**
+     * App\EventSubscriber\LeaveRequestNotifier listens to the bundle's
+     * AfterCreate event. Notifications live in the server-side session, and every
+     * chromium spec shares the admin session (auth.setup.ts), which the pending
+     * creations above already filled: this test signs in to a session of its own.
+     */
+    test('creating a pending leave request pushes one bell notification, an approved one none', async ({ browser }) => {
+        const ctx = await browser.newContext({ storageState: undefined });
+        try {
+            const page = await ctx.newPage();
+            await signIn(page, 'admin@example.com', 'admin');
+            const notifications = page.locator('[data-controller~="lumine-notifications"]');
+            const badge = notifications.locator('[data-lumine-notifications-target="badge"]');
+            const items = notifications.locator('[data-lumine-notifications-target="item"]');
+            // Fresh session: no notification yet.
+            await expect(badge).toBeHidden();
+            await expect(items).toHaveCount(0);
+
+            await createLeaveRequest(page, 'approved');
+            const pendingId = await createLeaveRequest(page, 'pending');
+
+            // Two creations, one notification: the listener fired for the pending
+            // request and its status guard skipped the approved one.
+            await expect(badge).toHaveText('1');
+            await expect(items).toHaveCount(1);
+            await expect(items.first()).toContainText(`Leave request #${pendingId} from `);
+        } finally {
+            await ctx.close();
+        }
     });
 });

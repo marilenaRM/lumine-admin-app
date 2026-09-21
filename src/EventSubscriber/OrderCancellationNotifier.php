@@ -15,14 +15,20 @@ use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
 /**
  * Pushes a notification when an order transitions to the cancelled status.
  *
- * Demonstrates BKL-260: `OrderResource::cancelOrder` (a ModalAction) only
- * receives `($record, $data, DataProviderInterface $dataProvider)` in its
- * `before()`/`after()` hooks — DataProviderInterface is ORM-agnostic by
- * design and has no route to application services such as
- * NotificationService. Listening on the Doctrine `preUpdate` event instead
- * reaches the fully-wired container and reliably catches every status
- * transition to `Cancelled`, regardless of which action or code path
- * triggered it.
+ * BKL-260. An admin cancels an order either with the `cancelOrder` ModalAction
+ * of OrderResource or through the status field of the order edit form. Only a
+ * Doctrine `preUpdate` listener sees that transition on both paths:
+ * - the ModalAction write dispatches none of the bundle's `LumineAdmin\Event\*`
+ *   events, which cover the single-record create, edit, delete and replicate
+ *   actions only;
+ * - on the edit form, `BeforeUpdate` is dispatched once the submitted values
+ *   are already on the entity, so no bundle event carries the previous status;
+ * - the ModalAction `before()`/`after()` hooks could reach NotificationService
+ *   (OrderResource is an autowired service and its hooks already call
+ *   `$this->logger`), but they only run on the ModalAction path.
+ * The `preUpdate` changeset holds the old and the new status on either path.
+ * LeaveRequestNotifier shows a bundle event consumed by an application
+ * listener (BKL-310).
  */
 #[AsDoctrineListener(event: Events::preUpdate)]
 final class OrderCancellationNotifier

@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { signIn } from '../signIn';
 
 const BELL = '[data-lumine-notifications-target="trigger"]';
 const PANEL = '[data-lumine-notifications-target="panel"]';
@@ -80,7 +81,14 @@ async function setUnreadCount(page: Page, count: number): Promise<void> {
 }
 
 test.describe('Notifications — bell & panel structure', () => {
+    // These tests read the real notification state of the session. Every
+    // chromium spec replays the same admin session (auth.setup.ts), which
+    // earlier specs fill with real notifications (leaveRequest.spec.ts creates
+    // pending leave requests, BKL-310), so this describe signs in to its own.
+    test.use({ storageState: { cookies: [], origins: [] } });
+
     test.beforeEach(async ({ page }) => {
+        await signIn(page, 'admin@example.com', 'admin');
         await page.goto('/admin');
     });
 
@@ -133,7 +141,12 @@ test.describe('Notifications — panel toggle', () => {
 });
 
 test.describe('Notifications — empty state', () => {
+    // Needs a session without notifications: signs in to its own, for the
+    // reason given on 'Notifications — bell & panel structure'.
+    test.use({ storageState: { cookies: [], origins: [] } });
+
     test.beforeEach(async ({ page }) => {
+        await signIn(page, 'admin@example.com', 'admin');
         await page.goto('/admin');
     });
 
@@ -159,7 +172,12 @@ test.describe('Notifications — empty state', () => {
 });
 
 test.describe('Notifications — unread badge', () => {
+    // Needs an isolated session so the badge starts from a known state, for
+    // the reason given on 'Notifications — bell & panel structure'.
+    test.use({ storageState: { cookies: [], origins: [] } });
+
     test.beforeEach(async ({ page }) => {
+        await signIn(page, 'admin@example.com', 'admin');
         await page.goto('/admin');
     });
 

@@ -453,6 +453,7 @@ leave_request.field.end_date: 'End date'
 leave_request.field.reason: Reason
 leave_request.field.status: Status
 leave_request.filter.status: Status
+leave_request.notification.pending: 'Leave request #%id% from %employee% awaits approval.'
 
 # Showcased features (BKL-242)
 showcase.varied_fields: 'Varied field types'
