@@ -1,20 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { signIn } from '../signIn';
-
-/**
- * Clicks a table tab and waits for the new scope to land.
- *
- * switchTab() is a LiveAction, so the rows only change after a server
- * round-trip. aria-selected is rewritten by that same re-render (no tab is
- * selected on first load), which makes it an arrival signal rather than a
- * delay. Same helper as employee.spec.ts.
- */
-async function switchTableTab(page: Page, name: string): Promise<void> {
-    const tab = page.locator(`#tab-${name}`);
-    await expect(tab).toBeVisible();
-    await tab.click();
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-}
+import { switchTableTab } from '../switchTableTab';
 
 /**
  * Creates a leave request through the real create form and returns its id.

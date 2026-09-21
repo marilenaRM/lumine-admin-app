@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { clickCreateAndWait } from '../clickCreateAndWait';
 
 test.describe('Category resource', () => {
     // --- List ---
@@ -125,7 +126,7 @@ test.describe('Category resource', () => {
 
         await page.goto('/admin/category/new');
         await page.locator('input[name*="[name]"]').fill(name);
-        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        await clickCreateAndWait(page);
 
         await page.goto('/admin/category');
         await expect(page.locator('table tbody tr').first()).toBeVisible();

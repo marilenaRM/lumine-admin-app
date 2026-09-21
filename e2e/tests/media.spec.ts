@@ -200,9 +200,20 @@ test.describe('Media resource', () => {
         // BulkDeleteAction declares no confirmation prompt: its button submits the
         // bulk form directly (a prompting action renders type="button" and a modal)
         await expect(bulkDeleteBtn).toHaveAttribute('type', 'submit');
+
+        const successFlash = page.getByRole('alert').filter({ hasText: 'Bulk action completed successfully.' });
+        await expect(successFlash).toBeHidden();
+
         await bulkDeleteBtn.click();
 
         await page.waitForLoadState('networkidle');
+
+        // Turbo Drive renders a bulk 5xx in place at the same /admin/media URL, so
+        // a URL assertion alone is true before the click, after a success and
+        // after an error (BKL-327); the success flash and the emptied table are
+        // what turn an error page red.
+        await expect(successFlash).toBeVisible();
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
 
         for (const name of names) {
             await expect(page.getByText(name)).toHaveCount(0);
