@@ -1,4 +1,23 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+// AppFixtures seeds these tags with positions 1 to 5, in this order.
+const FIXTURE_TAGS = ['Nouveau', 'Promo', 'Pro', 'Gaming', 'Bureautique'];
+
+/**
+ * Fixture tag names in displayed order: every list cell whose whole text is a
+ * fixture name. Tags created by other tests are ignored.
+ */
+async function fixtureTagOrder(page: Page): Promise<string[]> {
+    return page.locator('table tbody tr').evaluateAll(
+        (rows, names) =>
+            rows.flatMap((row) =>
+                Array.from(row.querySelectorAll('td'), (cell) => cell.textContent?.trim() ?? '').filter((text) =>
+                    names.includes(text),
+                ),
+            ),
+        FIXTURE_TAGS,
+    );
+}
 
 test.describe('Tag resource', () => {
     // --- List ---
@@ -121,22 +140,34 @@ test.describe('Tag resource', () => {
         await expect(firstRow).toHaveAttribute('draggable', 'true', { timeout: 5000 });
     });
 
-    test('dragging first row onto second row does not throw a JS error', async ({ page }) => {
+    test('dragging a tag persists the new order after a reload', async ({ page }) => {
         const errors: string[] = [];
         page.on('pageerror', (err) => errors.push(err.message));
 
         await page.goto('/admin/tag');
-        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        // Before the drag: the fixture positions. A bundle that ignores the
+        // undeclared reorder field lists them in id DESC instead:
+        // Bureautique, Gaming, Pro, Promo, Nouveau.
+        await expect
+            .poll(() => fixtureTagOrder(page))
+            .toEqual(['Nouveau', 'Promo', 'Pro', 'Gaming', 'Bureautique']);
 
         const rows = page.locator('[data-lumine-reorder-target="row"]');
-        // Fixtures seed five tags: fewer than two reorder targets means the
-        // markup regressed, which must be red rather than silently skipped.
-        const src = rows.nth(0);
-        const dst = rows.nth(1);
-        await expect(dst).toBeVisible();
+        const src = rows.filter({ has: page.getByText('Nouveau', { exact: true }) });
+        const dst = rows.filter({ has: page.getByText('Pro', { exact: true }) });
+        await expect(src).toHaveCount(1);
+        await expect(dst).toHaveCount(1);
         // draggable=true is written only by the lumine-reorder controller
-        // (rowTargetConnected) — a verified "controller connected" signal.
+        // (rowTargetConnected), a verified "controller connected" signal.
         await expect(src).toHaveAttribute('draggable', 'true', { timeout: 5000 });
+
+        // With enough rows above the fixtures, dst sits below the fold: dragTo()
+        // would scroll it into view *after* already pressing down on src, and
+        // that mid-drag scroll silently moves src out from under the pointer,
+        // dragging whatever row slides into its place instead (verified via
+        // bounding-box logging). Scrolling dst into view first — src and dst
+        // are always one row apart — keeps both rows still for the whole drag.
+        await dst.scrollIntoViewIfNeeded();
 
         const persist = page.waitForResponse(
             (response) => response.request().method() === 'POST' && response.url().includes('/admin/tag/reorder'),
@@ -145,6 +176,13 @@ test.describe('Tag resource', () => {
         await src.dragTo(dst);
         const response = await persist;
         expect(response.ok()).toBeTruthy();
+
+        // Dropped on a row below it, Nouveau lands right after Pro. After a
+        // reload, the list must read the saved positions back.
+        await page.reload();
+        await expect
+            .poll(() => fixtureTagOrder(page))
+            .toEqual(['Promo', 'Pro', 'Nouveau', 'Gaming', 'Bureautique']);
 
         expect(errors).toHaveLength(0);
     });
