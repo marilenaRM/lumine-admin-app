@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build up down restart install vendor-install cc fixtures schema schema-update test-db sh logs php composer tailwind tailwind-watch e2e
+.PHONY: help build up down restart install vendor-install cc fixtures schema schema-update test-db sh logs php composer tailwind tailwind-watch test e2e
 
 COMPOSE = docker compose
 PHP     = $(COMPOSE) exec -T php
@@ -82,6 +82,9 @@ php: ## Exécute une commande PHP (ex: make php CMD="php -v")
 
 composer: ## Exécute composer (ex: make composer CMD="require foo/bar")
 	$(PHP) composer $(CMD)
+
+test: ## Lance la suite PHPUnit (dont le garde-fou de docs/demo-coverage.md)
+	$(PHP) vendor/bin/phpunit
 
 e2e: ## Lance la suite E2E Playwright sur l'hôte (l'app doit tourner)
 	npm run test:e2e
