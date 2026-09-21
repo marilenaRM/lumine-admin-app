@@ -53,7 +53,7 @@ final class DocumentedAdminClassesTest extends TestCase
     {
         $names = [];
         $files = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::FOLLOW_SYMLINKS),
         );
 
         /** @var \SplFileInfo $file */

@@ -130,7 +130,10 @@ deploy key, set up once:
    the content of `lumine-admin-app-ci` (the private key) as its value.
 4. Delete both files.
 
-Until that secret exists, the job fails at its bundle checkout step.
+Until that secret exists, the job fails at its bundle checkout step. Pull
+requests from forks never receive the secret, but anyone who can push a branch
+to this repository can change the workflow to read the key: it gives them read
+access to the bundle repository.
 
 ## End-to-end tests (Playwright)
 
