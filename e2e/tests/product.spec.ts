@@ -1,4 +1,34 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { expectEveryRowToMatch } from '../expectEveryRow';
+
+/** Position of the Price column, resolved from the header so the assertion survives column reordering. */
+async function priceColumnIndex(page: Page): Promise<number> {
+    const headers = page.locator('table thead th');
+    const count = await headers.count();
+    for (let i = 0; i < count; i++) {
+        if (/^price$/i.test((await headers.nth(i).innerText()).trim())) {
+            return i;
+        }
+    }
+    throw new Error('Price column header not found');
+}
+
+/**
+ * Reads the current price from a Price cell's text.
+ *
+ * ProductPriceField (src/Admin/Field/ProductPriceField.php) renders a
+ * discounted row as "<old price>\n-<percent>%\n<current price>" and a
+ * non-discounted one as just "<price>" — the filter runs against the current
+ * (post-discount) price, always the last comma-decimal number in the cell.
+ */
+function parsePriceCell(cellText: string): number {
+    const matches = [...cellText.matchAll(/([\d\s\u00A0]+),(\d{2})/g)];
+    const last = matches.at(-1);
+    if (!last) {
+        throw new Error(`No price found in cell text: ${cellText}`);
+    }
+    return parseFloat(`${last[1].replace(/\D/g, '')}.${last[2]}`);
+}
 
 test.describe('Product resource', () => {
     test('list renders table with products', async ({ page }) => {
@@ -88,14 +118,35 @@ test.describe('Product resource', () => {
 
     test('NumberRange price filter with valid range shows filtered results', async ({ page }) => {
         await page.goto('/admin/product');
+        const rows = page.locator('table tbody tr');
+
+        // 10 of the 24 fixture products cost more than 100 (e.g. "Routeur
+        // Wi-Fi 6" at 129.90, src/DataFixtures/AppFixtures.php, id 21) and it
+        // must leave the list once price_max = 100 is applied. Picked over
+        // the pricier "Station d'accueil Thunderbolt" (id 12): with no sort
+        // applied the list is newest-first by id, so id 21 sits at rank 4 on
+        // the first page instead of rank 13, clear of the 15-row page size
+        // when an earlier spec creates a product.
+        const expensiveRow = rows.filter({ hasText: 'Routeur Wi-Fi 6' });
+        await expect(expensiveRow).toHaveCount(1);
+
         // The filter panel body ships collapsed (class="hidden"); expand it first.
         await page.locator('[aria-controls="filter-panel-body-product"]').click();
         const priceToInput = page.locator('input[data-model$="filters.price_max"]');
         await expect(priceToInput).toBeVisible();
         await priceToInput.fill('100');
         await priceToInput.blur();
-        // Every fixture product is cheaper than 100, so the list must stay populated.
-        await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 8000 });
+
+        // Load-bearing: the count of 0 below also holds for a row that was never
+        // in the table, so it only proves the filter hid the expensive row
+        // because the count of 1 above proved it present first.
+        await expect(expensiveRow).toHaveCount(0, { timeout: 8000 });
+
+        const columnIndex = await priceColumnIndex(page);
+        await expectEveryRowToMatch(rows, async (row) => {
+            const price = parsePriceCell(await row.locator('td').nth(columnIndex).innerText());
+            expect(price).toBeLessThanOrEqual(100);
+        });
     });
 
     // --- DateRange filter ---

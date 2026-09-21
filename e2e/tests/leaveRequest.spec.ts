@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { signIn } from '../signIn';
 import { switchTableTab } from '../switchTableTab';
+import { expectEveryRowToMatch } from '../expectEveryRow';
 
 /**
  * Creates a leave request through the real create form and returns its id.
@@ -60,14 +61,33 @@ test.describe('LeaveRequest resource', () => {
         await expect(tabs).toHaveCount(4);
     });
 
-    test('Pending tab filters list to pending records', async ({ page }) => {
-        await page.goto('/admin/leave-request');
-        const pendingTab = page.getByRole('tab', { name: /pending/i });
-        await expect(pendingTab).toBeVisible();
-        await pendingTab.click();
-        // After switching tab, table still visible
-        await expect(page.locator('table')).toBeVisible();
-    });
+    // Sophie Lambert is Approved, Camille Moreau and Nicolas Blanc are Pending in
+    // fixtures: each pinned row must leave the list once a tab it doesn't belong
+    // to is applied.
+    const tabScopes: Array<[tab: string, title: string, pinnedSurname: string, statusRe: RegExp]> = [
+        ['pending', 'Pending tab filters list to pending records', 'Lambert', /pending/i],
+        ['approved', 'Approved tab filters list', 'Moreau', /approved/i],
+        ['rejected', 'Rejected tab filters list', 'Blanc', /rejected/i],
+    ];
+
+    for (const [tab, title, pinnedSurname, statusRe] of tabScopes) {
+        test(title, async ({ page }) => {
+            await page.goto('/admin/leave-request');
+            const rows = page.locator('table tbody tr');
+
+            const pinnedRow = rows.filter({ hasText: pinnedSurname });
+            await expect(pinnedRow).toHaveCount(1);
+
+            await switchTableTab(page, tab);
+
+            // Load-bearing: the count of 0 below also holds for a row that was
+            // never in the table, so it only proves the tab scope hid the pinned
+            // row because the count of 1 above proved it present first.
+            await expect(pinnedRow).toHaveCount(0);
+
+            await expectEveryRowToMatch(rows, (row) => expect(row).toContainText(statusRe));
+        });
+    }
 
     test('Pending tab has a badge with count', async ({ page }) => {
         await page.goto('/admin/leave-request');
@@ -76,22 +96,6 @@ test.describe('LeaveRequest resource', () => {
         // withBadge() adds a count indicator inside the tab
         const badge = pendingTab.locator('[class*="badge"], [class*="count"], span').first();
         await expect(badge).toBeVisible();
-    });
-
-    test('Approved tab filters list', async ({ page }) => {
-        await page.goto('/admin/leave-request');
-        const approvedTab = page.getByRole('tab', { name: /approved/i });
-        await expect(approvedTab).toBeVisible();
-        await approvedTab.click();
-        await expect(page.locator('table')).toBeVisible();
-    });
-
-    test('Rejected tab filters list', async ({ page }) => {
-        await page.goto('/admin/leave-request');
-        const rejectedTab = page.getByRole('tab', { name: /rejected/i });
-        await expect(rejectedTab).toBeVisible();
-        await rejectedTab.click();
-        await expect(page.locator('table')).toBeVisible();
     });
 
     // --- Filters ---
@@ -128,14 +132,7 @@ test.describe('LeaveRequest resource', () => {
 
         // Fixtures include pending leave requests: the filter must keep rows,
         // and every remaining row must show the Pending status.
-        await expect(async () => {
-            const rows = page.locator('table tbody tr');
-            const count = await rows.count();
-            expect(count).toBeGreaterThan(0);
-            for (let i = 0; i < count; i++) {
-                await expect(rows.nth(i)).toContainText(/pending/i);
-            }
-        }).toPass({ timeout: 8000 });
+        await expectEveryRowToMatch(page.locator('table tbody tr'), (row) => expect(row).toContainText(/pending/i));
     });
 
     // --- startDate / endDate sortable columns ---
