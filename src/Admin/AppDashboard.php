@@ -150,8 +150,8 @@ final class AppDashboard extends AbstractDashboard
                 ->withColors(['#94a3b8', '#6366f1', '#64748b']),
             PieChart::make('dashboard.chart.products_in_stock')
                 ->withData(fn($em) => [
-                    'En stock' => $em->getRepository(Product::class)->count(['inStock' => true]),
-                    'Hors stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
+                    $this->translator->trans('dashboard.chart.products_in_stock.in_stock') => $em->getRepository(Product::class)->count(['inStock' => true]),
+                    $this->translator->trans('dashboard.chart.products_in_stock.out_of_stock') => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ])
                 ->withColors(['#10b981', '#f43f5e']),
             BarChart::make('dashboard.chart.orders_by_status')
@@ -165,7 +165,11 @@ final class AppDashboard extends AbstractDashboard
                 })
                 ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#f43f5e']),
             PieChart::make('dashboard.chart.user_roles')
-                ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27])
+                ->withData([
+                    $this->translator->trans('dashboard.chart.user_roles.admin') => 3,
+                    $this->translator->trans('dashboard.chart.user_roles.editor') => 12,
+                    $this->translator->trans('dashboard.chart.user_roles.viewer') => 27,
+                ])
                 ->withColors(['#6366f1', '#06b6d4', '#a3e635']),
             new RecentOrdersWidget(),
             // Class-string: resolved from the container with autowired dependencies (BKL-222)

@@ -17,6 +17,9 @@ resource.note.label: 'Notes (fallback deletedAt)'
 resource.settings.label: Paramètres
 resource.media.label: Médias
 resource.user.label: Utilisateurs
+resource.article_builder.label: Articles (constructeur)
+resource.quote.label: Devis
+resource.weather.label: Prévisions météo
 
 # Product
 product.field.name: Nom
@@ -160,6 +163,7 @@ note.field.content: Contenu
 # Dashboard
 dashboard.ecommerce.label: 'E-commerce'
 dashboard.hr.label: 'Ressources humaines'
+dashboard.weather.label: Météo
 dashboard_page.ecommerce.title: E-commerce
 dashboard_page.ecommerce.subtitle: 'Suivi des ventes, commandes et catalogue produit'
 dashboard_page.hr.title: 'Ressources Humaines'
@@ -187,8 +191,13 @@ dashboard.widget.service_aware.subtext: Total des commandes au statut « Livré 
 dashboard.chart.articles_by_month: Articles publiés par mois
 dashboard.chart.articles_by_status: Articles par statut
 dashboard.chart.products_in_stock: Produits en stock
+dashboard.chart.products_in_stock.in_stock: En stock
+dashboard.chart.products_in_stock.out_of_stock: Hors stock
 dashboard.chart.orders_by_status: Commandes par statut
-dashboard.chart.user_roles: User Roles
+dashboard.chart.user_roles: Rôles des utilisateurs
+dashboard.chart.user_roles.admin: Administrateur
+dashboard.chart.user_roles.editor: Éditeur
+dashboard.chart.user_roles.viewer: Lecteur
 dashboard.chart.weather_temperature_trend: 'Température maximale moyenne par jour'
 dashboard.chart.weather_temperature_by_city: 'Température maximale moyenne par ville'
 dashboard.chart.weather_conditions: 'Conditions prévues'
@@ -229,6 +238,8 @@ quote.field.days_requested: Jours demandés
 quote.field.tax_rate: 'Taux de TVA (%)'
 quote.field.amount: Montant
 quote.field.total_amount: Montant total
+quote.billing_type.salary: Salaire
+quote.billing_type.hourly: Horaire
 
 # Navigation
 nav.group.catalog: Catalogue

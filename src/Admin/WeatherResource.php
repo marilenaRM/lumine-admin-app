@@ -29,7 +29,7 @@ use LumineAdmin\Resource\AbstractResource;
  *
  * @see \App\Weather\WeatherDataProvider
  */
-#[AsAdminResource(label: 'Weather Forecasts', icon: 'tabler:cloud-sun', order: 90, slug: 'weatherforecast')]
+#[AsAdminResource(label: 'resource.weather.label', icon: 'tabler:cloud-sun', order: 90, slug: 'weatherforecast')]
 final class WeatherResource extends AbstractResource
 {
     public function getEntityClass(): string

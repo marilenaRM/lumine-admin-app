@@ -120,4 +120,52 @@ test.describe('Locale switcher', () => {
         await page.goto('/admin/user');
         await expect(page.locator('a[href="/admin/user/import"]')).toHaveText('Importer des utilisateurs (CSV)');
     });
+
+    test('EN locale renders the labels BKL-329 moved to the catalogue', async ({ page }) => {
+        // The English values reproduce the former literals, so this held before
+        // BKL-329 as well: it guards the en keys (a missing one renders the raw key).
+        // The French test below is the one that tells the change apart.
+        await page.goto('/admin');
+        // The sidebar's Dashboards section is the only place a dashboard label renders.
+        await expect(page.locator('#lumine-sidebar a[href="/admin/dashboard/weather"]')).toHaveText('Weather');
+
+        // main h1, not a page-wide match: the sidebar lists the same resource labels.
+        for (const [url, heading] of [
+            ['/admin/quote', 'Quote'],
+            ['/admin/article-builder', 'Builder Articles'],
+            ['/admin/weatherforecast', 'Weather Forecasts'],
+        ] as const) {
+            await page.goto(url);
+            await expect(page.locator('main h1')).toHaveText(heading);
+        }
+
+        await page.goto('/admin/quote/new');
+        const billingType = page.locator('main select[name$="[billingType]"]');
+        await expect(billingType.locator('option[value="salary"]')).toHaveText('Salary');
+        await expect(billingType.locator('option[value="hourly"]')).toHaveText('Hourly');
+    });
+
+    test('FR locale translates the labels BKL-329 moved to the catalogue', async ({ page }) => {
+        await page.goto('/admin');
+        await page.locator('#lumine-locale-switcher').selectOption('fr');
+        // The select's value flips before the form is submitted; only the page
+        // rendered in French labels the EN option "Anglais".
+        await expect(page.locator('#lumine-locale-switcher option[value="en"]')).toContainText('Anglais');
+
+        await expect(page.locator('#lumine-sidebar a[href="/admin/dashboard/weather"]')).toHaveText('Météo');
+
+        for (const [url, heading] of [
+            ['/admin/quote', 'Devis'],
+            ['/admin/article-builder', 'Articles (constructeur)'],
+            ['/admin/weatherforecast', 'Prévisions météo'],
+        ] as const) {
+            await page.goto(url);
+            await expect(page.locator('main h1')).toHaveText(heading);
+        }
+
+        await page.goto('/admin/quote/new');
+        const billingType = page.locator('main select[name$="[billingType]"]');
+        await expect(billingType.locator('option[value="salary"]')).toHaveText('Salaire');
+        await expect(billingType.locator('option[value="hourly"]')).toHaveText('Horaire');
+    });
 });
