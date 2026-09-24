@@ -14,6 +14,7 @@ use LumineAdmin\Action\ShowAction;
 use LumineAdmin\Attribute\AsAdminResource;
 use LumineAdmin\Field\ChoiceField;
 use LumineAdmin\Field\FieldCollection;
+use LumineAdmin\Field\MoneyField;
 use LumineAdmin\Field\NumberField;
 use LumineAdmin\Resource\AbstractResource;
 
@@ -47,12 +48,12 @@ final class QuoteResource extends AbstractResource
                 ->setLabel('quote.field.billing_type')
                 ->setChoices(['quote.billing_type.salary' => 'salary', 'quote.billing_type.hourly' => 'hourly']),
 
-            NumberField::make('monthlySalary')
+            MoneyField::make('monthlySalary')
                 ->setLabel('quote.field.monthly_salary')
                 ->withVisibleWhen('billingType', 'eq', 'salary')
                 ->withRequiredWhen('billingType', 'eq', 'salary'),
 
-            NumberField::make('dailyRate')
+            MoneyField::make('dailyRate')
                 ->setLabel('quote.field.daily_rate')
                 ->withVisibleWhen('billingType', 'eq', 'hourly')
                 ->withRequiredWhen('billingType', 'eq', 'hourly'),
@@ -65,32 +66,66 @@ final class QuoteResource extends AbstractResource
                 ->withRequiredWhen('billingType', 'eq', 'hourly')
                 ->withDisabledWhen('billingType', 'eq', 'salary'),
 
-            NumberField::make('amount')
+            MoneyField::make('amount')
                 ->setLabel('quote.field.amount')
                 ->withComputedFrom(
                     ['billingType', 'dailyRate', 'monthlySalary', 'daysRequested'],
-                    static function (array $v): float {
-                        $days = (float) ($v['daysRequested'] ?? 0);
-                        return ($v['billingType'] ?? '') === 'hourly'
-                            ? (float) ($v['dailyRate'] ?? 0) * $days
-                            : (float) ($v['monthlySalary'] ?? 0) / 20 * $days;
-                    }
+                    static fn (array $v): string => self::centsToString(self::computeAmountCents($v))
                 ),
 
-            NumberField::make('totalAmount')
+            MoneyField::make('totalAmount')
                 ->setLabel('quote.field.total_amount')
                 ->withComputedFrom(
                     ['billingType', 'dailyRate', 'monthlySalary', 'daysRequested', 'taxRate'],
-                    static function (array $v): float {
-                        $days = (float) ($v['daysRequested'] ?? 0);
-                        $tax  = (float) ($v['taxRate'] ?? 20);
-                        $amount = ($v['billingType'] ?? '') === 'hourly'
-                            ? (float) ($v['dailyRate'] ?? 0) * $days
-                            : (float) ($v['monthlySalary'] ?? 0) / 20 * $days;
-                        return $amount * (1 + $tax / 100);
+                    static function (array $v): string {
+                        $amountCents = self::computeAmountCents($v);
+                        // Ten-thousandths of a percent: taxRate is a plain NumberField with no
+                        // scale restriction, so it can carry more than two decimals (e.g. 8.875%).
+                        $taxUnits = (int) round(((float) ($v['taxRate'] ?? 20)) * 10_000);
+
+                        return self::centsToString($amountCents + self::roundHalfAwayFromZero($amountCents * $taxUnits, 1_000_000));
                     }
                 ),
         ]);
+    }
+
+    /**
+     * Converts a decimal money string (or numeric preview value) to integer cents,
+     * avoiding float drift in the closures above (BKL-351).
+     */
+    private static function toCents(mixed $value): int
+    {
+        if ($value === null || $value === '') {
+            return 0;
+        }
+
+        return (int) round(((float) $value) * 100);
+    }
+
+    private static function centsToString(int $cents): string
+    {
+        return ($cents < 0 ? '-' : '') . sprintf('%d.%02d', intdiv(abs($cents), 100), abs($cents) % 100);
+    }
+
+    private static function computeAmountCents(array $v): int
+    {
+        $days = (int) round((float) ($v['daysRequested'] ?? 0));
+
+        return ($v['billingType'] ?? '') === 'hourly'
+            ? self::toCents($v['dailyRate'] ?? null) * $days
+            : (int) round((self::toCents($v['monthlySalary'] ?? null) * $days) / 20);
+    }
+
+    /**
+     * Integer division rounded half away from zero (symmetric for negative
+     * amounts), used to apply the tax rate — expressed as an integer unit, not a
+     * float percentage — without float drift (BKL-351).
+     */
+    private static function roundHalfAwayFromZero(int $numerator, int $denominator): int
+    {
+        $sign = $numerator < 0 ? -1 : 1;
+
+        return $sign * intdiv(abs($numerator) + intdiv($denominator, 2), $denominator);
     }
 
     public function configureActions(): ActionCollection
