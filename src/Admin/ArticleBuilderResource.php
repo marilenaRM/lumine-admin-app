@@ -37,7 +37,7 @@ final class ArticleBuilderResource extends AbstractResource
             TextField::make('title')->setLabel('article.field.title'),
             BuilderField::make('content')
                 ->addBlock(
-                    BuilderBlockDefinition::make('text', 'Text block', TextBlockType::class)
+                    BuilderBlockDefinition::make('text', 'article_builder.block.text', TextBlockType::class)
                 )
                 ->setLabel('article.field.content')
                 ->hideOnIndex(),
