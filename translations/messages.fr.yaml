@@ -123,7 +123,12 @@ article.field.slug: Slug
 article.field.views: Vues
 article.field.keywords: Mots-clés
 article.field.code_snippet: "Extrait de code"
+article.field.code_snippet_help: "Exemple de code facultatif intégré à l'article."
+article.field.featured_help: "Les articles à la une apparaissent en haut de la liste."
+article.field.slug_help: "Généré automatiquement à partir du titre. Modifiez-le uniquement si vous avez besoin d'une URL personnalisée."
 article.field.related_topics: "Sujets associés"
+article.field.related_topics_help: "Thématiques générales auxquelles se rattache cet article."
+article_builder.block.text: "Bloc de texte"
 article.priority.low: Basse
 article.priority.medium: Moyenne
 article.priority.high: Haute

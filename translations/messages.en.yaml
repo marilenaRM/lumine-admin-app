@@ -123,7 +123,12 @@ article.field.slug: Slug
 article.field.views: Views
 article.field.keywords: Keywords
 article.field.code_snippet: Code snippet
+article.field.code_snippet_help: 'Optional code example embedded in the article.'
+article.field.featured_help: 'Pinned articles appear at the top of the listing page.'
+article.field.slug_help: 'Auto-generated from the title. Edit only if you need a custom URL.'
 article.field.related_topics: Related topics
+article.field.related_topics_help: 'Broader subject areas this article relates to.'
+article_builder.block.text: 'Text block'
 article.priority.low: Low
 article.priority.medium: Medium
 article.priority.high: High

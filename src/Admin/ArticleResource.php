@@ -62,6 +62,7 @@ use LumineAdmin\Resource\AbstractResource;
 use LumineAdmin\TableTab\TableTab;
 use LumineAdmin\TableTab\TableTabCollection;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'resource.article.label', icon: 'document-text', order: 10)]
 final class ArticleResource extends AbstractResource
@@ -108,7 +109,7 @@ final class ArticleResource extends AbstractResource
                     CodeEditorField::make('codeSnippet')
                         ->setLabel('article.field.code_snippet')
                         ->withLanguage(CodeEditorField::LANG_JAVASCRIPT)
-                        ->withHelp('Optional code example embedded in the article.')
+                        ->withHelp('article.field.code_snippet_help')
                         ->hideOnIndex(),
                     CollectionField::forType('takeaways', TextType::class)
                         ->setLabel('article.field.key_points')
@@ -141,7 +142,7 @@ final class ArticleResource extends AbstractResource
                         ->hideOnIndex(),
                     BooleanField::make('featured')
                         ->setLabel('article.field.featured')
-                        ->withHelp('Pinned articles appear at the top of the listing page.')
+                        ->withHelp('article.field.featured_help')
                         ->hideOnIndex(),
                     ChoiceField::make('priority')
                         ->setLabel('article.field.priority')
@@ -160,7 +161,7 @@ final class ArticleResource extends AbstractResource
                     SlugField::make('slug')
                         ->setLabel('article.field.slug')
                         ->generatedFrom('title')
-                        ->withHelp('Auto-generated from the title. Edit only if you need a custom URL.')
+                        ->withHelp('article.field.slug_help')
                         ->hideOnIndex(),
                     NumberField::make('viewCount')
                         ->setLabel('article.field.views')
@@ -173,7 +174,7 @@ final class ArticleResource extends AbstractResource
                         ->hideOnIndex(),
                     ArrayField::make('relatedTopics')
                         ->setLabel('article.field.related_topics')
-                        ->withHelp('Broader subject areas this article relates to.')
+                        ->withHelp('article.field.related_topics_help')
                         ->hideOnIndex(),
                 ], description: 'article.tab.metadata_description', columns: 2),
         ]);
@@ -186,13 +187,14 @@ final class ArticleResource extends AbstractResource
                 TextEntry::make('title')->label('article.field.title')->columnSpan(2),
                 BadgeEntry::make('status')
                     ->label('article.field.status')
-                    ->formatStateUsing(static fn (ArticleStatus $status): string => $status->value)
                     ->colors(['draft' => 'gray', 'published' => 'green', 'archived' => 'red']),
                 IconEntry::make('featured')
                     ->label('article.field.featured')
-                    ->formatStateUsing(static fn (bool $featured): string => $featured ? 'Featured' : 'Standard')
-                    ->icons(['Featured' => 'star', 'Standard' => 'document'])
-                    ->color(static fn (string $state): string => 'Featured' === $state ? 'yellow' : 'gray'),
+                    ->icon(static fn (bool $featured): string => $featured ? 'star' : 'document')
+                    ->color(static fn (bool $featured): string => $featured ? 'yellow' : 'gray')
+                    ->displayStateUsing(static fn (bool $featured): TranslatableMessage => new TranslatableMessage(
+                        $featured ? 'article.filter.featured_yes' : 'article.filter.featured_no'
+                    )),
                 ImageEntry::make('coverImage')
                     ->label('article.field.cover_image')
                     ->placeholder('article.detail.no_cover')
