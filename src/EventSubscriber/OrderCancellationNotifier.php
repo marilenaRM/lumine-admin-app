@@ -52,7 +52,13 @@ final class OrderCancellationNotifier
             return;
         }
 
-        if (OrderStatus::Cancelled !== $args->getNewValue('status')) {
+        // The changeset's new value is the enum's backing value (a string), not
+        // the enum itself — Doctrine ORM reads an `enumType` column through
+        // EnumPropertyAccessor::getValue() — so comparing it against
+        // OrderStatus::Cancelled here is always false. The entity already
+        // holds the new value as a real enum at this point, so it is the
+        // reliable source.
+        if (OrderStatus::Cancelled !== $order->getStatus()) {
             return;
         }
 
