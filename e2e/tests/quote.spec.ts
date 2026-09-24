@@ -90,7 +90,23 @@ test.describe('Quote resource — reactive form', () => {
 
         const amountInput = page.locator('input[name$="[amount]"]');
         // monthlySalary / 20 * days = 4000 / 20 * 10 = 2000
-        await expect(amountInput).toHaveValue('2000', { timeout: 5000 });
+        await expect(amountInput).toHaveValue('2000.00', { timeout: 5000 });
+    });
+
+    test('amount rounds to the nearest cent instead of drifting (salary mode)', async ({ page }) => {
+        await page.goto('/admin/quote/new');
+
+        await page.locator('select[name$="[billingType]"]').selectOption('salary');
+        const amountInput = page.locator('input[name$="[amount]"]');
+
+        await page.locator('input[name$="[monthlySalary]"]').fill('2999.99');
+        await page.locator('input[name$="[daysRequested]"]').fill('3');
+        await page.locator('input[name$="[daysRequested]"]').dispatchEvent('input');
+
+        // monthlySalary / 20 * days = 2999.99 / 20 * 3 = 449.9985, which must round
+        // to the nearest cent (450.00). Before the fix, the reactive preview showed
+        // the raw float artifact 449.9984999999999 verbatim.
+        await expect(amountInput).toHaveValue('450.00', { timeout: 5000 });
     });
 
     test('amount and totalAmount computed from dailyRate + taxRate (hourly mode)', async ({ page }) => {
@@ -106,9 +122,9 @@ test.describe('Quote resource — reactive form', () => {
         const totalInput  = page.locator('input[name$="[totalAmount]"]');
 
         // amount = 500 * 5 = 2500
-        await expect(amountInput).toHaveValue('2500', { timeout: 5000 });
+        await expect(amountInput).toHaveValue('2500.00', { timeout: 5000 });
         // totalAmount = 2500 * 1.20 = 3000
-        await expect(totalInput).toHaveValue('3000', { timeout: 5000 });
+        await expect(totalInput).toHaveValue('3000.00', { timeout: 5000 });
     });
 
     // --- Full create flows ---
@@ -122,7 +138,7 @@ test.describe('Quote resource — reactive form', () => {
         await page.locator('input[name$="[daysRequested]"]').dispatchEvent('input');
 
         // Wait for computed amount (3000/20*20 = 3000)
-        await expect(page.locator('input[name$="[amount]"]')).toHaveValue('3000', { timeout: 5000 });
+        await expect(page.locator('input[name$="[amount]"]')).toHaveValue('3000.00', { timeout: 5000 });
 
         await page.getByRole('button', { name: 'Create', exact: true }).click();
         // Redirected to show or list after create
@@ -139,8 +155,8 @@ test.describe('Quote resource — reactive form', () => {
         await page.locator('input[name$="[taxRate]"]').dispatchEvent('input');
 
         // amount = 800*3 = 2400 ; totalAmount = 2400 * 1.10 = 2640
-        await expect(page.locator('input[name$="[amount]"]')).toHaveValue('2400', { timeout: 5000 });
-        await expect(page.locator('input[name$="[totalAmount]"]')).toHaveValue('2640', { timeout: 5000 });
+        await expect(page.locator('input[name$="[amount]"]')).toHaveValue('2400.00', { timeout: 5000 });
+        await expect(page.locator('input[name$="[totalAmount]"]')).toHaveValue('2640.00', { timeout: 5000 });
 
         await page.getByRole('button', { name: 'Create', exact: true }).click();
         await expect(page.locator('main').getByText(/hourly|billing|quote/i).first()).toBeVisible({ timeout: 8000 });

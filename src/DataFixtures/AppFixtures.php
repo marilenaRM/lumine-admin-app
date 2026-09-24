@@ -753,20 +753,20 @@ final class AppFixtures extends Fixture
 
         $salaryQuote = new Quote();
         $salaryQuote->setBillingType('salary')
-            ->setMonthlySalary(3000.0)
+            ->setMonthlySalary('3000.00')
             ->setDaysRequested(10)
             ->setTaxRate(20.0)
-            ->setAmount(1500.0)
-            ->setTotalAmount(1800.0);
+            ->setAmount('1500.00')
+            ->setTotalAmount('1800.00');
         $manager->persist($salaryQuote);
 
         $hourlyQuote = new Quote();
         $hourlyQuote->setBillingType('hourly')
-            ->setDailyRate(500.0)
+            ->setDailyRate('500.00')
             ->setDaysRequested(5)
             ->setTaxRate(20.0)
-            ->setAmount(2500.0)
-            ->setTotalAmount(3000.0);
+            ->setAmount('2500.00')
+            ->setTotalAmount('3000.00');
         $manager->persist($hourlyQuote);
 
         $manager->flush();
