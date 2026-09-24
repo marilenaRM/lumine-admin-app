@@ -449,7 +449,9 @@ async function cancelFreshOrder(page: Page, locale: keyof typeof CANCEL_FRESH_OR
     await expect(sourceRow).toBeVisible();
     const sourceId = (await sourceRow.getAttribute('id'))!.replace('row-', '');
     await sourceRow.getByRole('link', { name: labels.view }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/order/${sourceId}$`));
+    // BKL-354: the Show link now carries the list's URL state (e.g. ?tab=pending),
+    // this helper only cares that it lands on the right record.
+    await expect(page).toHaveURL(new RegExp(`/admin/order/${sourceId}(?:\\?.*)?$`));
 
     // ReplicateAction's button is a plain POST form (no Turbo frame target), so
     // it navigates the whole page to the clone's edit page.
