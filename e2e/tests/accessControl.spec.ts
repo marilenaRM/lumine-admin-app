@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { signIn } from '../signIn';
+import { switchToFrench } from '../switchToFrench';
 
 /**
  * ProductAdminVoter rules (app/src/Security/ProductAdminVoter.php):
@@ -96,6 +98,42 @@ test.describe('Access Control — LockedProduct', () => {
         await expect(page.getByRole('button', { name: /delete/i })).toHaveCount(0);
         // ShowAction is NOT in configureActions() — no view/show link on edit page
         await expect(page.getByRole('link', { name: /view|show/i })).toHaveCount(0);
+    });
+
+    // BKL-340. `resource.locked_product.label` was left untranslated in
+    // messages.fr.yaml (identical to the English value), so the breadcrumb
+    // on the edit page stayed 'Locked Products' with the session in French.
+    // Own context: the locale lives in the server-side session, shared by
+    // every chromium spec through the stored auth cookie.
+    test('product-locked edit page breadcrumb is translated in French', async ({ browser }) => {
+        const ctx = await browser.newContext({ storageState: undefined });
+        try {
+            const page = await ctx.newPage();
+            await signIn(page, 'admin@example.com', 'admin');
+
+            // Get a product id from the regular product list, as the other test does.
+            await page.goto('/admin/product');
+            await expect(page.locator('table tbody tr').first()).toBeVisible();
+            const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /edit/i }).first();
+            await expect(editLink).toBeVisible();
+            const href = await editLink.getAttribute('href') ?? '';
+            const match = href.match(/\/product\/(\d+)\/edit/);
+            expect(match).not.toBeNull();
+            const id = match![1];
+
+            await switchToFrench(page);
+            await page.goto(`/admin/product-locked/${id}/edit`);
+
+            // Scoped to the breadcrumb link, not the whole page: the sidebar never
+            // lists this resource (NavigationResolver filters it out), but this
+            // selector does not rely on that. Before the fix, the French breadcrumb
+            // still read 'Locked Products', so this assertion was false.
+            const breadcrumbLink = page.locator('nav a[href$="/admin/product-locked"]').first();
+            await expect(breadcrumbLink).toBeVisible();
+            await expect(breadcrumbLink).toHaveText('Produits verrouillés');
+        } finally {
+            await ctx.close();
+        }
     });
 
 });
