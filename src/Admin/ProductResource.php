@@ -77,6 +77,7 @@ final class ProductResource extends AbstractResource
             ShowcaseFeature::ExportXlsx,
             ShowcaseFeature::GlobalSearch,
             ShowcaseFeature::PercentField,
+            ShowcaseFeature::MediaField,
         );
     }
 
