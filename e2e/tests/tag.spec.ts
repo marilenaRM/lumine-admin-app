@@ -56,14 +56,26 @@ test.describe('Tag resource', () => {
 
     test('create form shows validation error when name is empty', async ({ page }) => {
         await page.goto('/admin/tag/new');
+
+        // Scoped to the name row's own error list, never a page-wide match.
+        const nameErrors = page.locator('main [data-reactive-wrapper]')
+            .filter({ has: page.locator('input[name*="[name]"]') })
+            .locator('[data-form-error]');
+        // Load-bearing: the fresh form carries no error, so the message asserted
+        // below can only come from this submission.
+        await expect(nameErrors).toHaveCount(0);
+
+        const submit = page.waitForResponse(
+            (response) =>
+                response.request().method() === 'POST' && new URL(response.url()).pathname === '/admin/tag/new',
+            { timeout: 10_000 },
+        );
         await page.getByRole('button', { name: 'Create', exact: true }).click();
-        // Either stay on /new with an error rendered, or show an error element
-        await expect(
-            page.locator('[data-form-error], .form-error, [class*="error"], [class*="invalid"], [role="alert"]').first()
-                .or(page.locator('body')),
-        ).toBeVisible();
-        // Verify we did not get redirected away from the form (= error was triggered)
-        await expect(page).toHaveURL(/\/admin\/tag\/new/);
+
+        // An invalid form is re-rendered with 422; a created tag would redirect to the list.
+        expect((await submit).status()).toBe(422);
+
+        await expect(nameErrors).toHaveText('This value should not be blank.');
     });
 
     // --- Edit ---
