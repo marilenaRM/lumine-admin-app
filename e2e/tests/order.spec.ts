@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { signIn } from '../signIn';
+import { switchToFrench } from '../switchToFrench';
 
 /**
  * BKL-236 — table tab status scopes.
@@ -428,19 +429,31 @@ test.describe('Order resource', () => {
  * Pending and 3 Confirmed orders, the e2e database is not reloaded between
  * runs, and the pending-tab tests above need those fixture rows to stay
  * Pending. ReplicateAction clones the entity (status included), so the copy
- * starts Pending too. BKL-340 reuses this helper for a French variant.
+ * starts Pending too. BKL-340 reuses this helper for a French variant: the
+ * "Duplicate", "Cancel this order and record the reason" (tooltip) and
+ * "Submit" accessible names are all translation values (action.replicate,
+ * order.action.cancel_order_tooltip, modal_action.submit), so they read
+ * differently once the session is switched to French — hence the `locale`
+ * parameter instead of hardcoding the English strings.
  */
-async function cancelFreshOrder(page: Page): Promise<string> {
+const CANCEL_FRESH_ORDER_LABELS = {
+    en: { view: /view/i, duplicate: 'Duplicate', cancelTooltip: 'Cancel this order and record the reason', submit: 'Submit' },
+    fr: { view: /voir/i, duplicate: 'Dupliquer', cancelTooltip: 'Annuler cette commande et enregistrer le motif', submit: 'Valider' },
+} as const;
+
+async function cancelFreshOrder(page: Page, locale: keyof typeof CANCEL_FRESH_ORDER_LABELS = 'en'): Promise<string> {
+    const labels = CANCEL_FRESH_ORDER_LABELS[locale];
+
     await page.goto('/admin/order?tab=pending');
     const sourceRow = orderRows(page).first();
     await expect(sourceRow).toBeVisible();
     const sourceId = (await sourceRow.getAttribute('id'))!.replace('row-', '');
-    await sourceRow.getByRole('link', { name: /view/i }).click();
+    await sourceRow.getByRole('link', { name: labels.view }).click();
     await expect(page).toHaveURL(new RegExp(`/admin/order/${sourceId}$`));
 
     // ReplicateAction's button is a plain POST form (no Turbo frame target), so
     // it navigates the whole page to the clone's edit page.
-    await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
+    await page.getByRole('button', { name: labels.duplicate, exact: true }).click();
     await page.waitForURL(/\/admin\/order\/\d+\/edit/);
     const newId = page.url().match(/\/admin\/order\/(\d+)\/edit/)![1];
 
@@ -448,12 +461,12 @@ async function cancelFreshOrder(page: Page): Promise<string> {
     // The cancelOrder button's accessible name is its tooltip (aria-label), set
     // via withTooltip('order.action.cancel_order_tooltip') — stable across the
     // badge digit the ModalAction also renders next to its visible label.
-    await page.getByRole('button', { name: 'Cancel this order and record the reason' }).click();
+    await page.getByRole('button', { name: labels.cancelTooltip }).click();
 
     const dialog = page.locator('dialog[data-lumine-modal-action-target="dialog"]');
     await expect(dialog).toBeVisible();
     await dialog.locator('textarea[name="form[reason]"]').fill('E2E cancellation reason');
-    await dialog.getByRole('button', { name: 'Submit', exact: true }).click();
+    await dialog.getByRole('button', { name: labels.submit, exact: true }).click();
 
     // The modal form targets _top: modalActionSubmit() redirects to the list on success.
     await page.waitForURL(/\/admin\/order$/);
@@ -486,6 +499,34 @@ test.describe('Order — cancellation notification (BKL-356)', () => {
             await expect(badge).toHaveText('1');
             await expect(items).toHaveCount(1);
             await expect(items.first()).toContainText(`Order #${id} was cancelled.`);
+        } finally {
+            await ctx.close();
+        }
+    });
+
+    // BKL-340 French variant. OrderCancellationNotifier already translates its
+    // message via $this->translator->trans('order.notification.cancelled', ...),
+    // and both catalogues already carry the key, so this is a characterization
+    // test: it is expected to already be green against current origin/main,
+    // proving the existing translation wiring rather than fixing a defect.
+    test('cancelling an order through its modal action pushes one bell notification in French', async ({ browser }) => {
+        const ctx = await browser.newContext({ storageState: undefined });
+        try {
+            const page = await ctx.newPage();
+            await signIn(page, 'admin@example.com', 'admin');
+            await switchToFrench(page);
+            const notifications = page.locator('[data-controller~="lumine-notifications"]');
+            const badge = notifications.locator('[data-lumine-notifications-target="badge"]');
+            const items = notifications.locator('[data-lumine-notifications-target="item"]');
+            // Fresh session: no notification yet.
+            await expect(badge).toBeHidden();
+            await expect(items).toHaveCount(0);
+
+            const id = await cancelFreshOrder(page, 'fr');
+
+            await expect(badge).toHaveText('1');
+            await expect(items).toHaveCount(1);
+            await expect(items.first()).toContainText(`La commande #${id} a été annulée.`);
         } finally {
             await ctx.close();
         }
