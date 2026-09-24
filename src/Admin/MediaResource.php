@@ -47,7 +47,6 @@ final class MediaResource extends AbstractResource
     public function getShowcasedFeatures(): array
     {
         return ShowcaseFeature::descriptors(
-            ShowcaseFeature::MediaField,
             ShowcaseFeature::FileField,
             ShowcaseFeature::EnumColors,
             ShowcaseFeature::BulkDelete,

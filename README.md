@@ -106,10 +106,14 @@ effect after `make tailwind` (or while `make tailwind-watch` runs).
 
 ## PHP tests and continuous integration
 
-`tests/` holds this repository's PHPUnit suite. Today it checks one thing:
+`tests/` holds this repository's PHPUnit suite. Today it checks two things:
 `tests/Unit/Infra/DocumentedAdminClassesTest.php` fails when a class under
-`src/Admin/` is named nowhere in [`docs/demo-coverage.md`](docs/demo-coverage.md).
-It checks names only, not that a row is true.
+`src/Admin/` is named nowhere in [`docs/demo-coverage.md`](docs/demo-coverage.md),
+and `tests/Unit/Infra/DocumentedShowcaseFeaturesTest.php` fails when a case of
+`App\Admin\Showcase\ShowcaseFeature` carries no `ShowcaseFeature::<CaseName>`
+token on a table row of that page, or when such a token names a case that does
+not exist. Both check names only: neither proves that a row, or a
+`getShowcasedFeatures()` declaration, is true.
 
 Run it with `make test`. The `test` environment targets its own `app_test`
 database, which `make test-db` creates.
@@ -217,7 +221,8 @@ Delete them from inside the container (`make sh`), or with `sudo`.
   so run the end-to-end suite on your own stack before opening a pull request.
 - When your change adds or moves the demo of a bundle capability, update
   [`docs/demo-coverage.md`](docs/demo-coverage.md). `make test` fails when a
-  class under `src/Admin/` is named nowhere on it.
+  class under `src/Admin/` is named nowhere on it, or when a `ShowcaseFeature`
+  case carries no token on a table row.
 - Coding standards, translations and the bundle's own tests are described in
   the bundle's
   [CONTRIBUTING.md](https://github.com/marilenaRM/lumine-admin-bundle/blob/main/CONTRIBUTING.md).
