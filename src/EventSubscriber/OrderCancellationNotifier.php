@@ -11,6 +11,7 @@ use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
 use LumineAdmin\Notification\NotificationService;
 use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Pushes a notification when an order transitions to the cancelled status.
@@ -29,12 +30,17 @@ use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
  * The `preUpdate` changeset holds the old and the new status on either path.
  * LeaveRequestNotifier shows a bundle event consumed by an application
  * listener (BKL-310).
+ *
+ * BKL-340: the message is translated when pushed, in the locale of the
+ * cancelling request, because NotificationService::push() stores the string
+ * as-is and the bell prints it back raw.
  */
 #[AsDoctrineListener(event: Events::preUpdate)]
 final class OrderCancellationNotifier
 {
     public function __construct(
         private readonly NotificationService $notificationService,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -54,7 +60,7 @@ final class OrderCancellationNotifier
         // not appear in the changeset unless its value actually changes.
         try {
             $this->notificationService->push(
-                sprintf('Order #%d was cancelled.', $order->getId() ?? 0),
+                $this->translator->trans('order.notification.cancelled', ['%id%' => $order->getId() ?? 0]),
                 'warning',
             );
         } catch (SessionNotFoundException) {

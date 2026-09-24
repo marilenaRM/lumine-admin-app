@@ -89,6 +89,7 @@ order.status.confirmed: Confirmed
 order.status.shipped: Shipped
 order.status.delivered: Delivered
 order.status.cancelled: Cancelled
+order.notification.cancelled: 'Order #%id% was cancelled.'
 
 # Order item (relation manager)
 order_item.field.image: Image
@@ -203,6 +204,7 @@ dashboard.chart.weather_temperature_trend: 'Average max temperature by day'
 dashboard.chart.weather_temperature_by_city: 'Average max temperature by city'
 dashboard.chart.weather_conditions: 'Forecast conditions'
 dashboard.widget.weather_forecast_days: 'Forecast days'
+dashboard.widget.weather_cities_monitored: 'Cities monitored'
 dashboard.widget.weather_stats: 'Weather horizon stats'
 dashboard.widget.weather_stats.horizon: '%days%-day forecast horizon'
 dashboard.widget.weather_stats.average_temperature: 'Average temperature'

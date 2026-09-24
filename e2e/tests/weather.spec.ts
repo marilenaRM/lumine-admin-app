@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { signIn } from '../signIn';
+import { switchToFrench } from '../switchToFrench';
 
 /**
  * WeatherForecast is a non-Doctrine DTO served in memory by WeatherDataProvider
@@ -176,5 +178,29 @@ test.describe('Weather forecasts resource', () => {
         await page.goto('/admin/dashboard/weather');
 
         await expect(page.locator('main canvas').first()).toBeVisible();
+    });
+
+    // BKL-340. The stats card label was a plain English literal
+    // (`StatsCard::make('Cities monitored')`), so it never went through
+    // |trans and stayed 'Cities monitored' even with the session in French.
+    // Own context: the locale lives in the server-side session, shared by
+    // every chromium spec through the stored auth cookie.
+    test('weather dashboard stats card label is translated in French', async ({ browser }) => {
+        const ctx = await browser.newContext({ storageState: undefined });
+        try {
+            const page = await ctx.newPage();
+            await signIn(page, 'admin@example.com', 'admin');
+            await switchToFrench(page);
+
+            await page.goto('/admin/dashboard/weather');
+
+            // Before the fix, the French page still rendered the raw English
+            // literal, so both assertions below were false: 'Villes surveillées'
+            // was absent and 'Cities monitored' still appeared.
+            await expect(page.locator('main').getByText('Villes surveillées', { exact: true })).toBeVisible();
+            await expect(page.locator('main').getByText('Cities monitored')).toHaveCount(0);
+        } finally {
+            await ctx.close();
+        }
     });
 });

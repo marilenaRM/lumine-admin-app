@@ -9,7 +9,7 @@ resource.tag.label: Tags
 resource.custom_alias_product.label: Produits (alias custom)
 resource.featured_product.label: Produits vedettes
 resource.instock_product.label: Produits en stock
-resource.locked_product.label: Locked Products
+resource.locked_product.label: Produits verrouillés
 resource.private_product.label: Produits Privés
 resource.order.label: Commandes
 resource.article.label: Articles
@@ -89,6 +89,7 @@ order.status.confirmed: Confirmée
 order.status.shipped: Expédiée
 order.status.delivered: Livrée
 order.status.cancelled: Annulée
+order.notification.cancelled: 'La commande #%id% a été annulée.'
 
 # Order item (relation manager)
 order_item.field.image: Image
@@ -202,6 +203,7 @@ dashboard.chart.weather_temperature_trend: 'Température maximale moyenne par jo
 dashboard.chart.weather_temperature_by_city: 'Température maximale moyenne par ville'
 dashboard.chart.weather_conditions: 'Conditions prévues'
 dashboard.widget.weather_forecast_days: 'Jours prévus'
+dashboard.widget.weather_cities_monitored: 'Villes surveillées'
 dashboard.widget.weather_stats: "Statistiques de l'horizon météo"
 dashboard.widget.weather_stats.horizon: "Horizon de prévision sur %days% jours"
 dashboard.widget.weather_stats.average_temperature: 'Température moyenne'
