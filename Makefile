@@ -4,6 +4,11 @@
 COMPOSE = docker compose
 PHP     = $(COMPOSE) exec -T php
 
+# Le service php tourne sous l'UID/GID de l'hôte (voir compose.yaml) ; ?= laisse
+# passer une valeur déjà exportée par l'appelant.
+export HOST_UID ?= $(shell id -u)
+export HOST_GID ?= $(shell id -g)
+
 ##
 ## Démarrage
 ##

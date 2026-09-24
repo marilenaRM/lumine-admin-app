@@ -43,6 +43,11 @@ the directory name matters.
 the Composer dependencies, creates the schema, loads the demo data and builds
 the Tailwind CSS. The whole sequence takes several minutes.
 
+The php container runs under your own UID/GID (the Makefile exports them as
+`HOST_UID`/`HOST_GID`), so every file it writes belongs to you. To start the
+stack without `make`, export `HOST_UID` and `HOST_GID` yourself first
+(fallback `1000:1000`).
+
 ## Sign in
 
 Open **http://localhost:8081** (or the `HTTP_PORT` you chose).
@@ -106,13 +111,16 @@ effect after `make tailwind` (or while `make tailwind-watch` runs).
 
 ## PHP tests and continuous integration
 
-`tests/` holds this repository's PHPUnit suite. Today it checks two things:
+`tests/` holds this repository's PHPUnit suite. Today it checks three things:
 `tests/Unit/Infra/DocumentedAdminClassesTest.php` fails when a class under
 `src/Admin/` is named nowhere in [`docs/demo-coverage.md`](docs/demo-coverage.md),
-and `tests/Unit/Infra/DocumentedShowcaseFeaturesTest.php` fails when a case of
+`tests/Unit/Infra/DocumentedShowcaseFeaturesTest.php` fails when a case of
 `App\Admin\Showcase\ShowcaseFeature` carries no `ShowcaseFeature::<CaseName>`
 token on a table row of that page, or when such a token names a case that does
-not exist. Both check names only: neither proves that a row, or a
+not exist, and `tests/Unit/Infra/DockerComposeUserTest.php` guards the php
+service running under the host UID/GID (see
+[Permission denied on files created before BKL-325](#troubleshooting)). The
+first two check names only: neither proves that a row, or a
 `getShowcasedFeatures()` declaration, is true.
 
 Run it with `make test`. The `test` environment targets its own `app_test`
@@ -199,9 +207,18 @@ git clone https://github.com/marilenaRM/lumine-admin-bundle.git ../lumine-admin-
 make install
 ```
 
-**`Permission denied` when deleting `var/`, `vendor/` or `public/uploads/`**:
-on Linux the containers run as root, so the files they write belong to root.
-Delete them from inside the container (`make sh`), or with `sudo`.
+**`Permission denied` on files created before BKL-325**: older checkouts ran
+the php container as root, so the files it wrote — and the `composer_cache`
+volume itself — belong to root. This is a one-off migration, needed on every
+existing git worktree too:
+
+1. `docker compose down -v` — recreates the root-owned `composer_cache`
+   volume; it also drops the database volume, which `make install` reloads.
+2. Hand the root-owned files back without `sudo`:
+   `docker run --rm -v "$PWD":/w alpine:3 chown -R "$(id -u):$(id -g)" /w`.
+3. Restore the modes the old `chmod -R 0777` changed on tracked files:
+   `chmod 644 public/uploads/.gitignore public/uploads/images/.gitkeep`.
+4. `make install`.
 
 **A page renders without styles, or a new class has no effect**: run
 `make tailwind`.
