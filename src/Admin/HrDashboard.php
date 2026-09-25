@@ -15,9 +15,6 @@ use LumineAdmin\Dashboard\AbstractDashboard;
 use LumineAdmin\Dashboard\Filter\DashboardFilter;
 use LumineAdmin\Dashboard\Filter\DashboardFilters;
 use LumineAdmin\Dashboard\Widget\StatsCard;
-use LumineAdmin\Navigation\NavigationDashboard;
-use LumineAdmin\Navigation\NavigationGroup;
-use LumineAdmin\Navigation\NavigationSeparator;
 
 #[AsDashboard(slug: 'hr', label: 'dashboard.hr.label', icon: 'heroicons:users')]
 final class HrDashboard extends AbstractDashboard
@@ -112,19 +109,5 @@ final class HrDashboard extends AbstractDashboard
             ShowcaseFeature::DashboardWidgets,
             ShowcaseFeature::DashboardFilters,
         );
-    }
-
-    public function configureNavigation(): array
-    {
-        return [
-            NavigationGroup::make('nav.group.hr')
-                ->setIcon('briefcase')
-                ->collapsible()
-                ->add(DepartmentResource::class)
-                ->add(EmployeeResource::class)
-                ->add(LeaveRequestResource::class),
-            NavigationSeparator::make(),
-            NavigationDashboard::make(AppDashboard::class, label: 'nav.link.ecommerce_dashboard'),
-        ];
     }
 }

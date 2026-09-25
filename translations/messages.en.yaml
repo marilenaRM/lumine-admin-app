@@ -370,7 +370,6 @@ page.comparison.when.easyadmin.body: When you need proven maturity, a large ecos
 page.comparison.when.lumine.title: When to choose LumineAdminBundle?
 page.comparison.when.lumine.body: When you want a modern Tailwind-based UX, an ORM-agnostic data layer, multi-step wizards, a full relation manager, native dashboard widgets, built-in import/export, soft delete, and global search out of the box.
 nav.link.documentation: Documentation
-nav.link.ecommerce_dashboard: E-commerce dashboard
 
 # Settings
 settings.field.id: ID
