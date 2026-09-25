@@ -9,9 +9,6 @@ use App\Weather\WeatherDataProvider;
 use LumineAdmin\Attribute\AsDashboard;
 use LumineAdmin\Dashboard\AbstractDashboard;
 use LumineAdmin\Dashboard\Widget\StatsCard;
-use LumineAdmin\Navigation\NavigationDashboard;
-use LumineAdmin\Navigation\NavigationGroup;
-use LumineAdmin\Navigation\NavigationSeparator;
 
 #[AsDashboard(slug: 'weather', label: 'dashboard.weather.label', requiredRole: 'ROLE_ADMIN')]
 final class WeatherDashboard extends AbstractDashboard
@@ -59,16 +56,5 @@ final class WeatherDashboard extends AbstractDashboard
         }
 
         return count($cities);
-    }
-
-    public function configureNavigation(): array
-    {
-        return [
-            NavigationGroup::make('Forecasts')
-                ->setIcon('squares-2x2')
-                ->add(WeatherResource::class),
-            NavigationSeparator::make(),
-            NavigationDashboard::make(AppDashboard::class, label: 'nav.link.ecommerce_dashboard'),
-        ];
     }
 }
