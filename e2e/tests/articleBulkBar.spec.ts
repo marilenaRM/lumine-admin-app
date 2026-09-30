@@ -16,8 +16,8 @@ test.describe('Article bulk actions bar', () => {
         const bar = page.locator('[data-lumine-bulk-target="bar"]');
         const count = bar.locator('[data-lumine-bulk-target="count"]');
         // Scoped by the bulk action's form id (bulk-form-<resourceSlug>-<actionName>) rather
-        // than by button label: the label is untranslated raw-key text in this app
-        // ("bulk.delete_selection"), which is unrelated to what this spec proves.
+        // than by button label: this spec proves the Show-deleted refresh and stays
+        // independent of the labels, which bulkActionLabels.spec.ts asserts.
         const deleteButton = bar.locator('#bulk-form-article-bulk_delete button');
         const forceDeleteButton = bar.locator('#bulk-form-article-bulk_force_delete button');
 

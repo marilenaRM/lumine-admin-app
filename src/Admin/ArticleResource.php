@@ -338,7 +338,8 @@ final class ArticleResource extends AbstractResource
     {
         return BulkActionCollection::make([
             BulkDeleteAction::make(),
-            BulkForceDeleteAction::make(),
+            // Permanent deletion: confirm first, like the row ForceDeleteAction (BKL-381).
+            BulkForceDeleteAction::make()->requiresConfirmation(),
             BulkAction::make(
                 'publish',
                 function (array $ids, DataProviderInterface $dataProvider): void {
