@@ -54,7 +54,7 @@ async function expectBuiltInBulkLabels(page: Page, labels: typeof EN): Promise<v
 
     // Asserted before any click: ArticleResource's BulkForceDeleteAction requires
     // confirmation, so its button opens the modal instead of submitting. Without
-    // it, the click below would permanently delete a record.
+    // it, the click below would submit the bulk force delete of the selected row.
     await expect(forceDeleteButton).toHaveAttribute('type', 'button');
 
     const dialog = page.getByRole('dialog', { name: labels.modalTitle, exact: true });
@@ -65,8 +65,8 @@ async function expectBuiltInBulkLabels(page: Page, labels: typeof EN): Promise<v
     // carries the translated action label.
     await expect(dialog.getByRole('button', { name: labels.forceDelete, exact: true })).toBeVisible();
 
-    // Never confirm: cancel, and check nothing was submitted (a submit would
-    // navigate and reset the selection).
+    // Never confirm: cancel, and check the selection survives (the modal closed
+    // without resetting the list).
     await dialog.getByRole('button', { name: labels.cancel, exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(bar).toBeVisible();
