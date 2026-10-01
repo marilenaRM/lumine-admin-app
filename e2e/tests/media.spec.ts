@@ -194,8 +194,10 @@ test.describe('Media resource', () => {
             await row.locator('input[type="checkbox"]').check();
         }
 
-        // Click BulkDeleteAction — the button label is the translation key "bulk.delete_selection"
-        const bulkDeleteBtn = page.getByRole('button', { name: /bulk\.delete_selection|delete.?selection/i }).first();
+        // Click BulkDeleteAction — its label is the translated 'Delete selection'
+        // (LumineAdminBundle domain, BKL-376); an exact name keeps the raw key
+        // "bulk.delete_selection" from passing
+        const bulkDeleteBtn = page.getByRole('button', { name: 'Delete selection', exact: true });
         await expect(bulkDeleteBtn).toBeVisible({ timeout: 5000 });
         // BulkDeleteAction declares no confirmation prompt: its button submits the
         // bulk form directly (a prompting action renders type="button" and a modal)
